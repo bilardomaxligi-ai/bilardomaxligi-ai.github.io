@@ -141,6 +141,31 @@ td.ust7{color:var(--altin)}
 .bas .bt b .bgun{color:#7cc0ff;font-size:.62em;font-weight:700;margin-left:.5em;vertical-align:middle}
 .serit .spnr{flex:none;display:flex;align-items:center;background:#0b2036;border-left:2px solid var(--altin);padding:0 calc(var(--u)*1.2);box-shadow:calc(var(--u)*-.6) 0 calc(var(--u)*1) rgba(0,0,0,.5);z-index:1}
 .serit .spnr img{height:calc(var(--sh) - var(--u)*.5)}
+/* Slaytlar arası 1 sn sponsor ekranı */
+.ara{position:fixed;top:0;left:0;right:0;bottom:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#0e2440 0%,var(--bg) 70%);opacity:0;transition:opacity .3s ease;pointer-events:none;z-index:2}
+.ara.on{opacity:1}
+/* Geçiş efektleri (deneme) */
+.slayt{transition:none!important}
+.slayt.klon{opacity:1;z-index:1;background:var(--bg)}
+.perde{position:fixed;top:0;left:0;right:0;bottom:var(--sh);pointer-events:none;z-index:2;overflow:hidden}
+.perde i{position:absolute;top:0;bottom:0;display:block;background:#0b1a2a;transform:translateX(-200vw)}
+.perde i.is{background:none}
+.efad{position:fixed;top:calc(var(--u)*1.5);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:var(--altin);border:1px solid var(--altin);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.6) calc(var(--u)*1.6);font-size:calc(var(--u)*2.2);font-weight:700;opacity:0;transition:opacity .3s;z-index:6}
+.efad.on{opacity:1}
+/* Parlama: logoların üzerinden ışık çizgisi geçer */
+.ara .lg{position:relative;display:block;line-height:0}
+.ara .lg::after{display:none}
+.ara .lg::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(110deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 58%);background-size:300% 100%;background-position:100% 0;-webkit-mask-image:url(marmatek.png);mask-image:url(marmatek.png);-webkit-mask-size:100% 100%;mask-size:100% 100%;opacity:0}
+.ara .lg.l2::after{-webkit-mask-image:url(sponsor-kisa.png);mask-image:url(sponsor-kisa.png)}
+.ara.on .lg::after{animation:parla .8s ease-in-out .2s both}
+.ara.on .lg.l2::after{animation-delay:.4s}
+@keyframes parla{0%{background-position:100% 0;opacity:1}100%{background-position:0 0;opacity:1}}
+.ara .et{font-size:calc(var(--u)*2);color:var(--soluk);letter-spacing:.3em;text-transform:uppercase;font-weight:600;margin-bottom:calc(var(--u)*1.2)}
+.ara .mt{height:calc(var(--u)*13);max-width:70vw;object-fit:contain}
+.ara .cz{width:calc(var(--u)*40);height:1px;background:linear-gradient(90deg,transparent,var(--altin),transparent);margin:calc(var(--u)*3.5) 0}
+.ara .on2{height:calc(var(--u)*11);max-width:60vw;object-fit:contain}
+.ara .imza{position:absolute;bottom:calc(var(--u)*3);font-size:calc(var(--u)*2);color:var(--soluk);font-weight:600}
+.ara .imza b{color:var(--altin);font-family:Marcellus,Georgia,serif;font-weight:400;font-size:1.25em;letter-spacing:.22em;margin-left:.35em}
 .bosmesaj{height:100%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*3);color:var(--soluk)}
 </style>
 </head>
@@ -151,6 +176,9 @@ td.ust7{color:var(--altin)}
   <div class="sag"><span class="ek" id="ek"></span><span id="saat"></span><span class="spn">sponsored by <img src="marmatek.png" alt="Marmatek"></span><span class="imz">Created by <b>Ali Kazırlar</b></span></div></header>
   <main id="icerik"></main>
 </div>
+<div class="ara" id="ara"><div class="et">Ana sponsor</div><span class="lg"><img class="mt" src="marmatek.png" alt="Marmatek"></span><div class="cz"></div><div class="et">Sponsor</div><span class="lg l2"><img class="on2" src="sponsor-kisa.png" alt="Önem Gümrük Müşavirliği"></span><div class="imza">Created by <b>Ali Kazırlar</b></div></div>
+<div class="perde" id="perde"><i></i><i></i><i class="is"></i></div>
+<div class="efad" id="efAd"></div>
 <div class="ilerle" id="ilerle"></div>
 <div class="serit"><div class="etiket">SON MAÇLAR</div><div class="yol"><div class="ic" id="seritIc"></div></div><div class="spnr"><img src="sponsor-kisa.png" alt="Önem Gümrük Müşavirliği"></div></div>
 <div class="hata" id="hata">Bağlantı yok, son veriler gösteriliyor</div>
@@ -258,7 +286,7 @@ const P = new URLSearchParams(location.search);
 const SABIT = P.has('sabit'), HIZ = Math.max(1, +P.get('hiz') || 1);
 const GRUP = SABIT ? 15 : ([4, 6, 15].includes(+P.get('grup')) ? +P.get('grup') : 4);
 const $ = id => document.getElementById(id);
-let V = null, sira = [], idx = -1, zaman = null;
+let V = null, sira = [], idx = -1, zaman = null, ilkGosterim = true;
 
 function sonMaclar() {
   // Ana sitedeki "Son maçlar" ile aynı: bugün ve önceki 6 gün, en yenisi önce
@@ -343,24 +371,121 @@ function icerikCiz(s) {
   else if (s.t === 'puan') puanCiz(s.g);
   else sonCiz(s.sayfa, s.top);
 }
-function goster() {
+function goster(ek) {
+  // ek: sponsor ekranı açıkken geçen süre (ms); slaydın kendi süresi sponsor ekranı kalktıktan sonra başlar
+  ek = ek || 0;
   clearTimeout(zaman);
   const s = sira[idx];
   const bar = $('ilerle'); bar.style.transition = 'none'; bar.style.width = '0';
-  void bar.offsetWidth; bar.style.transition = `width ${s.sn / HIZ}s linear`; bar.style.width = '100%';
+  void bar.offsetWidth; bar.style.transition = `width ${s.sn / HIZ}s linear ${ek / 1000}s`; bar.style.width = '100%';
   const mat = $('s-matris'), dig = $('s-diger');
   // Aynı tür slayt arka arkaya gelirse önce kararır, sonra yeni içerikle açılır
   const hedef = s.t === 'matris' || s.t === 'puan4' ? mat : dig, diger = hedef === mat ? dig : mat;
-  if (hedef.classList.contains('on')) { hedef.classList.remove('on'); setTimeout(() => { icerikCiz(s); hedef.classList.add('on'); }, 600); }
+  if (hedef.classList.contains('on') && !ek) { hedef.classList.remove('on'); setTimeout(() => { icerikCiz(s); hedef.classList.add('on'); }, 600); }
   else { icerikCiz(s); diger.classList.remove('on'); hedef.classList.add('on'); }
-  zaman = setTimeout(() => ilerle(1), s.sn * 1000 / HIZ);
+  zaman = setTimeout(() => ilerle(1), s.sn * 1000 / HIZ + ek);
 }
 function ilerle(y) {
   if (!V) return;
-  const yeni = idx + y;
+  const yeni = idx + y, onceki = sira[idx];
   if (idx < 0 || yeni >= sira.length || yeni < 0) { sira = plan(); idx = yeni < 0 ? sira.length - 1 : 0; }
   else idx = yeni;
-  goster();
+  if (ilkGosterim || !document.body.animate) { ilkGosterim = false; goster(); return; }
+  gecis(onceki);
+}
+// ---- Slayt geçiş efektleri (deneme): 1 kayma, 2 yakınlaşma, 3 altın perde, 4 kapı, 5 parlama, 6 kart çevirme ----
+let EF = 7, EF_GEC = 0;
+const EF_AD = ['', 'Kayma', 'Yakınlaşma', 'Altın perde', 'Kapı', 'Parlama', 'Kart çevirme', 'Kutu kutu çevirme'];
+function gecis(onceki) {
+  clearTimeout(zaman);
+  document.querySelectorAll('.klon').forEach(k => k.remove());
+  document.querySelectorAll('.slayt').forEach(e => { if (e.getAnimations) e.getAnimations().forEach(a => a.cancel()); });
+  const eskiEl = document.querySelector('.slayt.on');
+  const ani = (el, kf, ms, gec, ez) => el.animate(kf, { duration: ms, delay: gec || 0, easing: ez || 'ease-in-out', fill: 'both' });
+  const p = $('perde'), p1 = p.children[0], p2 = p.children[1], is = p.children[2];
+  [p1, p2, is].forEach(e => { if (e.getAnimations) e.getAnimations().forEach(a => a.cancel()); e.removeAttribute('style'); });
+  if (EF === 4) {   // kapı: kanatlar kapanır, arkada slayt değişir, açılır
+    p1.style.cssText = 'left:0;width:50%;border-right:calc(var(--u)*.4) solid var(--altin)';
+    p2.style.cssText = 'left:50%;width:50%;border-left:calc(var(--u)*.4) solid var(--altin)';
+    ani(p1, [{ transform: 'translateX(-102%)' }, { transform: 'translateX(0)' }], 420);
+    ani(p2, [{ transform: 'translateX(102%)' }, { transform: 'translateX(0)' }], 420);
+    setTimeout(() => {
+      goster(450);
+      ani(p1, [{ transform: 'translateX(0)' }, { transform: 'translateX(-102%)' }], 420, 30);
+      ani(p2, [{ transform: 'translateX(0)' }, { transform: 'translateX(102%)' }], 420, 30);
+    }, 440);
+    return;
+  }
+  // Diğerleri: eski slaydın kopyası üstte kalır, alttaki asıl slayt hemen yeni içeriğe geçer, ikisi birlikte oynar
+  const klon = eskiEl ? eskiEl.cloneNode(true) : null;
+  if (klon) { klon.removeAttribute('id'); klon.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); klon.classList.add('klon'); document.body.appendChild(klon); }
+  // EF 7 kuralları:
+  //  - Matris: 4 grup kutusu kart gibi dönerek (çapraz dalga) açılır
+  //  - Puan durumu ve gelecek maçlar: yukarıdan aşağı kayarak girer
+  //  - Sponsor ekranı (2 sn): yalnızca puan durumundan sonra
+  //  - Slaytların kendi süresi geçiş bittikten sonra başlar
+  const yT = sira[idx] ? sira[idx].t : '', oT = onceki ? onceki.t : '';
+  const spVar = oT === 'puan4';
+  const matrisGir = yT === 'matris';
+  const SP = 2000, CIK = 650, ACIK = spVar ? 300 + SP + 300 : 0;
+  const GIR = spVar ? CIK + ACIK : (matrisGir ? CIK - 150 : 0);   // yeni slaytın girmeye başladığı an (ms)
+  const GIRSURE = matrisGir ? 330 + 320 : 700;
+  const sure = EF === 7 ? GIR + GIRSURE : { 1: 650, 2: 600, 3: 800, 5: 900, 6: 700 }[EF];
+  goster(sure);
+  const yeni = document.querySelector('.slayt.on:not(.klon)');
+  if (EF === 7) {
+    const a = $('ara'), P = 'perspective(1600px) ', dalga = [0, 160, 160, 320];
+    [a].concat([].slice.call(a.querySelectorAll('.lg'))).forEach(e => e.getAnimations().forEach(x => x.cancel()));
+    if (spVar) {   // 0,3 sn açılır, 2 sn tam görünür, 0,3 sn kapanır; logolar küçükten büyüyerek gelir
+      const T = 600 + SP;
+      ani(a, [{ opacity: 0 }, { opacity: 1, offset: 300 / T }, { opacity: 1, offset: (300 + SP) / T }, { opacity: 0 }], T, CIK, 'linear');
+      a.querySelectorAll('.lg').forEach((l, i) => ani(l, [{ transform: 'scale(.15)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .75 }, { transform: 'scale(1)', opacity: 1 }], 1400, CIK + 100 + i * 350, 'ease-out'));
+    }
+    if (klon) {   // eski slayt çıkışı
+      const ek = klon.querySelectorAll('.kutu');
+      if (matrisGir && ek.length) { klon.style.background = 'none'; ek.forEach((x, i) => ani(x, [{ transform: P + 'rotateY(0)' }, { transform: P + 'rotateY(90deg)' }], 330, dalga[Math.min(i, 3)], 'ease-in')); }
+      else ani(klon, [{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }], CIK, 0, 'ease-in');   // aşağı kayarak çıkar
+      setTimeout(() => klon.remove(), CIK + 100);
+    }
+    if (yeni) {
+      if (matrisGir) {
+        ani(yeni, [{ opacity: 0 }, { opacity: 1 }], 1, Math.max(0, GIR - 1));
+        yeni.querySelectorAll('.kutu').forEach((x, i) => ani(x, [{ transform: P + 'rotateY(-90deg)' }, { transform: P + 'rotateY(0)' }], 330, GIR + dalga[Math.min(i, 3)], 'ease-out'));
+      } else {
+        ani(yeni, [{ transform: 'translateY(-100%)' }, { transform: 'translateY(0)' }], GIRSURE, GIR, 'ease-out');   // yukarıdan aşağı kayarak girer
+      }
+    }
+    return;
+  }
+  const bitir = a => { if (a) a.onfinish = () => klon && klon.remove(); else setTimeout(() => klon && klon.remove(), sure); };
+  if (EF === 6) {
+    if (klon) bitir(ani(klon, [{ transform: 'perspective(2200px) rotateY(0)' }, { transform: 'perspective(2200px) rotateY(90deg)' }], 350, 0, 'ease-in'));
+    ani(yeni, [{ transform: 'perspective(2200px) rotateY(-90deg)' }, { transform: 'perspective(2200px) rotateY(0)' }], 350, 350, 'ease-out');
+    return;
+  }
+  if (EF === 1) {
+    if (klon) bitir(ani(klon, [{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], sure));
+    ani(yeni, [{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], sure);
+  } else if (EF === 2) {
+    if (klon) bitir(ani(klon, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.06)' }], 300, 0, 'ease-in'));
+    ani(yeni, [{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'scale(1)' }], 450, 150, 'ease-out');
+  } else if (EF === 3) {
+    if (klon) bitir(ani(klon, [{ clipPath: 'inset(0 0 0 0)', webkitClipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)', webkitClipPath: 'inset(0 0 0 100%)' }], sure));
+    is.style.cssText = 'left:0;width:calc(var(--u)*.6);background:var(--altin);box-shadow:0 0 calc(var(--u)*3) calc(var(--u)*1) rgba(255,194,74,.7)';
+    ani(is, [{ transform: 'translateX(-2vw)' }, { transform: 'translateX(101vw)' }], sure);
+  } else if (EF === 5) {
+    if (klon) bitir(ani(klon, [{ opacity: 1 }, { opacity: 0 }], 450));
+    is.style.cssText = 'left:0;width:30vw;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0));transform:skewX(-18deg)';
+    ani(is, [{ transform: 'translateX(-40vw) skewX(-18deg)' }, { transform: 'translateX(120vw) skewX(-18deg)' }], 800, 150);
+  } else if (EF === 6) {
+    if (klon) bitir(ani(klon, [{ transform: 'perspective(2200px) rotateY(0)' }, { transform: 'perspective(2200px) rotateY(90deg)' }], 350, 0, 'ease-in'));
+    ani(yeni, [{ transform: 'perspective(2200px) rotateY(-90deg)' }, { transform: 'perspective(2200px) rotateY(0)' }], 350, 350, 'ease-out');
+  }
+}
+function efektSec(n) {
+  EF = n; const t = $('efAd'); t.textContent = n + ' · ' + EF_AD[n]; t.classList.add('on');
+  clearTimeout(efektSec.z); efektSec.z = setTimeout(() => t.classList.remove('on'), 2500);
+  ilerle(1);
 }
 
 // ---- Alttaki kayan şerit: son 7 günün maçları, en yenisi önce ----
