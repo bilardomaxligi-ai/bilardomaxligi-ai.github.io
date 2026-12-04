@@ -391,7 +391,18 @@ function ilerle(y) {
   if (idx < 0 || yeni >= sira.length || yeni < 0) { sira = plan(); idx = yeni < 0 ? sira.length - 1 : 0; }
   else idx = yeni;
   if (ilkGosterim) { ilkGosterim = false; goster(); return; }
-  gecis(onceki);
+  // TV'nin işlemcisi hareketli geçişlere yetmiyor: slaytlar direkt değişir.
+  // Puan durumundan sonra sponsor ekranı 2 sn sabit görünür (logolar baştan yerinde), slaydın süresi sonra başlar.
+  if (onceki && onceki.t === 'puan4') { sponsorGoster(SPONSOR_MS); goster(SPONSOR_MS); }
+  else goster();
+}
+const SPONSOR_MS = 2000;
+function sponsorGoster(ms) {
+  const a = $('ara');
+  clearTimeout(sponsorGoster.z);
+  a.style.setProperty('transition', 'none', 'important');
+  a.style.opacity = '1';
+  sponsorGoster.z = setTimeout(() => { a.style.opacity = '0'; }, ms);
 }
 // ---- Slayt geçiş efektleri (deneme): 1 kayma, 2 yakınlaşma, 3 altın perde, 4 kapı, 5 parlama, 6 kart çevirme ----
 let EF = 7, EF_GEC = 0;
