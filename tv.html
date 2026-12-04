@@ -392,11 +392,11 @@ function ilerle(y) {
   else idx = yeni;
   if (ilkGosterim) { ilkGosterim = false; goster(); return; }
   // TV'nin işlemcisi hareketli geçişlere yetmiyor: slaytlar direkt değişir.
-  // Puan durumundan sonra sponsor ekranı 2 sn sabit görünür (logolar baştan yerinde), slaydın süresi sonra başlar.
+  // Puan durumundan sonra sponsor ekranı 3 sn sabit görünür (logolar baştan yerinde), slaydın süresi sonra başlar.
   if (onceki && onceki.t === 'puan4') { sponsorGoster(SPONSOR_MS); goster(SPONSOR_MS); }
   else goster();
 }
-const SPONSOR_MS = 2000;
+const SPONSOR_MS = 3000;
 function sponsorGoster(ms) {
   const a = $('ara');
   clearTimeout(sponsorGoster.z);
