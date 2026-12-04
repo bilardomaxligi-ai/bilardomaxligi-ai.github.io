@@ -390,20 +390,49 @@ function ilerle(y) {
   const yeni = idx + y, onceki = sira[idx];
   if (idx < 0 || yeni >= sira.length || yeni < 0) { sira = plan(); idx = yeni < 0 ? sira.length - 1 : 0; }
   else idx = yeni;
-  if (ilkGosterim || !document.body.animate) { ilkGosterim = false; goster(); return; }
+  if (ilkGosterim) { ilkGosterim = false; goster(); return; }
   gecis(onceki);
 }
 // ---- Slayt geçiş efektleri (deneme): 1 kayma, 2 yakınlaşma, 3 altın perde, 4 kapı, 5 parlama, 6 kart çevirme ----
 let EF = 7, EF_GEC = 0;
 const EF_AD = ['', 'Kayma', 'Yakınlaşma', 'Altın perde', 'Kapı', 'Parlama', 'Kart çevirme', 'Kutu kutu çevirme'];
+// Televizyon tarayıcıları eski olabilir: el.animate / getAnimations / NodeList.forEach'e güvenmeden,
+// zamanlayıcı + CSS transition ile çalışan animasyon. Her kare sırayla, kendi süresiyle uygulanır.
+const herBiri = (l, f) => Array.prototype.forEach.call(l, f);
+function aniDur(el) {
+  if (el._t) el._t.forEach(clearTimeout);
+  el._t = [];
+  ['transition', '-webkit-transition', 'transform', '-webkit-transform', 'opacity'].forEach(k => el.style.removeProperty(k));
+}
+function ani(el, kf, ms, gec, ez) {
+  aniDur(el);
+  ez = ez || 'ease-in-out';
+  const uygula = (f, sure) => {
+    const tr = sure ? 'all ' + sure + 'ms ' + ez : 'none';
+    el.style.setProperty('transition', tr, 'important'); el.style.setProperty('-webkit-transition', tr, 'important');
+    for (const k in f) {
+      if (k === 'offset') continue;
+      if (k === 'transform') { el.style.setProperty('-webkit-transform', f[k]); el.style.setProperty('transform', f[k]); }
+      else el.style[k] = f[k];
+    }
+  };
+  uygula(kf[0], 0); void el.offsetWidth;
+  let once = 0;
+  kf.forEach((f, i) => {
+    if (!i) return;
+    const off = i === kf.length - 1 ? 1 : (f.offset != null ? f.offset : i / (kf.length - 1));
+    const bas = (gec || 0) + once * ms, sure = Math.max(1, (off - once) * ms);
+    el._t.push(setTimeout(() => uygula(f, sure), bas + 20));
+    once = off;
+  });
+}
 function gecis(onceki) {
   clearTimeout(zaman);
-  document.querySelectorAll('.klon').forEach(k => k.remove());
-  document.querySelectorAll('.slayt').forEach(e => { if (e.getAnimations) e.getAnimations().forEach(a => a.cancel()); });
+  herBiri(document.querySelectorAll('.klon'), k => k.remove());
+  herBiri(document.querySelectorAll('.slayt'), aniDur);
   const eskiEl = document.querySelector('.slayt.on');
-  const ani = (el, kf, ms, gec, ez) => el.animate(kf, { duration: ms, delay: gec || 0, easing: ez || 'ease-in-out', fill: 'both' });
   const p = $('perde'), p1 = p.children[0], p2 = p.children[1], is = p.children[2];
-  [p1, p2, is].forEach(e => { if (e.getAnimations) e.getAnimations().forEach(a => a.cancel()); e.removeAttribute('style'); });
+  [p1, p2, is].forEach(e => { aniDur(e); e.removeAttribute('style'); });
   if (EF === 4) {   // kapı: kanatlar kapanır, arkada slayt değişir, açılır
     p1.style.cssText = 'left:0;width:50%;border-right:calc(var(--u)*.4) solid var(--altin)';
     p2.style.cssText = 'left:50%;width:50%;border-left:calc(var(--u)*.4) solid var(--altin)';
@@ -418,7 +447,7 @@ function gecis(onceki) {
   }
   // Diğerleri: eski slaydın kopyası üstte kalır, alttaki asıl slayt hemen yeni içeriğe geçer, ikisi birlikte oynar
   const klon = eskiEl ? eskiEl.cloneNode(true) : null;
-  if (klon) { klon.removeAttribute('id'); klon.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); klon.classList.add('klon'); document.body.appendChild(klon); }
+  if (klon) { klon.removeAttribute('id'); herBiri(klon.querySelectorAll('[id]'), e => e.removeAttribute('id')); klon.classList.add('klon'); document.body.appendChild(klon); }
   // EF 7 kuralları:
   //  - Matris: 4 grup kutusu kart gibi dönerek (çapraz dalga) açılır
   //  - Puan durumu ve gelecek maçlar: yukarıdan aşağı kayarak girer
@@ -435,22 +464,22 @@ function gecis(onceki) {
   const yeni = document.querySelector('.slayt.on:not(.klon)');
   if (EF === 7) {
     const a = $('ara'), P = 'perspective(1600px) ', dalga = [0, 160, 160, 320];
-    [a].concat([].slice.call(a.querySelectorAll('.lg'))).forEach(e => e.getAnimations().forEach(x => x.cancel()));
+    [a].concat([].slice.call(a.querySelectorAll('.lg'))).forEach(aniDur);
     if (spVar) {   // 0,3 sn açılır, 2 sn tam görünür, 0,3 sn kapanır; logolar küçükten büyüyerek gelir
       const T = 600 + SP;
       ani(a, [{ opacity: 0 }, { opacity: 1, offset: 300 / T }, { opacity: 1, offset: (300 + SP) / T }, { opacity: 0 }], T, CIK, 'linear');
-      a.querySelectorAll('.lg').forEach((l, i) => ani(l, [{ transform: 'scale(.15)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .75 }, { transform: 'scale(1)', opacity: 1 }], 1400, CIK + 100 + i * 350, 'ease-out'));
+      herBiri(a.querySelectorAll('.lg'), (l, i) => ani(l, [{ transform: 'scale(.15)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .75 }, { transform: 'scale(1)', opacity: 1 }], 1400, CIK + 100 + i * 350, 'ease-out'));
     }
     if (klon) {   // eski slayt çıkışı
       const ek = klon.querySelectorAll('.kutu');
-      if (matrisGir && ek.length) { klon.style.background = 'none'; ek.forEach((x, i) => ani(x, [{ transform: P + 'rotateY(0)' }, { transform: P + 'rotateY(90deg)' }], 330, dalga[Math.min(i, 3)], 'ease-in')); }
+      if (matrisGir && ek.length) { klon.style.background = 'none'; herBiri(ek, (x, i) => ani(x, [{ transform: P + 'rotateY(0)' }, { transform: P + 'rotateY(90deg)' }], 330, dalga[Math.min(i, 3)], 'ease-in')); }
       else ani(klon, [{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }], CIK, 0, 'ease-in');   // aşağı kayarak çıkar
       setTimeout(() => klon.remove(), CIK + 100);
     }
     if (yeni) {
       if (matrisGir) {
         ani(yeni, [{ opacity: 0 }, { opacity: 1 }], 1, Math.max(0, GIR - 1));
-        yeni.querySelectorAll('.kutu').forEach((x, i) => ani(x, [{ transform: P + 'rotateY(-90deg)' }, { transform: P + 'rotateY(0)' }], 330, GIR + dalga[Math.min(i, 3)], 'ease-out'));
+        herBiri(yeni.querySelectorAll('.kutu'), (x, i) => ani(x, [{ transform: P + 'rotateY(-90deg)' }, { transform: P + 'rotateY(0)' }], 330, GIR + dalga[Math.min(i, 3)], 'ease-out'));
       } else {
         ani(yeni, [{ transform: 'translateY(-100%)' }, { transform: 'translateY(0)' }], GIRSURE, GIR, 'ease-out');   // yukarıdan aşağı kayarak girer
       }
