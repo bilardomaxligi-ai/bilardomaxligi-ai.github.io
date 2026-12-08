@@ -379,10 +379,9 @@ function goster(ek) {
   const bar = $('ilerle'); bar.style.transition = 'none'; bar.style.width = '0';
   void bar.offsetWidth; bar.style.transition = `width ${s.sn / HIZ}s linear ${ek / 1000}s`; bar.style.width = '100%';
   const mat = $('s-matris'), dig = $('s-diger');
-  // Aynı tür slayt arka arkaya gelirse önce kararır, sonra yeni içerikle açılır
+  // Yeni içerik doğrudan çizilir; arada boş ekran kalmaz (matris ve puan durumu aynı alanı kullanır)
   const hedef = s.t === 'matris' || s.t === 'puan4' ? mat : dig, diger = hedef === mat ? dig : mat;
-  if (hedef.classList.contains('on') && !ek) { hedef.classList.remove('on'); setTimeout(() => { icerikCiz(s); hedef.classList.add('on'); }, 600); }
-  else { icerikCiz(s); diger.classList.remove('on'); hedef.classList.add('on'); }
+  icerikCiz(s); diger.classList.remove('on'); hedef.classList.add('on');
   zaman = setTimeout(() => ilerle(1), s.sn * 1000 / HIZ + ek);
 }
 function ilerle(y) {
@@ -392,11 +391,11 @@ function ilerle(y) {
   else idx = yeni;
   if (ilkGosterim) { ilkGosterim = false; goster(); return; }
   // TV'nin işlemcisi hareketli geçişlere yetmiyor: slaytlar direkt değişir.
-  // Puan durumundan sonra sponsor ekranı 3 sn sabit görünür (logolar baştan yerinde), slaydın süresi sonra başlar.
+  // Puan durumundan sonra sponsor ekranı 4 sn sabit görünür (logolar baştan yerinde), slaydın süresi sonra başlar.
   if (onceki && onceki.t === 'puan4') { sponsorGoster(SPONSOR_MS); goster(SPONSOR_MS); }
   else goster();
 }
-const SPONSOR_MS = 3000;
+const SPONSOR_MS = 4000;
 function sponsorGoster(ms) {
   const a = $('ara');
   clearTimeout(sponsorGoster.z);
