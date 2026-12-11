@@ -188,7 +188,7 @@ const VERI_ADRESI = location.hostname === 'localhost' ? '' : 'https://script.goo
 const ILK_KAC = 7, YENILE_SN = 60;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Oyuncu fotoğrafları: foto/<ad-soyad>.jpg (index.html'deki FOTOLU listesiyle aynı tutulur)
-const FOTOLU = ['ali-kazirlar', 'erdal-erdem', 'halis-turan', 'remzi-beytekin', 'erdinc-yasar', 'kaan-artan', 'gundogan-dinc', 'ozgenc-ozcan', 'mehmet-takci', 'sinan-artan', 'levent-batur', 'recai-ildem', 'turgut-meric', 'ilker-baser', 'suleyman-korkmaz', 'harun-demirtas', 'firat-ayla'];
+const FOTOLU = ['ali-kazirlar', 'erdal-erdem', 'halis-turan', 'remzi-beytekin', 'erdinc-yasar', 'kaan-artan', 'gundogan-dinc', 'ozgenc-ozcan', 'mehmet-takci', 'sinan-artan', 'levent-batur', 'recai-ildem', 'turgut-meric', 'ilker-baser', 'suleyman-korkmaz', 'harun-demirtas', 'firat-ayla', 'ozcan-tangul'];
 const fotoAd = ad => String(ad || '').toLocaleLowerCase('tr').replace(/[ıi̇]/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function mini(ad) { const f = fotoAd(ad); return FOTOLU.indexOf(f) >= 0 ? `<img class="mini" src="foto/${f}.jpg" alt="">` : ''; }
 const sinif = (a, b) => a > b ? 'k' : a < b ? 'm' : 'b';
