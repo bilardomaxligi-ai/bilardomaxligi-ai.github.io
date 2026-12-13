@@ -69,6 +69,7 @@ main{max-width:1100px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-
 .oyuncu-ust .oyuncu-bas{margin-bottom:0;flex:1;min-width:0}
 .avatar{flex:none;width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#0b1626}
 .mini{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;border:1px solid var(--gold);margin:-4px 6px -2px}
+.mini.ilk{margin-left:0} span.mini.yok{display:inline-block;box-sizing:border-box;padding:0;background:#0b1626;border-color:#3a5f86}
 .avatar.bas-harf{display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--gold)}
 .rozet{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--muted)}
 .rozet b{color:var(--text)}
@@ -305,6 +306,7 @@ function avatar(ad) {
   return `<div class="avatar bas-harf">${esc(bh.toLocaleUpperCase('tr'))}</div>`;
 }
 // Listelerde ismin yanında küçük fotoğraf (yalnızca fotoğrafı olan oyuncularda)
+function miniS(ad) { const m = mini(ad); return m ? m.replace('class="mini"', 'class="mini ilk"') : '<span class="mini ilk yok"></span>'; }
 function mini(ad) { const f = fotoAd(ad); return FOTOLU.includes(f) ? `<img class="mini" src="foto/${f}.jpg" alt="">` : ''; }
 let oneriSec = -1, oneriListe = [];
 function oneriGoster() {
@@ -374,12 +376,12 @@ function grupCiz() {
   const el = $('grupIcerik');
   if (durum.grupSekme === 'puan') {
     el.innerHTML = `<div class="kaydir"><table><thead><tr><th>#</th><th class="ad">Oyuncu</th><th>Hnd</th><th>O</th><th>G</th><th>B</th><th>M</th><th>P</th><th class="gizle-k">Att.</th><th class="gizle-k">Yed.</th><th>Av.</th></tr></thead><tbody>${
-      g.puan.map((s, i) => `<tr class="${i < ILK_KAC ? 'ust7' : ''} ${i === ILK_KAC - 1 ? 'ayrac' : ''}"><td>${esc(s[0])}</td><td class="ad" data-ad="${esc(s[1])}">${esc(s[1])}</td><td>${esc(s[2])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="p">${esc(s[7])}</td><td class="gizle-k">${esc(s[8])}</td><td class="gizle-k">${esc(s[9])}</td><td>${esc(s[10])}</td></tr>`).join('')
+      g.puan.map((s, i) => `<tr class="${i < ILK_KAC ? 'ust7' : ''} ${i === ILK_KAC - 1 ? 'ayrac' : ''}"><td>${esc(s[0])}</td><td class="ad" data-ad="${esc(s[1])}">${miniS(s[1])}${esc(s[1])}</td><td>${esc(s[2])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="p">${esc(s[7])}</td><td class="gizle-k">${esc(s[8])}</td><td class="gizle-k">${esc(s[9])}</td><td>${esc(s[10])}</td></tr>`).join('')
     }</tbody></table></div><div class="ipucu">Galibiyet 2 puan · Beraberlik 1 · Mağlubiyet 0. Kesikli çizginin üstündeki ilk ${ILK_KAC} oyuncu üst tura çıkar. İsme dokunun, o oyuncunun maçları açılır.</div>`;
   } else if (durum.grupSekme === 'matris') {
     const ol = g.oyuncular;
     el.innerHTML = `<div class="kaydir mk"><table class="matris"><thead><tr><th class="ad"><span class="mno">#</span>Oyuncu</th>${ol.map(([ad], j) => `<th class="no" title="${esc(ad)}">${j + 1}</th>`).join('')}<th class="ek ilk">Sıra</th><th class="ek">Puan</th><th class="ek">Averaj</th></tr></thead><tbody>${
-      ol.map(([a, h], i) => `<tr><td class="ad" data-ad="${esc(a)}"><span class="mno">${i + 1}</span><span class="mad">${esc(a)}</span><small class="mh"> (${esc(h)})</small></td>${
+      ol.map(([a, h], i) => `<tr><td class="ad" data-ad="${esc(a)}"><span class="mno">${i + 1}</span>${miniS(a)}<span class="mad">${esc(a)}</span><small class="mh"> (${esc(h)})</small></td>${
         ol.map(([b]) => { if (a === b) return '<td class="x"></td>'; const m = g.mac[a + '|' + b]; if (!m) return '<td></td>'; const c1 = sonucSinif(m[0], m[1]), c2 = sonucSinif(m[1], m[0]); return `<td><span class="sk-${c1}">${esc(m[0])}</span><span class="sk-a">-</span><span class="sk-${c2}">${esc(m[1])}</span></td>`; }).join('')
       }${(s => `<td class="ek ilk">${esc(s[0] ?? '')}</td><td class="ek p">${esc(s[7] ?? '')}</td><td class="ek">${esc(s[10] ?? '')}</td>`)(g.puan.find(x => x[1] === a) || [])}</tr>`).join('')
     }</tbody></table></div><div class="ipucu">Satırdaki oyuncunun skoru solda. Galibin sayısı yeşil, mağlubun kırmızı, beraberlik mavi.</div>`;
