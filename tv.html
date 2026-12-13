@@ -131,6 +131,7 @@ td.ust7{color:var(--altin)}
 .pgs{display:grid;grid-template-columns:calc(var(--u)*var(--f)*1.7 + var(--u)*.8) calc(var(--u)*var(--f)*3.4) calc(var(--u)*var(--f)*3.6) minmax(0,1fr) calc(var(--u)*var(--f)*4.2) minmax(0,1fr) calc(var(--u)*var(--f)*3.6);align-items:center;font-size:calc(var(--u)*var(--f));font-weight:700;border-bottom:1px solid #1b3350;min-height:0}
 .pgs:nth-child(even){background:#0e2136}
 .mini{height:1.35em;width:1.35em;border-radius:50%;object-fit:cover;vertical-align:middle;border:1px solid var(--altin);margin:-.2em .3em 0}
+.mini.ilk{margin:0 .3em 0 0;height:1em;width:1em;vertical-align:-.15em;box-sizing:border-box} span.mini.yok{display:inline-block;box-sizing:border-box;padding:0;background:#0b1626;border-color:#3a5f86}
 .pgs .no{color:#7cc0ff;text-align:right;padding-right:calc(var(--u)*.6);padding-left:calc(var(--u)*.8);font-variant-numeric:tabular-nums}
 .pgs .sa{color:var(--altin);font-variant-numeric:tabular-nums}
 .pgs .gr{color:var(--soluk);font-size:.72em;font-weight:600}
@@ -190,6 +191,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 // Oyuncu fotoğrafları: foto/<ad-soyad>.jpg (index.html'deki FOTOLU listesiyle aynı tutulur)
 const FOTOLU = ['ali-kazirlar', 'erdal-erdem', 'halis-turan', 'remzi-beytekin', 'erdinc-yasar', 'kaan-artan', 'gundogan-dinc', 'ozgenc-ozcan', 'mehmet-takci', 'sinan-artan', 'levent-batur', 'recai-ildem', 'turgut-meric', 'ilker-baser', 'suleyman-korkmaz', 'harun-demirtas', 'firat-ayla', 'ozcan-tangul', 'metin-parlak', 'dursun-topal'];
 const fotoAd = ad => String(ad || '').toLocaleLowerCase('tr').replace(/[ıi̇]/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function miniS(ad) { const m = mini(ad); return m ? m.replace('class="mini"', 'class="mini ilk"') : '<span class="mini ilk yok"></span>'; }
 function mini(ad) { const f = fotoAd(ad); return FOTOLU.indexOf(f) >= 0 ? `<img class="mini" src="foto/${f}.jpg" alt="">` : ''; }
 const sinif = (a, b) => a > b ? 'k' : a < b ? 'm' : 'b';
 function tarihYaz(s) { const m = /^(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d)/.exec(s || ''); return m ? `${m[3]}.${m[2]}.${m[1]} ${m[4]}` : (s || ''); }
@@ -208,7 +210,7 @@ function buyukKutu(g) {
     const s = puan[a] || [];
     const hucre = ol.map(([b]) => { if (a === b) return '<td class="x"></td>'; const m = mac[a + '|' + b]; return m ? `<td class="sk2"><span class="${sinif(m[0], m[1])}">${esc(m[0])}</span>-<span class="${sinif(m[1], m[0])}">${esc(m[1])}</span></td>` : '<td></td>'; }).join('');
     const madalya = oynandi && s[0] >= 1 && s[0] <= 3 ? ' ma' + s[0] : '';
-    return `<tr><td class="no">${i + 1}</td><td class="ad">${esc(a)}</td><td class="h">${esc(h)}</td>${hucre}<td class="ek ilk sira${madalya}">${esc(s[0])}</td><td class="ek p">${esc(s[7])}</td></tr>`;
+    return `<tr><td class="no">${i + 1}</td><td class="ad">${miniS(a)}${esc(a)}</td><td class="h">${esc(h)}</td>${hucre}<td class="ek ilk sira${madalya}">${esc(s[0])}</td><td class="ek p">${esc(s[7])}</td></tr>`;
   }).join('');
   return `<div class="kutu"><table>${sut}${basl}${satir}</table></div>`;
 }
@@ -233,7 +235,7 @@ function matrisCiz(V, sayfa) {
     const satir = ol.map(([a, h], i) => {
       const s = puan[a] || [];
       const hucre = ol.map(([b]) => { if (a === b) return '<td class="x"></td>'; const m = mac[a + '|' + b]; return m ? `<td class="${sinif(m[0], m[1])}">${esc(m[0])}</td>` : '<td></td>'; }).join('');
-      return `<tr><td class="no">${i + 1}</td><td class="ad">${esc(a)}</td><td class="h">${esc(h)}</td>${hucre}<td class="ek ilk ${s[0] <= ILK_KAC ? 'ust7' : ''}">${esc(s[0])}</td><td class="ek p">${esc(s[7])}</td><td class="ek">${esc(s[10])}</td></tr>`;
+      return `<tr><td class="no">${i + 1}</td><td class="ad">${miniS(a)}${esc(a)}</td><td class="h">${esc(h)}</td>${hucre}<td class="ek ilk ${s[0] <= ILK_KAC ? 'ust7' : ''}">${esc(s[0])}</td><td class="ek p">${esc(s[7])}</td><td class="ek">${esc(s[10])}</td></tr>`;
     }).join('');
     return `<div class="kutu"><h2>${g.no}. Grup<span>${g.maclar.length} / ${n * (n - 1) / 2} maç</span></h2><table>${basl}${satir}</table></div>`;
   });
@@ -246,7 +248,7 @@ function puan4Ciz(V, sayfa) {
   const kutular = V.gruplar.slice(0, 15).slice(sayfa * 4, sayfa * 4 + 4).map(g => {
     const n = g.oyuncular.length;
     const satir = g.puan.map((s, i) => {
-      return `<tr${i === ILK_KAC - 1 ? ' class="ayrac"' : ''}><td class="ek sira">${esc(s[0])}</td><td class="ad">${esc(s[1])}</td><td class="h">${esc(s[2])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="${av(s[10])}">${esc(s[10])}</td><td class="ek p">${esc(s[7])}</td></tr>`;
+      return `<tr${i === ILK_KAC - 1 ? ' class="ayrac"' : ''}><td class="ek sira">${esc(s[0])}</td><td class="ad">${miniS(s[1])}${esc(s[1])}</td><td class="h">${esc(s[2])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="${av(s[10])}">${esc(s[10])}</td><td class="ek p">${esc(s[7])}</td></tr>`;
     }).join('');
     return `<div class="kutu pd"><h2>${g.no}. Grup · Puan Durumu<span>${g.maclar.length} / ${n * (n - 1) / 2} maç</span></h2><table><tr><th style="width:9%">Sıra</th><th class="ad" style="width:36%">Oyuncu</th><th>H</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th style="width:9%">P</th></tr>${satir}</table></div>`;
   });
@@ -334,7 +336,7 @@ function puanCiz(no) {
   $('ek').textContent = `${g.maclar.length} / ${n * (n - 1) / 2} maç oynandı`;
   const av = v => v > 0 ? 'k' : v < 0 ? 'm' : '';
   $('icerik').innerHTML = `<table class="pt"><thead><tr><th style="width:6%">Sıra</th><th class="ad" style="width:30%">Oyuncu</th><th>Hnd</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Puan</th><th>Attığı</th><th>Yediği</th><th>Averaj</th></tr></thead><tbody>${
-    g.puan.map((s, i) => `<tr class="${i < ILK_KAC ? 'ust' : ''} ${i === ILK_KAC - 1 ? 'ayrac' : ''}"><td class="sira">${esc(s[0])}</td><td class="ad">${esc(s[1])}</td><td class="hh">${esc(s[2])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="p">${esc(s[7])}</td><td class="ikincil">${esc(s[8])}</td><td class="ikincil">${esc(s[9])}</td><td class="${av(s[10])}">${esc(s[10])}</td></tr>`).join('')
+    g.puan.map((s, i) => `<tr class="${i < ILK_KAC ? 'ust' : ''} ${i === ILK_KAC - 1 ? 'ayrac' : ''}"><td class="sira">${esc(s[0])}</td><td class="ad">${miniS(s[1])}${esc(s[1])}</td><td class="hh">${esc(s[2])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="p">${esc(s[7])}</td><td class="ikincil">${esc(s[8])}</td><td class="ikincil">${esc(s[9])}</td><td class="${av(s[10])}">${esc(s[10])}</td></tr>`).join('')
   }</tbody></table>`;
 }
 function sonCiz(sayfa, top) {
