@@ -217,7 +217,7 @@ function buyukKutu(g) {
     const madalya = oynandi && s[0] >= 1 && s[0] <= 3 ? ' ma' + s[0] : '';
     return `<tr><td class="no">${i + 1}</td><td class="ad">${miniS(a)}${esc(a)}</td><td class="h">${esc(h)}</td>${hucre}<td class="ek ilk sira${madalya}">${esc(s[0])}</td><td class="ek p">${esc(s[7])}</td></tr>`;
   }).join('');
-  return `<div class="kutu"><table>${sut}${basl}${satir}</table></div>`;
+  return `<div class="kutu mt"><table>${sut}${basl}${satir}</table></div>`;
 }
 function matrisCiz(V, sayfa) {
   const iz = document.getElementById('izgara');
@@ -226,7 +226,7 @@ function matrisCiz(V, sayfa) {
     const kutular = gr.map(buyukKutu);
     if (kutular.length < GRUP) kutular.push(`<div class="kutu bilgi"><img class="bm" src="logo.png" alt=""><div class="ad">25. Bilardomax Ligi</div><div class="sp">sponsored by <img src="marmatek.png" alt="Marmatek"></div><div class="gun">Son güncelleme: ${esc(tarihYaz(V.guncelleme))}</div><div class="acik">Hücrede satırdaki oyuncunun skoru solda · <span class="k">galibiyet</span> · <span class="m">mağlubiyet</span> · <span class="b">beraberlik</span><br>H: handikap · Sıra: anlık sıralama (altın, gümüş, bronz: ilk üç) · P: puan</div><div class="imza">Created by <b>Ali Kazırlar</b></div></div>`);
     iz.className = 'izgara buyuk b' + GRUP; iz.innerHTML = kutular.join('');
-    basHizala(iz); setTimeout(() => basHizala(iz), 800);
+    basHizala(iz); satirYay(iz); [800, 2500].forEach(ms => setTimeout(() => { basHizala(iz); satirYay(iz); }, ms));
     return;
   }
   iz.className = 'izgara';
@@ -260,7 +260,7 @@ function puan4Ciz(V, sayfa) {
   });
   if (kutular.length < PN) kutular.push(`<div class="kutu bilgi"><img class="bm" src="logo.png" alt=""><div class="ad">25. Bilardomax Ligi</div><div class="sp">sponsored by <img src="marmatek.png" alt="Marmatek"></div><div class="gun">Son güncelleme: ${esc(tarihYaz(V.guncelleme))}</div><div class="acik">H: handikap · O: oynadığı maç · G: galibiyet · B: beraberlik · M: mağlubiyet<br>Av: averaj · P: puan · Kesik çizgi: ilk ${ILK_KAC}</div><div class="imza">Created by <b>Ali Kazırlar</b></div></div>`);
   const iz = $('izgara'); iz.className = 'izgara buyuk b' + PN; iz.innerHTML = kutular.join('');
-  satirYay(iz); setTimeout(() => satirYay(iz), 800);   // yazı tipi/yerleşim oturduktan sonra bir kez daha
+  satirYay(iz); [800, 2500].forEach(ms => setTimeout(() => satirYay(iz), ms));   // yazı tipi/yerleşim oturduktan sonra bir kez daha
 }
 // Oyuncu adları kısa olan grupta başlık daha alçak kalıyordu: tüm grupların başlığını en yükseğine eşitle, 1. sıralar aynı hizada olsun
 function basHizala(iz) {
@@ -271,12 +271,12 @@ function basHizala(iz) {
 }
 // Bazı TV tarayıcıları tabloyu kutu boyuna yaymıyor: satır yüksekliğini elle verip kutuyu doldur
 function satirYay(iz) {
-  const kutular = iz.querySelectorAll('.kutu.pd');
+  const kutular = iz.querySelectorAll('.kutu.pd, .kutu.mt');
   for (let j = 0; j < kutular.length; j++) {
     const k = kutular[j], t = k.querySelector('table'), h = k.querySelector('h2');
-    if (!t || !h || t.rows.length < 2) continue;
-    const ks = getComputedStyle(k), hs = getComputedStyle(h);
-    const bos = k.clientHeight - parseFloat(ks.paddingTop) - parseFloat(ks.paddingBottom) - h.offsetHeight - parseFloat(hs.marginTop) - parseFloat(hs.marginBottom);
+    if (!t || t.rows.length < 2) continue;
+    const ks = getComputedStyle(k), hs = h ? getComputedStyle(h) : null;
+    const bos = k.clientHeight - parseFloat(ks.paddingTop) - parseFloat(ks.paddingBottom) - (h ? h.offsetHeight + parseFloat(hs.marginTop) + parseFloat(hs.marginBottom) : 0);
     const n = t.rows.length - 1;
     let yuk = (bos - t.rows[0].offsetHeight) / n;
     for (let tur = 0; tur < 3 && yuk > 0; tur++) {   // ölç, farkı satırlara dağıt (kenarlıklar vb. için)
