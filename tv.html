@@ -54,6 +54,11 @@ td.ust7{color:var(--altin)}
 .serit .si .k{color:var(--k)} .serit .si .m{color:var(--m)} .serit .si .b{color:var(--b)}
 .serit .ay{color:var(--altin);font-size:calc(var(--u)*1.3)}
 /* Büyük çapraz tablo: ekranda 4 grup (2×2) ya da 6 grup (3×2), hücrede tam skor */
+.izgara.b2{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);--carp:2.1}
+.izgara.b2 col:nth-child(2){width:22%!important} .izgara.b2 td.ad{font-size:calc(var(--u)*var(--carp)*1.02)} .izgara.b2 td.sk2{font-size:calc(var(--u)*var(--carp)*.7);letter-spacing:-.05em}
+.izgara.b2 .pd td.ad{font-size:calc(var(--u)*var(--carp)*1.2)}
+.izgara.b2 .mini.ilk{height:1.3em;width:1.3em;vertical-align:middle;margin-right:.35em}
+.izgara.b2 .pd .mini.ilk{height:1.6em;width:1.6em}
 .izgara.b4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));--carp:1.5}
 .izgara.b6{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));--carp:1.05}
 .buyuk .kutu{padding:calc(var(--u)*.6) calc(var(--u)*.8) calc(var(--u)*.5)}
@@ -245,15 +250,16 @@ function matrisCiz(V, sayfa) {
 // Puan durumu: matristeki aynı 4 grup, 2×2
 function puan4Ciz(V, sayfa) {
   const av = v => v > 0 ? 'pk' : v < 0 ? 'pm' : '';
-  const kutular = V.gruplar.slice(0, 15).slice(sayfa * 4, sayfa * 4 + 4).map(g => {
+  const PN = GRUP === 2 ? 2 : 4;
+  const kutular = V.gruplar.slice(0, 15).slice(sayfa * PN, sayfa * PN + PN).map(g => {
     const n = g.oyuncular.length;
     const satir = g.puan.map((s, i) => {
       return `<tr${i === ILK_KAC - 1 ? ' class="ayrac"' : ''}><td class="ek sira">${esc(s[0])}</td><td class="ad">${miniS(s[1])}${esc(s[1])}</td><td class="h">${esc(s[2])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="${av(s[10])}">${esc(s[10])}</td><td class="ek p">${esc(s[7])}</td></tr>`;
     }).join('');
     return `<div class="kutu pd"><h2>${g.no}. Grup · Puan Durumu<span>${g.maclar.length} / ${n * (n - 1) / 2} maç</span></h2><table><tr><th style="width:9%">Sıra</th><th class="ad" style="width:36%">Oyuncu</th><th>H</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th style="width:9%">P</th></tr>${satir}</table></div>`;
   });
-  if (kutular.length < 4) kutular.push(`<div class="kutu bilgi"><img class="bm" src="logo.png" alt=""><div class="ad">25. Bilardomax Ligi</div><div class="sp">sponsored by <img src="marmatek.png" alt="Marmatek"></div><div class="gun">Son güncelleme: ${esc(tarihYaz(V.guncelleme))}</div><div class="acik">H: handikap · O: oynadığı maç · G: galibiyet · B: beraberlik · M: mağlubiyet<br>Av: averaj · P: puan · Kesik çizgi: ilk ${ILK_KAC}</div><div class="imza">Created by <b>Ali Kazırlar</b></div></div>`);
-  const iz = $('izgara'); iz.className = 'izgara buyuk b4'; iz.innerHTML = kutular.join('');
+  if (kutular.length < PN) kutular.push(`<div class="kutu bilgi"><img class="bm" src="logo.png" alt=""><div class="ad">25. Bilardomax Ligi</div><div class="sp">sponsored by <img src="marmatek.png" alt="Marmatek"></div><div class="gun">Son güncelleme: ${esc(tarihYaz(V.guncelleme))}</div><div class="acik">H: handikap · O: oynadığı maç · G: galibiyet · B: beraberlik · M: mağlubiyet<br>Av: averaj · P: puan · Kesik çizgi: ilk ${ILK_KAC}</div><div class="imza">Created by <b>Ali Kazırlar</b></div></div>`);
+  const iz = $('izgara'); iz.className = 'izgara buyuk b' + PN; iz.innerHTML = kutular.join('');
   satirYay(iz); setTimeout(() => satirYay(iz), 800);   // yazı tipi/yerleşim oturduktan sonra bir kez daha
 }
 // Oyuncu adları kısa olan grupta başlık daha alçak kalıyordu: tüm grupların başlığını en yükseğine eşitle, 1. sıralar aynı hizada olsun
@@ -286,12 +292,12 @@ function satirYay(iz) {
 // Süreler (saniye): toplu çapraz tablo, her grubun puan durumu, son maçların toplamı.
 // Çapraz tablo bir ekranda 4 grup gösterir (hücrede 40-50). ?grup=6 → 6 grup (65" 4K için), ?grup=15 → 15 grup tek ekran.
 // Adres sonuna ?sabit eklenirse yalnızca 15 grubun toplu çapraz tablosu sabit gösterilir.
-const SURE = { matris: 20, puan: 20, son: 60, program: 20 };   // program: maç programı slaytı (bugün / yarın)   // matris: her çapraz tablo slaytı (4 grup) kaç saniye
+const SURE = { matris: 15, puan: 15, son: 60, program: 15 };   // program: maç programı slaytı (bugün / yarın)   // matris: her çapraz tablo slaytı (4 grup) kaç saniye
 const SADECE_MATRIS = true;   // true: yalnızca çapraz tablo slaytları döner (puan durumu ve son maçlar kapalı)
 const SON_SAYFA = 48, SON_EN_FAZLA_SAYFA = 4;
 const P = new URLSearchParams(location.search);
 const SABIT = P.has('sabit'), HIZ = Math.max(1, +P.get('hiz') || 1);
-const GRUP = SABIT ? 15 : ([4, 6, 15].includes(+P.get('grup')) ? +P.get('grup') : 4);
+const GRUP = SABIT ? 15 : ([2, 4, 6, 15].includes(+P.get('grup')) ? +P.get('grup') : 2);
 const $ = id => document.getElementById(id);
 let V = null, sira = [], idx = -1, zaman = null, ilkGosterim = true;
 
@@ -315,7 +321,7 @@ function plan() {
   const s = [], ms = Math.ceil(15 / GRUP);
   for (let i = 0; i < ms; i++) {
     s.push({ t: 'matris', sayfa: i, sn: GRUP < 15 ? SURE.matris : 180 });
-    if (GRUP === 4) s.push({ t: 'puan4', sayfa: i, sn: SURE.puan });   // her matrisin ardından aynı 4 grubun puan durumu
+    if (GRUP === 4 || GRUP === 2) s.push({ t: 'puan4', sayfa: i, sn: SURE.puan });   // her matrisin ardından aynı 4 grubun puan durumu
   }
   if (SABIT) return s;
   // Maç programı: en yakın iki günün programı, 20'şer maçlık sayfalar
