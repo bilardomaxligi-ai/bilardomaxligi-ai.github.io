@@ -187,6 +187,8 @@ nav button.yeni::after{content:"";display:inline-block;width:7px;height:7px;bord
   nav{gap:0} nav button{font-size:13.5px;padding:9px 5px;letter-spacing:-.1px} nav button.yeni::after{width:6px;height:6px;margin-left:4px}
   th,td{padding:7px 4px}
   .gizle-k{display:none}
+  .puan td.ad{white-space:normal} .puan td.ad .mini{float:left;margin:0 6px 0 0} .puan td.ad .pad{display:flex;align-items:center;min-height:28px;overflow:hidden;line-height:1.15}
+  .puan th,.puan td{padding:7px 3px}
   .sekme2 button{font-size:13px;padding:10px 4px;white-space:nowrap}
   .cipler{gap:5px} .cipler button{min-width:38px;padding:7px 8px;font-size:14px}
   .matris td.ad,.matris th.ad{font-size:12px;padding:6px 4px 6px 4px}
@@ -375,8 +377,8 @@ function grupCiz() {
   document.querySelectorAll('#grupSekme button').forEach(b => b.classList.toggle('on', b.dataset.g === durum.grupSekme));
   const el = $('grupIcerik');
   if (durum.grupSekme === 'puan') {
-    el.innerHTML = `<div class="kaydir"><table><thead><tr><th>#</th><th class="ad">Oyuncu</th><th>Hnd</th><th>O</th><th>G</th><th>B</th><th>M</th><th>P</th><th class="gizle-k">Att.</th><th class="gizle-k">Yed.</th><th>Av.</th></tr></thead><tbody>${
-      g.puan.map((s, i) => `<tr class="${i < ILK_KAC ? 'ust7' : ''} ${i === ILK_KAC - 1 ? 'ayrac' : ''}"><td>${esc(s[0])}</td><td class="ad" data-ad="${esc(s[1])}">${miniS(s[1])}${esc(s[1])}</td><td>${esc(s[2])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="p">${esc(s[7])}</td><td class="gizle-k">${esc(s[8])}</td><td class="gizle-k">${esc(s[9])}</td><td>${esc(s[10])}</td></tr>`).join('')
+    el.innerHTML = `<div class="kaydir"><table class="puan"><thead><tr><th>#</th><th class="ad">Oyuncu</th><th>Hnd</th><th>O</th><th>G</th><th>B</th><th>M</th><th>P</th><th class="gizle-k">Att.</th><th class="gizle-k">Yed.</th><th>Av.</th></tr></thead><tbody>${
+      g.puan.map((s, i) => `<tr class="${i < ILK_KAC ? 'ust7' : ''} ${i === ILK_KAC - 1 ? 'ayrac' : ''}"><td>${esc(s[0])}</td><td class="ad" data-ad="${esc(s[1])}">${miniS(s[1])}<span class="pad">${esc(s[1])}</span></td><td>${esc(s[2])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="p">${esc(s[7])}</td><td class="gizle-k">${esc(s[8])}</td><td class="gizle-k">${esc(s[9])}</td><td>${esc(s[10])}</td></tr>`).join('')
     }</tbody></table></div><div class="ipucu">Galibiyet 2 puan · Beraberlik 1 · Mağlubiyet 0. Kesikli çizginin üstündeki ilk ${ILK_KAC} oyuncu üst tura çıkar. İsme dokunun, o oyuncunun maçları açılır.</div>`;
   } else if (durum.grupSekme === 'matris') {
     const ol = g.oyuncular;
