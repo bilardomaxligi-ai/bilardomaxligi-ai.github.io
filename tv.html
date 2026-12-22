@@ -174,6 +174,17 @@ td.ust7{color:var(--altin)}
 .ara .imza{position:absolute;bottom:calc(var(--u)*3);font-size:calc(var(--u)*2);color:var(--soluk);font-weight:600}
 .ara .imza b{color:var(--altin);font-family:Marcellus,Georgia,serif;font-weight:400;font-size:1.25em;letter-spacing:.22em;margin-left:.35em}
 .bosmesaj{height:100%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*3);color:var(--soluk)}
+/* Canlı maçlar slaytı */
+.cl{display:grid;gap:calc(var(--u)*1.6);height:100%}
+.cl .c{display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--kutu);border:2px solid #3d6a99;border-radius:calc(var(--u)*1);padding:calc(var(--u)*var(--f)*.5) calc(var(--u)*var(--f)*.8);min-width:0;min-height:0;overflow:hidden}
+.cl .c.cv{border-color:#b8434a}
+.cl .cu{display:flex;justify-content:space-between;align-items:center;font-size:calc(var(--u)*var(--f)*1.05);color:var(--soluk);font-weight:700}
+.cl .r{font-size:.9em;border-radius:.35em;padding:.15em .6em;background:#5a626d;color:#fff;font-weight:800} .cl .cv .r{background:#c9303a}
+.cl .cg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:calc(var(--u)*var(--f)*.7)}
+.cl .o{text-align:center;font-weight:700;font-size:calc(var(--u)*var(--f)*1.25);line-height:1.15;min-width:0}
+.cl .f{display:block;width:calc(var(--u)*var(--f)*5);height:calc(var(--u)*var(--f)*5);margin:0 auto calc(var(--u)*var(--f)*.35);border-radius:50%;border:2px solid var(--altin);box-sizing:border-box;background:#0b1626 50% 50%/cover no-repeat;color:var(--altin);font-size:calc(var(--u)*var(--f)*2);line-height:calc(var(--u)*var(--f)*4.8)}
+.cl .s{text-align:center;font-size:calc(var(--u)*var(--f)*3.9);font-weight:800;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cl .s small{display:block;font-size:.36em;color:var(--soluk);font-weight:700;margin-top:.3em} .cl .s small b{color:#fff;font-size:1.25em} .cl .o em{display:block;font-style:normal;font-size:.9em;color:var(--soluk);margin-top:.25em;font-variant-numeric:tabular-nums} .cl .o em b{color:#fff;font-size:1.15em} .cl .s .on{color:var(--altin)}
 </style>
 </head>
 <body>
@@ -377,8 +388,64 @@ function programCiz(gun, sayfa, top) {
     return `<div class="pgs"><span class="no">${sayfa * PROG_SAYFA + i + 1}.</span><span class="sa">${esc(s || '')}</span><span class="gr">${gno}. Grup</span><span class="o1">${esc(x)} <span class="h">(${esc(hx)})</span>${mini(x)}</span>${m ? `<span class="vs sk"><span class="${sinif(m[0], m[1])}">${esc(m[0])}</span>-<span class="${sinif(m[1], m[0])}">${esc(m[1])}</span></span>` : '<span class="vs">vs</span>'}<span class="o2">${mini(z)}${esc(z)} <span class="h">(${esc(hz)})</span></span><span class="ms">${masa ? 'Masa ' + esc(masa) : ''}</span></div>`;
   }).join('')}</div>`;
 }
-function icerikCiz(s) {
-  if (s.t === 'matris') matrisCiz(V, s.sayfa || 0);
+// ---- CANLI SKOR ----
+// Tabelada iki oyuncunun adı yazan masa, bugünün programındaki oynanmamış bir maçla birebir eşleşirse gösterilir; eşleşmezse gösterilmez.
+// Maç 50'de biter. Gün değişince (salon 00:00'da kapanır) dünün maçları kendiliğinden kalkar.
+const CANLI_ADRESI = VERI_ADRESI ? VERI_ADRESI + '?canli=1' : 'canli.json', BITIS = 50, CANLI_SN = 20;
+let MASALAR = [], canliSon = 0, canliBekle = 0;
+const ortYaz = o => (+o || 0).toFixed(3);   // tabeladaki ortalama (AVG)
+const seriYaz = r => `<em>Seri <b>${+r[0] || 0}</b> · <b>${+r[1] || 0}</b></em>`;   // tabeladaki en yüksek iki seri (HR1, HR2)
+const adAnahtar = ad => fotoAd(ad).replace(/-/g, '');
+function canliMaclar() {
+  const bugun = gunEk(0), l = [];
+  for (const p of (V && V.program || [])) {
+    if (p[0] !== bugun) continue;
+    const g = V.gruplar.find(x => x.no === p[2]);
+    if (g && g.maclar.some(m => (m[1] === p[3] && m[3] === p[5]) || (m[1] === p[5] && m[3] === p[3]))) continue;   // sonucu girilmiş
+    const a = adAnahtar(p[3]), b = adAnahtar(p[5]);
+    for (const [masa, x, sx, y, sy, ist, ox, oy, x1, x2, y1, y2] of MASALAR) {
+      const kx = adAnahtar(x), ky = adAnahtar(y);
+      const duz = kx === a && ky === b, ters = kx === b && ky === a;
+      if (!duz && !ters) continue;
+      const sa = +(duz ? sx : sy) || 0, sb = +(duz ? sy : sx) || 0;
+      l.push({ masa, grup: p[2], a: p[3], b: p[5], sa, sb, ist: +ist || 0, ra: duz ? [x1, x2] : [y1, y2], rb: duz ? [y1, y2] : [x1, x2],
+        oa: (duz ? ox : oy) ?? (ist ? sa / ist : 0), ob: (duz ? oy : ox) ?? (ist ? sb / ist : 0), bitti: Math.max(sa, sb) >= BITIS });
+      break;
+    }
+  }
+  return l.sort((x, y) => x.bitti - y.bitti || x.masa - y.masa);
+}
+async function canliYukle() {
+  if (!V || !(V.program || []).some(p => p[0] === gunEk(0))) { MASALAR = []; canliDegisti(); return; }
+  if (Date.now() < canliBekle) return;
+  try {
+    const r = await fetch(CANLI_ADRESI + (CANLI_ADRESI.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+    const v = await r.json();
+    if (!Array.isArray(v.masalar)) canliBekle = Date.now() + 300000;   // tabela bağlantısı yoksa 5 dk sonra yeniden dene
+    if (!Array.isArray(v.masalar) || v.hata) throw new Error('tabela yok');
+    MASALAR = v.masalar; canliSon = Date.now();
+  } catch (e) { if (Date.now() - canliSon > 90000) MASALAR = []; }   // 1,5 dk bağlantı yoksa eski skoru canlı diye gösterme
+  canliDegisti();
+}function canliCiz() {
+  const l = canliMaclar(), n = l.length;
+  $('baslik').textContent = 'Canlı Maçlar'; $('ek').textContent = n ? `${n} maç` : '';
+  if (!n) { $('icerik').innerHTML = '<div class="bosmesaj">Şu an canlı maç yok</div>'; return; }
+  const [sut, sat, f] = n <= 2 ? [n, 1, n === 1 ? 4.2 : 2.7] : n <= 4 ? [2, 2, 2.5] : n <= 6 ? [3, 2, 1.9] : n <= 9 ? [3, 3, 1.6] : n <= 12 ? [4, 3, 1.4] : [4, 4, 1.15];
+  const foto = ad => { const k = fotoAd(ad); if (FOTOLU.indexOf(k) >= 0) return `<span class="f" style="background-image:url('foto/${k}.jpg')"></span>`; const h = String(ad).trim().split(/\s+/); return `<span class="f">${esc((h[0].charAt(0) + (h.length > 1 ? h[h.length - 1].charAt(0) : '')).toLocaleUpperCase('tr'))}</span>`; };
+  $('icerik').innerHTML = `<div class="cl" style="grid-template-columns:repeat(${sut},minmax(0,1fr));grid-template-rows:repeat(${sat},minmax(0,1fr));--f:${f}">${l.slice(0, 16).map(m =>
+    `<div class="c${m.bitti ? '' : ' cv'}"><div class="cu"><span>${m.grup}. Grup · Masa ${esc(m.masa)}</span><span class="r">${m.bitti ? 'BİTTİ' : 'CANLI'}</span></div><div class="cg"><div class="o">${foto(m.a)}${esc(m.a)}<em>Ort. <b>${ortYaz(m.oa)}</b></em>${seriYaz(m.ra)}</div><div class="s"><span class="${m.sa > m.sb ? 'on' : ''}">${m.sa}</span>-<span class="${m.sb > m.sa ? 'on' : ''}">${m.sb}</span><small><b>${m.ist}</b> ıstaka</small></div><div class="o">${foto(m.b)}${esc(m.b)}<em>Ort. <b>${ortYaz(m.ob)}</b></em>${seriYaz(m.rb)}</div></div></div>`).join('')}</div>`;
+}
+function canliDegisti() { if (sira[idx] && sira[idx].t === 'canli') { if (canliMaclar().length) canliCiz(); else ilerle(1); } }   // ekrandaysa skoru yerinde tazele
+// Canlı maç varken her puan durumu slaytından sonra canlı skor slaytı araya girer; yokken çıkar
+function canliAraya() {
+  const son = sira[idx + 1];
+  const var_ = canliMaclar().length > 0;
+  if (var_ && sira[idx] && sira[idx].t === 'puan4' && !(son && son.t === 'canli')) sira.splice(idx + 1, 0, { t: 'canli', sn: 10 });
+  else if (!var_ && son && son.t === 'canli') sira.splice(idx + 1, 1);
+}
+setInterval(canliYukle, CANLI_SN * 1000);function icerikCiz(s) {
+  if (s.t === 'canli') canliCiz();
+  else if (s.t === 'matris') matrisCiz(V, s.sayfa || 0);
   else if (s.t === 'program') programCiz(s.gun, s.sayfa, s.top);
   else if (s.t === 'puan4') puan4Ciz(V, s.sayfa);
   else if (s.t === 'puan') puanCiz(s.g);
@@ -399,14 +466,14 @@ function goster(ek) {
 }
 function ilerle(y) {
   if (!V) return;
+  if (y > 0 && idx >= 0) canliAraya();
   const yeni = idx + y, onceki = sira[idx];
   if (idx < 0 || yeni >= sira.length || yeni < 0) { sira = plan(); idx = yeni < 0 ? sira.length - 1 : 0; }
   else idx = yeni;
   if (ilkGosterim) { ilkGosterim = false; goster(); return; }
   // TV'nin işlemcisi hareketli geçişlere yetmiyor: slaytlar direkt değişir.
-  // Puan durumundan sonra sponsor ekranı 4 sn sabit görünür (logolar baştan yerinde), slaydın süresi sonra başlar.
-  if (onceki && onceki.t === 'puan4') { sponsorGoster(SPONSOR_MS); goster(SPONSOR_MS); }
-  else goster();
+  // Slaytlar arasında sponsor ekranı yok (kullanıcı isteği).
+  goster();
 }
 const SPONSOR_MS = 4000;
 function sponsorGoster(ms) {
@@ -569,7 +636,7 @@ addEventListener('resize', () => { if (V) seritCiz(); });
 let sonVeri = '';
 function veriGeldi(metin) {
   V = JSON.parse(metin);
-  seritCiz();
+  seritCiz(); canliYukle();
   if (idx < 0) { const b = +P.get('slayt') || 0; sira = plan(); idx = Math.min(b, sira.length - 1); goster(); }
   else if (sira[idx] && (sira[idx].t !== 'son' || sira[idx].sayfa * SON_SAYFA < sonMaclar().length)) icerikCiz(sira[idx]);   // ekrandaki slaytı yeni skorlarla tazele
 }
