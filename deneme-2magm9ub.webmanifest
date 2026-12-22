@@ -1,0 +1,17 @@
+{
+  "name": "Bildirim denemesi",
+  "short_name": "Bildirim deneme",
+  "description": "25. Bilardomax Ligi maç sonuçları ve puan durumu",
+  "id": "./deneme-2magm9ub.html",
+  "start_url": "./deneme-2magm9ub.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#0b1726",
+  "lang": "tr",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
