@@ -239,14 +239,16 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 .siki .cn-o{font-size:13px;gap:2px} .siki .cn-s{font-size:27px} .siki .cn-s small{font-size:11.5px;margin-top:1px}
 @media (min-width:700px){#canliIc{display:grid;grid-template-columns:1fr 1fr;column-gap:28px} .cn:nth-last-child(2):nth-child(odd){border-bottom:0}}
 /* Bildirim zili ve seçim penceresi */
-.ust .zil{margin-left:auto;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 9px;font-size:15px;line-height:1.2;cursor:pointer;filter:grayscale(1);opacity:.85}
-.ust .zil.acik{filter:none;opacity:1;border-color:var(--gold)} .ust .zil+.yenile{margin-left:0}
+.ust .zil{margin-left:auto;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 9px;font-size:15px;line-height:1.2;cursor:pointer}
+.zl{width:1.25em;height:1.25em;fill:currentColor;display:block} .ust .zil,.pr .mzil{color:var(--lose);border-color:rgba(226,82,74,.55)} .ust .zil.acik,.pr .mzil.acik{color:var(--win);border-color:var(--win)}
+.takip .zl{display:inline-block;vertical-align:-.25em;margin-right:4px;color:var(--lose)} .takip.acik .zl{color:var(--win)}
+.ust .zil+.yenile{margin-left:0}
 @media (max-width:600px){.ust{gap:8px}}
 @media (max-width:380px){.ust{gap:6px} .ust>img{height:40px} .ust h1{font-size:16px;white-space:nowrap} .ust .gun{font-size:11px;white-space:nowrap} .ust .zil,.ust .yenile{padding:5px 7px}}
 /* Gelecek Maçlar: maçın yanındaki zil */
 .pr .alt{position:relative}
-.pr .mzil{position:absolute;right:-2px;top:50%;transform:translateY(-50%);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:15px;line-height:1.1;cursor:pointer;filter:grayscale(1);opacity:.75}
-.pr .mzil::after{content:"";position:absolute;inset:-9px -6px} .pr .mzil.acik{filter:none;opacity:1;border-color:var(--gold);background:rgba(224,176,74,.18)} .pr .mzil.bekle{opacity:.35}
+.pr .mzil{position:absolute;right:-2px;top:50%;transform:translateY(-50%);background:rgba(226,82,74,.1);border-width:1px;border-style:solid;border-radius:8px;padding:5px 9px;font-size:15px;line-height:1.1;cursor:pointer}
+.pr .mzil::after{content:"";position:absolute;inset:-9px -6px} .pr .mzil.acik{background:rgba(47,179,106,.18)} .pr .mzil.bekle{opacity:.35}
 .pr:has(.mzil) .alt{min-height:30px;display:flex;align-items:center;justify-content:center}
 .takip{background:var(--panel2);border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;cursor:pointer}
 .bld{position:fixed;inset:0;z-index:40;background:rgba(3,8,14,.72);display:flex;align-items:flex-end;justify-content:center} .bld[hidden]{display:none}
@@ -274,7 +276,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
   <div class="ust">
     <img src="logo.png" alt="Bilardomax">
     <div><h1>Bildirim denemesi</h1><div class="sponsor"><span>sponsored by</span><img src="marmatek.png" alt="Marmatek"></div><div class="gun" id="gun">Yükleniyor…</div></div>
-    <button class="zil" id="zil" aria-label="Canlı maç bildirimi">🔔</button>
+    <button class="zil" id="zil" aria-label="Canlı maç bildirimi"><svg class="zl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a1.6 1.6 0 0 0-1.6 1.6v.6A6.5 6.5 0 0 0 5.5 10.500v4.300L3.700 17.300A.8.8 0 0 0 4.400 18.500h15.200a.8.8 0 0 0 .7-1.200l-1.800-2.500v-4.300a6.500 6.500 0 0 0-4.900-6.300v-.6A1.600 1.600 0 0 0 12 2zM9.500 19.800a2.500 2.500 0 0 0 5 0z"/></svg></button>
     <button class="yenile" id="yenile" title="Yenile">↻<span class="yz"> Yenile</span></button>
   </div>
   <nav id="nav">
@@ -426,7 +428,7 @@ function oyuncuCiz() {
     <div class="oyuncu-ust">${avatar(o.ad)}<div class="oyuncu-bas"><span class="ad">${esc(o.ad)}</span>
       <span class="rozet">Handikap <b>${esc(o.hnd)}</b></span>
       <span class="rozet"><b>${o.grup}. Grup</b></span>
-      ${s[0] != null ? `<span class="rozet">Sıra <b>${esc(s[0])}</b></span>` : ''}<button type="button" class="takip" data-zil="${esc(o.ad)}">🔔 Takip et</button></div></div>
+      ${s[0] != null ? `<span class="rozet">Sıra <b>${esc(s[0])}</b></span>` : ''}<button type="button" class="takip${bldOyuncu(o.ad) ? ' acik' : ''}" data-zil="${esc(o.ad)}">${ZIL}Takip et</button></div></div>
     ${yp.map(p => { const rk = p[3] === o.ad ? p[5] : p[3]; return `<div class="yakin">📅 <b>${esc(gunBaslik(p[0]))}${p[1] ? ' · ' + esc(p[1]) : ''}</b><br>Rakip: ${esc(rk)}${p[7] ? ' · Masa ' + esc(p[7]) : ''}</div>`; }).join('')}
     <div class="sayilar">
       <div class="p"><b>${esc(s[7] ?? 0)}</b><span>Puan</span></div>
@@ -473,9 +475,9 @@ function macListesi(ms, grupGoster) {
     if (t !== son) { h += `<div class="tarih-baslik">${t ? tarihYaz(t) : 'Tarihsiz'}</div>`; son = t; }
     const ca = sonucSinif(sa, sb), cb = sonucSinif(sb, sa);
     h += `<div class="mac" style="grid-template-columns:1fr auto 1fr">
-      <div class="rk" data-ad="${esc(a)}" style="text-align:right;color:var(--${ca === 'k' ? 'win' : ca === 'm' ? 'text' : 'draw'})">${esc(a)}${mini(a)}</div>
+      <div class="rk" data-ad="${esc(a)}" style="text-align:right;color:var(--${ca === 'k' ? 'win' : ca === 'm' ? 'lose' : 'draw'})">${esc(a)}${mini(a)}</div>
       <div class="skor" style="padding:0 6px">${esc(sa)} - ${esc(sb)}</div>
-      <div class="rk" data-ad="${esc(b)}" style="color:var(--${cb === 'k' ? 'win' : cb === 'm' ? 'text' : 'draw'})">${mini(b)}${esc(b)}</div>
+      <div class="rk" data-ad="${esc(b)}" style="color:var(--${cb === 'k' ? 'win' : cb === 'm' ? 'lose' : 'draw'})">${mini(b)}${esc(b)}</div>
       ${grupGoster ? `<div class="tr" style="grid-column:1 / span 3;text-align:center">${gno}. Grup</div>` : ''}</div>`;
   }
   return h;
@@ -695,7 +697,9 @@ const bldIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platfo
 const bldTek = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const bldVar = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const bldAcik = () => !!BLD.adres && 'Notification' in window && Notification.permission === 'granted';
-function bldSimge() { $('zil').classList.toggle('acik', bldAcik()); $('zil').title = bldAcik() ? 'Bildirimler açık' : 'Bildirimleri aç'; }
+const ZIL = '<svg class="zl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a1.6 1.6 0 0 0-1.6 1.6v.6A6.5 6.5 0 0 0 5.5 10.500v4.300L3.700 17.300A.8.8 0 0 0 4.400 18.500h15.200a.8.8 0 0 0 .7-1.200l-1.800-2.500v-4.300a6.500 6.500 0 0 0-4.900-6.300v-.6A1.600 1.600 0 0 0 12 2zM9.500 19.800a2.500 2.500 0 0 0 5 0z"/></svg>';
+const bldOyuncu = ad => bldAcik() && (BLD.secim.hepsi || BLD.secim.oyuncular.includes(ad));
+function bldSimge() { document.querySelectorAll('.takip[data-zil]').forEach(b => b.classList.toggle('acik', bldOyuncu(b.dataset.zil))); $('zil').classList.toggle('acik', bldAcik()); $('zil').title = bldAcik() ? 'Bildirimler açık' : 'Bildirimleri aç'; }
 function bldSakla() { try { localStorage.setItem('bm_bildirim', JSON.stringify(BLD)); } catch (e) {} bldSimge(); }
 async function bldSwYaz(s) { try { await (await caches.open('bilardomax-bildirim')).put(new URL('./__secim', location.href.split('#')[0]).href, new Response(JSON.stringify(s))); } catch (e) {} }
 async function bldGonder(o) {
@@ -718,7 +722,7 @@ function macNeden(p) {
 }
 function macZili(p) {
   const k = macKey(p[2], p[3], p[5]), a = bldAcik() && (BLD.secim.maclar.includes(k) || !!macNeden(p));
-  return `<button type="button" class="mzil${a ? ' acik' : ''}" data-mac="${esc(k)}" aria-pressed="${a}" aria-label="${esc(p[3])} – ${esc(p[5])} maçı başlayınca haber ver">🔔</button>`;
+  return `<button type="button" class="mzil${a ? ' acik' : ''}" data-mac="${esc(k)}" aria-pressed="${a}" aria-label="${esc(p[3])} – ${esc(p[5])} maçı başlayınca haber ver">${ZIL}</button>`;
 }
 let macMesgul = false;
 async function macTikla(b) {
