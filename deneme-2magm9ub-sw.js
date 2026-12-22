@@ -13,7 +13,7 @@ self.addEventListener('fetch', e => {
 const VERI = 'https://script.google.com/macros/s/AKfycbyQDjzNxQFmFrvgv81QPkcPoCan45LJureCexi0zVxUYZ52hntVW78ffgYPjLr4CgY9Pw/exec';
 async function ayarOku(ad, yok) { try { const r = await (await caches.open(AYAR)).match('./__' + ad); return r ? await r.json() : yok; } catch (e) { return yok; } }
 async function ayarYaz(ad, v) { try { await (await caches.open(AYAR)).put('./__' + ad, new Response(JSON.stringify(v))); } catch (e) {} }
-const takip = (s, m) => !!s.hepsi || (s.gruplar || []).includes(m.g) || (s.oyuncular || []).includes(m.a) || (s.oyuncular || []).includes(m.b);
+const takip = (s, m) => !!s.hepsi || (s.gruplar || []).includes(m.g) || (s.oyuncular || []).includes(m.a) || (s.oyuncular || []).includes(m.b) || (s.maclar || []).includes(m.g + '|' + [m.a, m.b].sort().join('|'));
 async function bildir() {
   const secim = await ayarOku('secim', { hepsi: true }), gorulen = await ayarOku('gorulen', []);
   let l = [];
