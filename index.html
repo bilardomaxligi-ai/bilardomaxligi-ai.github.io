@@ -213,6 +213,30 @@ nav button.yeni::after{content:"";display:inline-block;width:7px;height:7px;bord
   .kart{padding:8px 10px} .kart h2{font-size:15px;margin:0 0 6px}
   .sekme2{margin:0 0 8px} .sekme2 button{padding:6px 8px}
 }
+/* Canlı maçlar */
+nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a50;margin-right:5px;vertical-align:1px;animation:cnk 1.4s ease-in-out infinite}
+@media (max-width:600px){nav.bes button{padding-left:2px;padding-right:2px;font-size:12.2px;letter-spacing:-.25px} nav.bes button.yeni::after{width:5px;height:5px;margin-left:3px} nav.bes #navCanli.var::before{width:7px;height:7px;margin-right:3px}}
+@media (max-width:370px){nav.bes button{font-size:11.2px;padding-left:1px;padding-right:1px;letter-spacing:-.3px}}
+.canli-k{border-color:#7a2f35}
+.canli-k h2{display:flex;align-items:center;gap:8px}
+.cn{padding:10px 0;border-bottom:1px solid var(--line)} .cn:last-child{border-bottom:0;padding-bottom:2px}
+.cn-ust{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.cn-r{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;letter-spacing:.4px;border-radius:6px;padding:2px 8px;background:rgba(226,82,74,.2);color:#ff8a82}
+.cn-r i{width:7px;height:7px;border-radius:50%;background:#ff5a50;animation:cnk 1.4s ease-in-out infinite}
+.cn-r.bt{background:rgba(107,127,149,.25);color:var(--text)} .cn-r.bt i{display:none}
+@keyframes cnk{50%{opacity:.25}}
+.cn-g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.cn-o{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-weight:600;font-size:14px;line-height:1.2;cursor:pointer}
+.cn-o .avatar{width:54px;height:54px} .cn-o .avatar.bas-harf{font-size:19px}
+.cn-s{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;line-height:1.1}
+.cn-s small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:3px}
+.cn-s .on{color:var(--gold)} .cn-s small b{color:var(--text);font-size:16px}
+.cn-o em{font-style:normal;font-weight:400;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums} .cn-o em b{color:var(--text);font-size:14px}
+/* 3 ve daha çok maçta sıkı düzen: 4 maç tek ekrana sığar */
+.siki .cn{padding:7px 0} .siki .cn-ust{margin-bottom:2px;font-size:12px}
+.siki .cn-o .avatar{width:40px;height:40px} .siki .cn-o .avatar.bas-harf{font-size:15px}
+.siki .cn-o{font-size:13px;gap:2px} .siki .cn-s{font-size:27px} .siki .cn-s small{font-size:11.5px;margin-top:1px}
+@media (min-width:700px){#canliIc{display:grid;grid-template-columns:1fr 1fr;column-gap:28px} .cn:nth-last-child(2):nth-child(odd){border-bottom:0}}
 </style>
 </head>
 <body>
@@ -223,6 +247,7 @@ nav button.yeni::after{content:"";display:inline-block;width:7px;height:7px;bord
     <button class="yenile" id="yenile" title="Yenile">↻<span class="yz"> Yenile</span></button>
   </div>
   <nav id="nav">
+    <button data-s="canli" id="navCanli" hidden>Canlı Skor</button>
     <button data-s="oyuncu" class="on">Oyuncu ara</button>
     <button data-s="gruplar">Gruplar</button>
     <button data-s="program" id="navProgram">Gelecek Maçlar</button>
@@ -232,6 +257,7 @@ nav button.yeni::after{content:"";display:inline-block;width:7px;height:7px;bord
 <main>
   <div class="kur" id="kur"><button id="kurKapat" aria-label="Kapat">×</button><span id="kurMetin"></span></div>
   <div id="hata"></div>
+  <section id="s-canli" hidden><div class="kart canli-k" id="canli"><h2>Canlı Skor</h2><div id="canliIc"></div></div></section>
   <section id="s-oyuncu">
     <div class="kart">
       <div class="ara">
@@ -447,22 +473,73 @@ function sonCiz() {
 
 // ---- sekmeler ----
 function sekmeAc(s) {
-  if (!['oyuncu', 'gruplar', 'program', 'son'].includes(s)) s = 'oyuncu';
+  if (!['canli', 'oyuncu', 'gruplar', 'program', 'son'].includes(s)) s = 'oyuncu';
   durum.sekme = s; kaydet();
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
-  for (const id of ['oyuncu', 'gruplar', 'program', 'son']) $('s-' + id).hidden = id !== s;
+  for (const id of ['canli', 'oyuncu', 'gruplar', 'program', 'son']) $('s-' + id).hidden = id !== s;
   ciz();
   window.scrollTo(0, 0);
 }
 function ciz() {
   if (!V) return;
-  if (durum.sekme === 'oyuncu') oyuncuCiz();
+  if (durum.sekme === 'canli') canliDegisti();
+  else if (durum.sekme === 'oyuncu') oyuncuCiz();
   else if (durum.sekme === 'gruplar') grupCiz();
   else if (durum.sekme === 'program') programCiz();
   else sonCiz();
   $('navProgram').classList.toggle('yeni', gelecekProgram().length > 0);
 }
 
+// ---- CANLI SKOR ----
+// Tabelada iki oyuncunun adı yazan masa, bugünün programındaki oynanmamış bir maçla birebir eşleşirse gösterilir; eşleşmezse gösterilmez.
+// Maç 50'de biter. Gün değişince (salon 00:00'da kapanır) dünün maçları kendiliğinden kalkar.
+const CANLI_ADRESI = VERI_ADRESI ? VERI_ADRESI + '?canli=1' : 'canli.json', BITIS = 50, CANLI_SN = 20;
+let MASALAR = [], canliSon = 0, canliBekle = 0;
+const ortYaz = o => (+o || 0).toFixed(3);   // tabeladaki ortalama (AVG)
+const seriYaz = r => `<em>Seri <b>${+r[0] || 0}</b> · <b>${+r[1] || 0}</b></em>`;   // tabeladaki en yüksek iki seri (HR1, HR2)
+const adAnahtar = ad => fotoAd(ad).replace(/-/g, '');
+function canliMaclar() {
+  const bugun = gunEk(0), l = [];
+  for (const p of (V && V.program || [])) {
+    if (p[0] !== bugun) continue;
+    const g = V.gruplar.find(x => x.no === p[2]);
+    if (g && g.maclar.some(m => (m[1] === p[3] && m[3] === p[5]) || (m[1] === p[5] && m[3] === p[3]))) continue;   // sonucu girilmiş
+    const a = adAnahtar(p[3]), b = adAnahtar(p[5]);
+    for (const [masa, x, sx, y, sy, ist, ox, oy, x1, x2, y1, y2] of MASALAR) {
+      const kx = adAnahtar(x), ky = adAnahtar(y);
+      const duz = kx === a && ky === b, ters = kx === b && ky === a;
+      if (!duz && !ters) continue;
+      const sa = +(duz ? sx : sy) || 0, sb = +(duz ? sy : sx) || 0;
+      l.push({ masa, grup: p[2], a: p[3], b: p[5], sa, sb, ist: +ist || 0, ra: duz ? [x1, x2] : [y1, y2], rb: duz ? [y1, y2] : [x1, x2],
+        oa: (duz ? ox : oy) ?? (ist ? sa / ist : 0), ob: (duz ? oy : ox) ?? (ist ? sb / ist : 0), bitti: Math.max(sa, sb) >= BITIS });
+      break;
+    }
+  }
+  return l.sort((x, y) => x.bitti - y.bitti || x.masa - y.masa);
+}
+async function canliYukle() {
+  if (!V || !(V.program || []).some(p => p[0] === gunEk(0))) { MASALAR = []; canliDegisti(); return; }
+  if (Date.now() < canliBekle) return;
+  try {
+    const r = await fetch(CANLI_ADRESI + (CANLI_ADRESI.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+    const v = await r.json();
+    if (!Array.isArray(v.masalar)) canliBekle = Date.now() + 300000;   // tabela bağlantısı yoksa 5 dk sonra yeniden dene
+    if (!Array.isArray(v.masalar) || v.hata) throw new Error('tabela yok');
+    MASALAR = v.masalar; canliSon = Date.now();
+  } catch (e) { if (Date.now() - canliSon > 90000) MASALAR = []; }   // 1,5 dk bağlantı yoksa eski skoru canlı diye gösterme
+  canliDegisti();
+}function canliDegisti() {
+  const l = canliMaclar();
+  $('navCanli').hidden = !l.length; $('nav').classList.toggle('bes', l.length > 0);   // sekme yalnızca canlı skor varken görünür
+  if (!l.length && durum.sekme === 'canli') { sekmeAc('gruplar'); return; }
+  $('navCanli').classList.toggle('var', l.some(m => !m.bitti)); $('canli').classList.toggle('siki', l.length > 2);
+  const h = l.map(m => `<div class="cn"><div class="cn-ust"><span>${m.grup}. Grup · Masa ${esc(m.masa)}</span><span class="cn-r${m.bitti ? ' bt' : ''}"><i></i>${m.bitti ? 'BİTTİ' : 'CANLI'}</span></div>
+    <div class="cn-g"><div class="cn-o" data-ad="${esc(m.a)}">${avatar(m.a)}<span>${esc(m.a)}</span><em>Ort. <b>${ortYaz(m.oa)}</b></em>${seriYaz(m.ra)}</div>
+    <div class="cn-s"><span class="${m.sa > m.sb ? 'on' : ''}">${m.sa}</span> - <span class="${m.sb > m.sa ? 'on' : ''}">${m.sb}</span><small><b>${m.ist}</b> ıstaka</small></div>
+    <div class="cn-o" data-ad="${esc(m.b)}">${avatar(m.b)}<span>${esc(m.b)}</span><em>Ort. <b>${ortYaz(m.ob)}</b></em>${seriYaz(m.rb)}</div></div></div>`).join('') || '<div class="bos">Şu an canlı maç yok. Maçlar başlayınca skorlar burada anlık görünür.</div>';
+  if (h !== canliDegisti.son) { canliDegisti.son = h; $('canliIc').innerHTML = h; }   // değişmediyse yeniden çizme (fotoğraflar titremesin)
+}
+setInterval(() => { if (document.visibilityState === 'visible') canliYukle(); }, CANLI_SN * 1000);
 // ---- veri yükleme ----
 async function yukle(sessiz) {
   const adres = VERI_ADRESI || ('veri.json?' + Date.now());
@@ -488,6 +565,7 @@ function uygula(v) {
   if (durum.oyuncu && document.activeElement !== $('ara')) $('ara').value = durum.oyuncu;
   temizleGoster();
   ciz();
+  canliYukle();
 }
 
 // ---- olaylar ----
@@ -550,7 +628,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
   let m;
   if (h.startsWith('o=')) { durum.oyuncu = h.slice(2); durum.sekme = 'oyuncu'; }
   else if ((m = h.match(/^g(\d+)(?:-(puan|matris|maclar))?$/))) { durum.grup = +m[1]; durum.grupSekme = m[2] || 'puan'; durum.sekme = 'gruplar'; }
-  else if (h === 'son' || h === 'program') durum.sekme = h;
+  else if (h === 'son' || h === 'program' || h === 'canli') durum.sekme = h;
 })();
 // Açılış ekranı (sponsor): her ziyarette bir kez ~4 sn görünür, dokununca hemen kapanır
 (function () {
