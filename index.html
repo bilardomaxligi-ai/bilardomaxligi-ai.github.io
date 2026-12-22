@@ -498,6 +498,19 @@ let MASALAR = [], canliSon = 0, canliBekle = 0;
 const ortYaz = o => (+o || 0).toFixed(3);   // tabeladaki ortalama (AVG)
 const seriYaz = r => `<em>Seri <b>${+r[0] || 0}</b> · <b>${+r[1] || 0}</b></em>`;   // tabeladaki en yüksek iki seri (HR1, HR2)
 const adAnahtar = ad => fotoAd(ad).replace(/-/g, '');
+// Tabelada isim 1 harf eksik, fazla, yanlış ya da iki harfi yer değiştirmiş yazılmış olabilir
+function adUyar(k, a) {
+  if (k === a) return true;
+  let i = 0; while (i < k.length && k[i] === a[i]) i++;
+  const x = k.slice(i), y = a.slice(i);
+  return x.slice(1) === y || x === y.slice(1) || x.slice(1) === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+}
+// Tabelada 1. oyuncu hep başlayandır. O 50'ye ulaşınca 2. oyuncunun aynı ıstakayı tamamlama hakkı var:
+// sıra yeniden 1. oyuncuya dönünce maç biter. 2. oyuncu 50'ye ulaşırsa ıstakalar zaten eşittir, maç hemen biter.
+function macBitti(s1, s2, sira, seri) {
+  if (s2 >= BITIS) return true;
+  return s1 >= BITIS && (sira == null || (+sira === 1 && !+seri));
+}
 function canliMaclar() {
   const bugun = gunEk(0), l = [];
   for (const p of (V && V.program || [])) {
@@ -505,13 +518,14 @@ function canliMaclar() {
     const g = V.gruplar.find(x => x.no === p[2]);
     if (g && g.maclar.some(m => (m[1] === p[3] && m[3] === p[5]) || (m[1] === p[5] && m[3] === p[3]))) continue;   // sonucu girilmiş
     const a = adAnahtar(p[3]), b = adAnahtar(p[5]);
-    for (const [masa, x, sx, y, sy, ist, ox, oy, x1, x2, y1, y2] of MASALAR) {
+    const tamAyni = m => { const k = adAnahtar(m[1]), n = adAnahtar(m[3]); return (k === a && n === b) || (k === b && n === a); };
+    for (const [masa, x, sx, y, sy, ist, ox, oy, x1, x2, y1, y2, sira, seri] of [...MASALAR.filter(tamAyni), ...MASALAR]) {   // önce birebir yazılmış masa
       const kx = adAnahtar(x), ky = adAnahtar(y);
-      const duz = kx === a && ky === b, ters = kx === b && ky === a;
+      const duz = adUyar(kx, a) && adUyar(ky, b), ters = adUyar(kx, b) && adUyar(ky, a);
       if (!duz && !ters) continue;
       const sa = +(duz ? sx : sy) || 0, sb = +(duz ? sy : sx) || 0;
       l.push({ masa, grup: p[2], a: p[3], b: p[5], sa, sb, ist: +ist || 0, ra: duz ? [x1, x2] : [y1, y2], rb: duz ? [y1, y2] : [x1, x2],
-        oa: (duz ? ox : oy) ?? (ist ? sa / ist : 0), ob: (duz ? oy : ox) ?? (ist ? sb / ist : 0), bitti: Math.max(sa, sb) >= BITIS });
+        oa: (duz ? ox : oy) ?? (ist ? sa / ist : 0), ob: (duz ? oy : ox) ?? (ist ? sb / ist : 0), bitti: macBitti(+sx || 0, +sy || 0, sira, seri) });
       break;
     }
   }
