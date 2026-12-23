@@ -230,6 +230,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 .cn-g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
 .cn-o .cek{position:absolute;top:-4px;left:calc(50% + 14px);background:#fff;color:#10202f;border:2px solid var(--panel);min-width:31px;border-radius:999px;padding:1px 8px;font-size:17px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
 .cn-o .cek.sari{background:#ffd21f} .cn-o .top{position:absolute;top:38px;left:calc(50% - 31px);width:19px;height:19px;box-sizing:border-box;border:2px solid var(--panel);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 25%,#d5dbe2)} .cn-o .top.sari{background:radial-gradient(circle at 35% 30%,#fff3a8 0 20%,#ffd21f 45%,#e0a800)}
+/* skor rengi = oyuncunun topu (tabeladaki gibi), önde olan değil */ .cn-s .sk{color:#fff} .cn-s .sk.sari{color:#ffd21f}
 .siki .cn-o .top{top:25px;left:calc(50% - 25px);width:17px;height:17px}
 .siki .cn-o .cek{left:calc(50% + 9px);font-size:15px;padding:0 7px}
 .cn-o{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-weight:600;font-size:14px;line-height:1.2;cursor:pointer}
@@ -609,7 +610,7 @@ async function canliYukle() {
   $('navCanli').classList.toggle('var', l.some(m => !m.bitti)); $('canli').classList.toggle('siki', l.length > 2);
   const h = l.map(m => `<div class="cn"><div class="cn-ust"><span>${m.grup}. Grup · Masa ${esc(m.masa)}</span><span class="cn-r${m.bitti ? ' bt' : ''}"><i></i>${m.bitti ? 'BİTTİ' : 'CANLI'}</span></div>
     <div class="cn-g"><div class="cn-o" data-ad="${esc(m.a)}">${avatar(m.a)}${cekYaz(m.ca, m.ta, m)}<span>${topYaz(m.ta)}${esc(m.a)}</span><em>Ort. <b>${ortYaz(m.oa)}</b></em>${seriYaz(m.ra)}</div>
-    <div class="cn-s"><span class="${m.sa > m.sb ? 'on' : ''}">${m.sa}</span> - <span class="${m.sb > m.sa ? 'on' : ''}">${m.sb}</span><small><b>${m.ist}</b> ıstaka</small></div>
+    <div class="cn-s"><span class="sk${m.ta}">${m.sa}</span> - <span class="sk${m.tb}">${m.sb}</span><small><b>${m.ist}</b> ıstaka</small></div>
     <div class="cn-o" data-ad="${esc(m.b)}">${avatar(m.b)}${cekYaz(m.cb, m.tb, m)}<span>${topYaz(m.tb)}${esc(m.b)}</span><em>Ort. <b>${ortYaz(m.ob)}</b></em>${seriYaz(m.rb)}</div></div></div>`).join('') || '<div class="bos">Şu an canlı maç yok. Maçlar başlayınca skorlar burada anlık görünür.</div>';
   if (h !== canliDegisti.son) { canliDegisti.son = h; $('canliIc').innerHTML = h; }   // değişmediyse yeniden çizme (fotoğraflar titremesin)
 }
