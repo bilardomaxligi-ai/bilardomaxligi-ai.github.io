@@ -226,7 +226,11 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 .cn-r.bt{background:rgba(107,127,149,.25);color:var(--text)} .cn-r.bt i{display:none}
 @keyframes cnk{50%{opacity:.25}}
 .cn-g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
-.cn-o{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-weight:600;font-size:14px;line-height:1.2;cursor:pointer}
+.cn-o .cek{position:absolute;top:-4px;left:calc(50% + 14px);background:#fff;color:#10202f;border:2px solid var(--panel);min-width:31px;border-radius:999px;padding:1px 8px;font-size:17px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+.cn-o .cek.sari{background:#ffd21f} .cn-o .top{position:absolute;top:38px;left:calc(50% - 31px);width:19px;height:19px;box-sizing:border-box;border:2px solid var(--panel);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 25%,#d5dbe2)} .cn-o .top.sari{background:radial-gradient(circle at 35% 30%,#fff3a8 0 20%,#ffd21f 45%,#e0a800)}
+.siki .cn-o .top{top:25px;left:calc(50% - 25px);width:17px;height:17px}
+.siki .cn-o .cek{left:calc(50% + 9px);font-size:15px;padding:0 7px}
+.cn-o{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-weight:600;font-size:14px;line-height:1.2;cursor:pointer}
 .cn-o .avatar{width:54px;height:54px} .cn-o .avatar.bas-harf{font-size:19px}
 .cn-s{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;line-height:1.1}
 .cn-s small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:3px}
@@ -560,6 +564,8 @@ function macBitti(s1, s2, sira, seri) {
   if (s2 >= BITIS) return true;
   return s1 >= BITIS && (sira == null || (+sira === 1 && !+seri));
 }
+const cekYaz = (n, t, m) => n != null && !m.bitti ? `<span class="cek${t}">${n}</span>` : '';   // yalnızca sırası gelende: o an çektiği seri, topunun renginde
+const topYaz = t => `<i class="top${t}"></i>`;
 function canliMaclar() {
   const bugun = gunEk(0), l = [];
   for (const p of (V && V.program || [])) {
@@ -574,7 +580,9 @@ function canliMaclar() {
       if (!duz && !ters) continue;
       const sa = +(duz ? sx : sy) || 0, sb = +(duz ? sy : sx) || 0;
       l.push({ masa, grup: p[2], a: p[3], b: p[5], sa, sb, ist: +ist || 0, ra: duz ? [x1, x2] : [y1, y2], rb: duz ? [y1, y2] : [x1, x2],
-        oa: (duz ? ox : oy) ?? (ist ? sa / ist : 0), ob: (duz ? oy : ox) ?? (ist ? sb / ist : 0), bitti: macBitti(+sx || 0, +sy || 0, sira, seri) });
+        oa: (duz ? ox : oy) ?? (ist ? sa / ist : 0), ob: (duz ? oy : ox) ?? (ist ? sb / ist : 0), bitti: macBitti(+sx || 0, +sy || 0, sira, seri),
+        // o an masada çekilen seri: tabela bunu ıstaka bitene kadar skora eklemez
+        ca: +sira === (duz ? 1 : 2) ? +seri || 0 : null, cb: +sira === (duz ? 2 : 1) ? +seri || 0 : null, ta: duz ? '' : ' sari', tb: duz ? ' sari' : '' });   // top: 1. oyuncu beyaz, 2. oyuncu sarı
       break;
     }
   }
@@ -598,9 +606,9 @@ async function canliYukle() {
   if (!l.length && durum.sekme === 'canli') { sekmeAc('gruplar'); return; }
   $('navCanli').classList.toggle('var', l.some(m => !m.bitti)); $('canli').classList.toggle('siki', l.length > 2);
   const h = l.map(m => `<div class="cn"><div class="cn-ust"><span>${m.grup}. Grup · Masa ${esc(m.masa)}</span><span class="cn-r${m.bitti ? ' bt' : ''}"><i></i>${m.bitti ? 'BİTTİ' : 'CANLI'}</span></div>
-    <div class="cn-g"><div class="cn-o" data-ad="${esc(m.a)}">${avatar(m.a)}<span>${esc(m.a)}</span><em>Ort. <b>${ortYaz(m.oa)}</b></em>${seriYaz(m.ra)}</div>
+    <div class="cn-g"><div class="cn-o" data-ad="${esc(m.a)}">${avatar(m.a)}${cekYaz(m.ca, m.ta, m)}<span>${topYaz(m.ta)}${esc(m.a)}</span><em>Ort. <b>${ortYaz(m.oa)}</b></em>${seriYaz(m.ra)}</div>
     <div class="cn-s"><span class="${m.sa > m.sb ? 'on' : ''}">${m.sa}</span> - <span class="${m.sb > m.sa ? 'on' : ''}">${m.sb}</span><small><b>${m.ist}</b> ıstaka</small></div>
-    <div class="cn-o" data-ad="${esc(m.b)}">${avatar(m.b)}<span>${esc(m.b)}</span><em>Ort. <b>${ortYaz(m.ob)}</b></em>${seriYaz(m.rb)}</div></div></div>`).join('') || '<div class="bos">Şu an canlı maç yok. Maçlar başlayınca skorlar burada anlık görünür.</div>';
+    <div class="cn-o" data-ad="${esc(m.b)}">${avatar(m.b)}${cekYaz(m.cb, m.tb, m)}<span>${topYaz(m.tb)}${esc(m.b)}</span><em>Ort. <b>${ortYaz(m.ob)}</b></em>${seriYaz(m.rb)}</div></div></div>`).join('') || '<div class="bos">Şu an canlı maç yok. Maçlar başlayınca skorlar burada anlık görünür.</div>';
   if (h !== canliDegisti.son) { canliDegisti.son = h; $('canliIc').innerHTML = h; }   // değişmediyse yeniden çizme (fotoğraflar titremesin)
 }
 setInterval(() => { if (document.visibilityState === 'visible') canliYukle(); }, CANLI_SN * 1000);
