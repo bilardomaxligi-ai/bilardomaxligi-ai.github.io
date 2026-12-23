@@ -668,9 +668,29 @@ $('ara').addEventListener('keydown', e => {
 });
 $('oneriler').addEventListener('mousedown', e => e.preventDefault());
 $('oneriler').addEventListener('click', e => { const d = e.target.closest('[data-i]'); if (d) oyuncuSec(oneriListe[+d.dataset.i].ad); });
-$('yenile').onclick = () => { $('gun').textContent = 'Yenileniyor…'; yukle(false); };
+// ---- yeni sürüm ----
+// Sitedeki sayfa bu açık sayfadan farklıysa kendini yeniler: ↻ düğmesinde ve uygulamaya geri dönünce.
+// Sürüm numarası yok: sayfanın kendi stil ve kodu, sitedekinin içinde aranır.
+const BU_SURUM = [...document.querySelectorAll('style, script:not([src])')].map(s => s.textContent);
+let surumZaman = Date.now(), surumMesgul = false;
+async function surumBak(elle) {
+  if (surumMesgul || (!elle && Date.now() - surumZaman < 60000)) return;
+  surumMesgul = true; surumZaman = Date.now();
+  try {
+    const r = await fetch(location.pathname, { cache: 'no-store' });
+    const h = r.ok ? (await r.text()).replace(/\r\n/g, '\n') : '';
+    if (!/<\/html>\s*$/.test(h) || BU_SURUM.every(s => h.includes(s))) return;      // yarım gelen sayfa ya da aynı sürüm
+    if (!$('bld').hidden) return;                                                      // seçim yaparken bölme
+    // Yenilenince eski sayfa yine gelirse sürekli yenileme döngüsüne girme
+    const son = +(sessionStorage.getItem('bm_surum') || 0);
+    if (Date.now() - son < (elle ? 15000 : 300000)) return;
+    sessionStorage.setItem('bm_surum', String(Date.now())); sessionStorage.setItem('bm_sekme', durum.sekme);
+    location.reload();
+  } catch (e) {} finally { surumMesgul = false; }
+}
+$('yenile').onclick = () => { $('gun').textContent = 'Yenileniyor…'; yukle(false); canliYukle(); surumBak(true); };
 setInterval(() => { if (document.visibilityState === 'visible') yukle(true); }, 120000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') yukle(true); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { yukle(true); surumBak(false); } });
 
 // ---- ana ekrana ekle ipucu ----
 // Ana ekrandaki simgeden açılınca (uygulama olarak) hiç çıkmaz; tarayıcıda açılınca her ziyarette çıkar.
@@ -866,6 +886,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 // Üst başlığın yüksekliği: çapraz tablo kutusu ekrana sığsın (yatay/dikey çevirince yeniden ölçülür)
 function hhOlc() { document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px'); }
 hhOlc(); window.addEventListener('resize', hhOlc); window.addEventListener('orientationchange', () => setTimeout(hhOlc, 300));
+// Yeni sürüm için yenilendiyse açık olan sekmede kal
+try { const s = sessionStorage.getItem('bm_sekme'); sessionStorage.removeItem('bm_sekme'); if (s === 'canli') canliAc = true; else if (s && $('s-' + s)) durum.sekme = s; } catch (e) {}
 sekmeAc(durum.sekme);
 yukle(false);
 </script>
