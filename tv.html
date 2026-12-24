@@ -332,19 +332,22 @@ let V = null, sira = [], idx = -1, zaman = null, ilkGosterim = true;
 // Listelerde kazanan hep solda; gelecek maçlarda handikapı yüksek oyuncu solda (eşitse yer değişmez)
 const kazSol = m => +m[4] > +m[2] ? [m[0], m[3], m[4], m[1], m[2], ...m.slice(5)] : m;
 const hndSol = p => +p[6] > +p[4] ? [p[0], p[1], p[2], p[5], p[6], p[3], p[4], ...p.slice(7)] : p;
+// Biten maçlar: en yeni gün üstte, aynı günde skoru en son girilen üstte
+const girisNo = (g, i) => g.sira ? g.sira[i] : -1;
+const sonGirilen = l => l.sort((x, y) => (y.m[0] || '').localeCompare(x.m[0] || '') || y.z - x.z).map(x => x.m);
 function sonMaclar() {
   // Ana sitedeki "Son maçlar" ile aynı: bugün ve önceki 6 gün, en yenisi önce
   const d = new Date(); d.setDate(d.getDate() - 6);
   const sinir = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const hepsi = [];
-  for (const g of V.gruplar) for (const m of g.maclar) if (m[0] && m[0] >= sinir) hepsi.push([...m, g.no]);
-  return hepsi.sort((x, y) => (y[0] || '').localeCompare(x[0] || ''));
+  for (const g of V.gruplar) for (const m of g.maclar) if (m[0] && m[0] >= sinir) hepsi.push({ m: [...m, g.no], z: girisNo(g, g.maclar.indexOf(m)) });
+  return sonGirilen(hepsi);
 }
 function seritMaclari() {
   // Kayan yazı: maç oynanan son 2 günün maçları (maçsız günler atlanır)
-  const hepsi = [];
-  for (const g of V.gruplar) for (const m of g.maclar) if (m[0]) hepsi.push([...m, g.no]);
-  hepsi.sort((x, y) => y[0].localeCompare(x[0]));
+  const h = [];
+  for (const g of V.gruplar) for (const m of g.maclar) if (m[0]) h.push({ m: [...m, g.no], z: girisNo(g, g.maclar.indexOf(m)) });
+  const hepsi = sonGirilen(h);
   const gunler = [...new Set(hepsi.map(m => m[0]))].slice(0, 2);
   return hepsi.filter(m => gunler.includes(m[0]));
 }
