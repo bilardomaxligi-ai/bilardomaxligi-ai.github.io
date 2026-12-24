@@ -16,23 +16,27 @@ async function ayarYaz(ad, v) { try { await (await caches.open(AYAR)).put('./__'
 const takip = (s, m) => !!s.hepsi || (s.gruplar || []).includes(m.g) || (s.oyuncular || []).includes(m.a) || (s.oyuncular || []).includes(m.b) || (s.maclar || []).includes(m.g + '|' + [m.a, m.b].sort().join('|'));
 async function bildir() {
   const secim = await ayarOku('secim', { hepsi: true }), gorulen = await ayarOku('gorulen', []);
-  let l = [];
+  let l = [], r = [];
   try {
     const v = await (await fetch(VERI + '?bildirim=son&t=' + Date.now(), { cache: 'no-store' })).json();
     l = (v.maclar || []).filter(m => takip(secim, m) && !gorulen.includes(m.k));
+    if (secim.gorevli) r = (v.sonuclar || []).filter(m => !gorulen.includes('s|' + m.k));
   } catch (e) {}
   const ortak = { icon: 'icon-192.png', badge: 'favicon.png', lang: 'tr', data: { adres: './#canli' } };
   // Telefon her gelen haberde bir bildirim göstermek zorunda; maç okunamazsa genel yazı çıkar
-  if (!l.length) return self.registration.showNotification('🔴 Canlı maç başladı', { ...ortak, body: 'Skoru görmek için dokunun.', tag: 'genel' });
-  await ayarYaz('gorulen', gorulen.concat(l.map(m => m.k)).slice(-60));
-  await Promise.all(l.map(m => self.registration.showNotification('🔴 Canlı maç başladı', { ...ortak, body: `${m.a} – ${m.b}\n${m.g}. Grup · Masa ${m.masa}`, tag: m.k })));
+  if (!l.length && !r.length && secim.gorevli) return self.registration.showNotification('Bilardomax Ligi', { ...ortak, body: 'Yeni sonuç var, görmek için dokunun.', tag: 'genel', data: { adres: './#son' } });
+  if (!l.length && !r.length) return self.registration.showNotification('🔴 Canlı maç başladı', { ...ortak, body: 'Skoru görmek için dokunun.', tag: 'genel' });
+  await ayarYaz('gorulen', gorulen.concat(l.map(m => m.k), r.map(m => 's|' + m.k)).slice(-60));
+  await Promise.all(l.map(m => self.registration.showNotification('🔴 Canlı maç başladı', { ...ortak, body: `${m.a} – ${m.b}\n${m.g}. Grup · Masa ${m.masa}`, tag: m.k }))
+    .concat(r.map(m => self.registration.showNotification('✅ Sonuç girildi', { ...ortak, body: `${m.a} ${m.sa} - ${m.sb} ${m.b}\n${m.g}. Grup`, tag: 's|' + m.k, data: { adres: './#son' } }))));
 }
 self.addEventListener('push', e => { e.waitUntil(bildir()); });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  const son = ((e.notification.data || {}).adres || '').endsWith('#son');
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
     const c = l.find(x => { const y = new URL(x.url).pathname; return y.endsWith('/') || y.endsWith('/index.html'); });
-    if (c) { c.postMessage('canli'); return c.focus(); }
-    return self.clients.openWindow(new URL('./#canli', self.registration.scope).href);
+    if (c) { c.postMessage(son ? 'son' : 'canli'); return c.focus(); }
+    return self.clients.openWindow(new URL(son ? './#son' : './#canli', self.registration.scope).href);
   }));
 });

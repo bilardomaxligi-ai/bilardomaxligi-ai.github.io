@@ -300,6 +300,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 .bld-kapa{width:100%;background:none;border:0;color:var(--muted);padding:12px 0 2px;font-size:14px;text-decoration:underline;cursor:pointer}
 .bld-engel{font-size:15px;line-height:1.5} .bld-engel b{color:var(--gold)}
 .bld-soyle{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:45;width:max-content;max-width:calc(100vw - 32px);background:#20405f;border:1px solid var(--gold);border-radius:12px;padding:11px 16px;font-size:14px;transition:.25s} .bld-soyle.gor{opacity:1;transform:translate(-50%,0)}
+.bld-p h2{touch-action:manipulation;-webkit-user-select:none;user-select:none} .bld-gor[hidden]{display:none} .bld-gor{margin:14px 0 0;border-top:1px solid var(--line);padding-top:10px} .bld-gor summary{font-size:14px;color:var(--muted);cursor:pointer;padding:4px 0} .bld-gor input{margin-top:8px} .bld-gor small{display:block;margin-top:6px;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -361,6 +362,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
       <div class="bld-secili" id="bldSecili"></div>
       <input id="bldAra" type="text" placeholder="Oyuncu adı yazın…" autocomplete="off" autocapitalize="words" spellcheck="false"><div class="bld-oneri" id="bldOneri"></div><div id="bldMacK" hidden><h3>Maçlar <small>· Gelecek Maçlar'dan seçtikleriniz</small></h3><div class="bld-secili" id="bldMac"></div></div>
     </div>
+    <details class="bld-gor" id="bldGor" hidden><summary>Görevli kodu</summary><input id="bldKod" type="text" inputmode="numeric" maxlength="7" placeholder="Kodu yazın…" autocomplete="off"><small>Skorları takip eden görevliler içindir. Maç sonucu girilince haber gelir.</small></details>
     <div class="bld-ozet" id="bldOzet"></div><div class="bld-durum" id="bldDurum"></div>
     <button type="button" class="bld-kaydet" id="bldKaydet">Kaydet</button>
   </div>
@@ -747,10 +749,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 
 // ---- CANLI MAÇ BİLDİRİMİ ----
 // Seçim bu telefonda (localStorage + sw önbelleği) ve salonun sunucusunda durur; isim, numara, e-posta istenmez.
-const bldBos = () => ({ hepsi: false, gruplar: [], oyuncular: [], maclar: [] });
+const bldBos = () => ({ hepsi: false, gruplar: [], oyuncular: [], maclar: [], gorevli: '' });
 const BLD = { secim: bldBos(), adres: '' };
 try { const k = JSON.parse(localStorage.getItem('bm_bildirim') || 'null'); if (k && k.secim) { Object.assign(BLD, k); BLD.secim = Object.assign(bldBos(), k.secim); } } catch (e) {}
-let bldTaslak = null;
+let bldTaslak = null, bldDokun = [];
 const bldIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const bldTek = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const bldVar = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -795,7 +797,7 @@ async function macTikla(b) {
     // Bildirimler kapalıysa eski seçimleri geri getirme: yalnızca bu maç
     const s = BLD.adres ? JSON.parse(JSON.stringify(BLD.secim)) : bldBos(), var_ = s.maclar.includes(k);
     s.maclar = macTemiz(s.maclar).filter(x => x !== k); if (!var_) s.maclar.push(k);
-    if (!s.gruplar.length && !s.oyuncular.length && !s.maclar.length) { await bldKes(); BLD.secim = s; bldSakla(); }
+    if (!s.gruplar.length && !s.oyuncular.length && !s.maclar.length && !s.gorevli) { await bldKes(); BLD.secim = s; bldSakla(); }
     else await bldAbone(s);
     bldSoyle(var_ ? 'Bu maç için haber gelmeyecek.' : '🔔 ' + p[3] + ' – ' + p[5] + ' maçı başlayınca haber gelecek.');
   } catch (e) { bldSoyle('Kaydedilemedi, internet bağlantınızı kontrol edin.'); }
@@ -809,7 +811,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-mac]
 function bldAc(ekle) {
   bldTaslak = JSON.parse(JSON.stringify(BLD.secim)); bldTaslak.maclar = macTemiz(bldTaslak.maclar);
   if (ekle && !bldTaslak.oyuncular.includes(ekle)) { bldTaslak.oyuncular.push(ekle); bldTaslak.hepsi = false; }
-  $('bldAra').value = ''; bldDurum('');
+  $('bldAra').value = ''; $('bldKod').value = bldTaslak.gorevli || ''; $('bldGor').hidden = !bldTaslak.gorevli; $('bldGor').open = !!bldTaslak.gorevli; bldDokun = []; bldDurum('');
   let engel = '';
   if (bldIos && !bldTek) engel = '<b>iPhone\'da önce uygulamayı ana ekrana ekleyin:</b><br>Safari\'de <b>Paylaş</b> (□↑) → <b>Ana Ekrana Ekle</b>. Sonra ana ekrandaki <b>Bilardomax</b> simgesinden açıp bu zile yeniden dokunun.';
   else if (!bldVar()) engel = bldIos ? 'Bildirim için iPhone\'unuzda <b>iOS 16.4</b> veya daha yenisi gerekiyor.' : 'Bu tarayıcı bildirimi desteklemiyor. Siteyi <b>Chrome</b> ile açıp yeniden deneyin.';
@@ -829,9 +831,10 @@ function bldCiz() {
   if (s.gruplar.length) p.push(s.gruplar.slice().sort((a, b) => a - b).map(g => g + '.').join(', ') + (s.gruplar.length > 1 ? ' grupların' : ' Grubun') + ' bütün maçları');
   if (s.oyuncular.length) p.push(s.oyuncular.length + ' oyuncunun maçları');
   if (s.maclar.length) p.push(s.maclar.length + ' maç');
+  if (s.gorevli) p.push('girilen sonuçlar');
   $('bldMacK').hidden = !s.maclar.length;
   $('bldMac').innerHTML = s.maclar.map((k, i) => { const [, a, b] = k.split('|'); return `<button type="button" data-i="${i}">${esc(a)} – ${esc(b)} <b>×</b></button>`; }).join('');
-  $('bldOzet').textContent = s.hepsi ? 'Her canlı maçta haber verilecek.' : p.length ? 'Haber verilecek: ' + p.join(' + ') : 'Henüz seçim yapmadınız.';
+  $('bldOzet').textContent = s.hepsi ? 'Her canlı maçta' + (s.gorevli ? ' ve girilen her sonuçta' : '') + ' haber verilecek.' : p.length ? 'Haber verilecek: ' + p.join(' + ') : 'Henüz seçim yapmadınız.';
   $('bldKaydet').disabled = !s.hepsi && !p.length;
   bldOneri();
 }
@@ -878,6 +881,8 @@ async function bldKapa() {
 }
 function bldSoyle(m) { const t = $('bldSoyle'); t.textContent = m; t.classList.add('gor'); clearTimeout(bldSoyle.z); bldSoyle.z = setTimeout(() => t.classList.remove('gor'), 4500); }
 $('zil').onclick = () => bldAc();
+// Görevli kodu yeri gizlidir: pencerenin başlığına 4 saniye içinde 5 kez dokununca açılır
+$('bld').querySelector('h2').addEventListener('click', e => { if (e.target.closest('button')) return; const z = Date.now(); bldDokun = bldDokun.filter(x => z - x < 4000).concat(z); if (bldDokun.length >= 5) { bldDokun = []; $('bldGor').hidden = false; $('bldGor').open = true; $('bldKod').focus(); } });
 $('bldX').onclick = bldKapat; $('bldKaydet').onclick = bldKaydet; $('bldKapa').onclick = bldKapa;
 $('bld').addEventListener('click', e => { if (e.target === $('bld')) bldKapat(); });
 $('bldTur').onclick = e => { const b = e.target.closest('button'); if (b) { bldTaslak.hepsi = b.dataset.h === '1'; bldCiz(); } };
@@ -885,10 +890,11 @@ $('bldGrup').onclick = e => { const b = e.target.closest('button'); if (!b) retu
 $('bldSecili').onclick = e => { const b = e.target.closest('button'); if (b) { bldTaslak.oyuncular.splice(+b.dataset.i, 1); bldCiz(); } };
 $('bldMac').onclick = e => { const b = e.target.closest('button'); if (b) { bldTaslak.maclar.splice(+b.dataset.i, 1); bldCiz(); } };
 $('bldAra').addEventListener('input', bldOneri);
+$('bldKod').addEventListener('input', () => { bldTaslak.gorevli = $('bldKod').value.replace(/\D/g, ''); bldCiz(); });
 $('bldOneri').onclick = e => { const b = e.target.closest('[data-ekle]'); if (!b) return; if (bldTaslak.oyuncular.length >= 40) { bldDurum('En fazla 40 oyuncu seçilebilir.', 'kotu'); return; } bldTaslak.oyuncular.push(b.dataset.ekle); $('bldAra').value = ''; bldCiz(); $('bldAra').focus(); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-zil]'); if (b) bldAc(b.dataset.zil); });
 // Bildirime dokununca Canlı Skor açılır
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'canli') { canliAc = true; canliYukle(); } });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'canli') { canliAc = true; canliYukle(); } else if (e.data === 'son') { sekmeAc('son'); yukle(true); } });
 // Telefon bildirim adresini kendiliğinden değiştirmişse sessizce yenile
 (async function () {
   bldSimge();
