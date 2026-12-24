@@ -243,7 +243,25 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 .siki .cn{padding:7px 0} .siki .cn-ust{margin-bottom:2px;font-size:12px}
 .siki .cn-o .avatar{width:40px;height:40px} .siki .cn-o .avatar.bas-harf{font-size:15px}
 .siki .cn-o{font-size:13px;gap:2px} .siki .cn-s{font-size:27px} .siki .cn-s small{font-size:11.5px;margin-top:1px}
-@media (min-width:700px){#canliIc{display:grid;grid-template-columns:1fr 1fr;column-gap:28px} .cn:nth-last-child(2):nth-child(odd){border-bottom:0}}
+@media (min-width:700px){#canliIc{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}}
+/* Canlı maç varken, başka sayfadayken kırmızı düğme yumuşakça parlar */
+@keyframes dgm{0%,100%{filter:brightness(1);box-shadow:0 2px 10px rgba(226,70,64,.4)} 50%{filter:brightness(1.28);box-shadow:0 0 22px 5px rgba(255,90,80,.75)}}
+@media (max-width:600px){nav.bes #navCanli.var:not(.on){animation:dgm 2s ease-in-out infinite}}
+@media (prefers-reduced-motion:reduce){nav.bes #navCanli.var:not(.on){animation:none}}
+/* Canlı kart: her maç ayrı kutu, sırası gelen oyuncu parlak çerçeveli, ortalama/seri satırlarının adı ortada */
+.canli-k{background:none;border:0;padding:0;box-shadow:none}
+#canliIc{display:grid;gap:12px}
+.cn,.cn:last-child,.siki .cn{background:var(--panel);border:1px solid #7a2f35;border-radius:14px;padding:12px 14px} .siki .cn{padding:5px 12px} .siki #canliIc{gap:6px}
+.cn.bt{border-color:var(--line)}
+.cn-o .avatar{border-color:#3b5878;margin-bottom:13px} .siki .cn-o .avatar{margin-bottom:8px} .cn-o.sirada .avatar{border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,180,60,.35),0 0 16px 3px rgba(240,180,60,.6)}
+.cn-o .cek,.siki .cn-o .cek{top:47px;left:50%;transform:translateX(-50%);font-size:14px;padding:0 9px;white-space:nowrap} .cn-o .cek::after{content:" sayı";font-size:.82em;font-weight:700}
+.siki .cn-o .cek{top:32px;font-size:13px;padding:0 8px}
+.cn-o .top,.siki .cn-o .top{display:none} .cn-o.sirada .top{display:block;top:-4px;left:calc(50% - 36px);width:25px;height:25px} .siki .cn-o.sirada .top{display:block;top:-4px;left:calc(50% - 29px);width:21px;height:21px}
+.cn-g{align-items:start} .cn-s{font-size:39px;padding-top:4px} .siki .cn-s{font-size:32px;padding-top:0}
+.cn-s small{display:table;margin:7px auto 0;padding:3px 13px;border:1px solid #3b5878;border-radius:999px;background:#0b1a2b;color:#fff;font-size:14px;font-weight:700;line-height:1.25} .cn-s small b{color:#fff;font-size:18px} .siki .cn-s small{margin-top:3px;padding:1px 11px;font-size:13px} .siki .cn-s small b{font-size:16px}
+.cn-i{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:3px 8px;align-items:baseline;margin-top:9px;padding-top:8px;border-top:1px solid var(--line);text-align:center;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cn-i b{color:var(--text);font-size:15px} .siki .cn-i{margin-top:3px;padding-top:2px;line-height:1.25;gap:0 8px;font-size:12px} .siki .cn-i b{font-size:14px}
+@media (min-width:375px){.cn-g,.cn-i{grid-template-columns:minmax(0,1fr) 126px minmax(0,1fr)}} @media (min-width:700px){#canliIc{gap:14px}}
 /* Bildirim zili ve seçim penceresi */
 .ust .zil{margin-left:auto;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 9px;font-size:15px;line-height:1.2;cursor:pointer}
 .zl{width:1.25em;height:1.25em;fill:currentColor;display:block} .ust .zil,.pr .mzil{color:var(--lose);border-color:rgba(226,82,74,.55)} .ust .zil.acik,.pr .mzil.acik{color:var(--win);border-color:var(--win)}
@@ -296,7 +314,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 <main>
   <div class="kur" id="kur"><button id="kurKapat" aria-label="Kapat">×</button><span id="kurMetin"></span></div>
   <div id="hata"></div>
-  <section id="s-canli" hidden><div class="kart canli-k" id="canli"><h2>Canlı Skor</h2><div id="canliIc"></div></div></section>
+  <section id="s-canli" hidden><div class="kart canli-k" id="canli"><div id="canliIc"></div></div></section>
   <section id="s-oyuncu">
     <div class="kart">
       <div class="ara">
@@ -552,7 +570,7 @@ function ciz() {
 const CANLI_ADRESI = VERI_ADRESI ? VERI_ADRESI + '?canli=1' : 'canli.json', BITIS = 50, CANLI_SN = 20;
 let MASALAR = [], canliSon = 0, canliBekle = 0, canliAc = location.hash === '#canli';   // canliAc: bildirimden gelindi, maç yüklenince sekmeyi aç
 const ortYaz = o => (+o || 0).toFixed(3);   // tabeladaki ortalama (AVG)
-const seriYaz = r => `<em>Seri <b>${+r[0] || 0}</b> · <b>${+r[1] || 0}</b></em>`;   // tabeladaki en yüksek iki seri (HR1, HR2)
+const seriYaz = r => `<b>${+r[0] || 0} · ${+r[1] || 0}</b>`;   // tabeladaki en yüksek iki seri (HR1, HR2)
 const adAnahtar = ad => fotoAd(ad).replace(/-/g, '');
 // Tabelada isim 1 harf eksik, fazla, yanlış ya da iki harfi yer değiştirmiş yazılmış olabilir
 function adUyar(k, a) {
@@ -608,10 +626,11 @@ async function canliYukle() {
   if (l.length && canliAc) { canliAc = false; if (durum.sekme !== 'canli') { sekmeAc('canli'); return; } }
   if (!l.length && durum.sekme === 'canli') { sekmeAc('gruplar'); return; }
   $('navCanli').classList.toggle('var', l.some(m => !m.bitti)); $('canli').classList.toggle('siki', l.length > 2);
-  const h = l.map(m => `<div class="cn"><div class="cn-ust"><span>${m.grup}. Grup · Masa ${esc(m.masa)}</span><span class="cn-r${m.bitti ? ' bt' : ''}"><i></i>${m.bitti ? 'BİTTİ' : 'CANLI'}</span></div>
-    <div class="cn-g"><div class="cn-o" data-ad="${esc(m.a)}">${avatar(m.a)}${cekYaz(m.ca, m.ta, m)}<span>${topYaz(m.ta)}${esc(m.a)}</span><em>Ort. <b>${ortYaz(m.oa)}</b></em>${seriYaz(m.ra)}</div>
+  const h = l.map(m => `<div class="cn${m.bitti ? ' bt' : ''}"><div class="cn-ust"><span>${m.grup}. Grup · Masa ${esc(m.masa)}</span><span class="cn-r${m.bitti ? ' bt' : ''}"><i></i>${m.bitti ? 'BİTTİ' : 'CANLI'}</span></div>
+    <div class="cn-g"><div class="cn-o${m.ca != null && !m.bitti ? ' sirada' : ''}" data-ad="${esc(m.a)}">${avatar(m.a)}${cekYaz(m.ca, m.ta, m)}<span>${topYaz(m.ta)}${esc(m.a)}</span></div>
     <div class="cn-s"><span class="sk${m.ta}">${m.sa}</span> - <span class="sk${m.tb}">${m.sb}</span><small><b>${m.ist}</b> ıstaka</small></div>
-    <div class="cn-o" data-ad="${esc(m.b)}">${avatar(m.b)}${cekYaz(m.cb, m.tb, m)}<span>${topYaz(m.tb)}${esc(m.b)}</span><em>Ort. <b>${ortYaz(m.ob)}</b></em>${seriYaz(m.rb)}</div></div></div>`).join('') || '<div class="bos">Şu an canlı maç yok. Maçlar başlayınca skorlar burada anlık görünür.</div>';
+    <div class="cn-o${m.cb != null && !m.bitti ? ' sirada' : ''}" data-ad="${esc(m.b)}">${avatar(m.b)}${cekYaz(m.cb, m.tb, m)}<span>${topYaz(m.tb)}${esc(m.b)}</span></div></div>
+    <div class="cn-i"><b>${ortYaz(m.oa)}</b><span>Ortalama</span><b>${ortYaz(m.ob)}</b>${seriYaz(m.ra)}<span>En yüksek seri</span>${seriYaz(m.rb)}</div></div>`).join('') || '<div class="bos">Şu an canlı maç yok. Maçlar başlayınca skorlar burada anlık görünür.</div>';
   if (h !== canliDegisti.son) { canliDegisti.son = h; $('canliIc').innerHTML = h; }   // değişmediyse yeniden çizme (fotoğraflar titremesin)
 }
 setInterval(() => { if (document.visibilityState === 'visible') canliYukle(); }, CANLI_SN * 1000);
@@ -635,7 +654,7 @@ async function yukle(sessiz) {
 }
 function uygula(v) {
   V = v; hazirla(v);
-  $('gun').textContent = 'Son güncelleme: ' + gunYaz(v.guncelleme);
+  $('gun').textContent = 'Puan durumu: ' + gunYaz(v.guncelleme).replace(/\.20\d\d/, '');
   if (durum.oyuncu && !OYUNCU[durum.oyuncu]) durum.oyuncu = null;
   if (durum.oyuncu && document.activeElement !== $('ara')) $('ara').value = durum.oyuncu;
   temizleGoster();
