@@ -501,10 +501,13 @@ function grupCiz() {
     el.innerHTML = ms.length ? macListesi(ms) : '<div class="bos">Bu grupta henüz maç oynanmadı.</div>';
   }
 }
+// Listelerde kazanan hep solda; gelecek maçlarda handikapı yüksek oyuncu solda (eşitse yer değişmez)
+const kazSol = m => +m[4] > +m[2] ? [m[0], m[3], m[4], m[1], m[2], ...m.slice(5)] : m;
+const hndSol = p => +p[6] > +p[4] ? [p[0], p[1], p[2], p[5], p[6], p[3], p[4], ...p.slice(7)] : p;
 function macListesi(ms, grupGoster) {
   let son = null, h = '';
   for (const m of ms) {
-    const [t, a, sa, b, sb, gno] = m;
+    const [t, a, sa, b, sb, gno] = kazSol(m);
     if (t !== son) { h += `<div class="tarih-baslik">${t ? tarihYaz(t) : 'Tarihsiz'}</div>`; son = t; }
     const ca = sonucSinif(sa, sb), cb = sonucSinif(sb, sa);
     h += `<div class="mac" style="grid-template-columns:1fr auto 1fr">
@@ -529,7 +532,7 @@ function programCiz() {
   const ps = gelecekProgram();
   if (!ps.length) { $('programIcerik').innerHTML = '<div class="bos">Şu an gelecek maç yok. Maçlar belli olunca burada görünür.</div>'; return; }
   let son = null, h = '', n = 0;
-  for (const p of ps) {
+  for (const p of ps.map(hndSol)) {
     const [t, s, g, a, ha, b, hb, masa] = p;
     if (t !== son) { h += `<div class="tarih-baslik">${esc(gunBaslik(t))}</div>`; son = t; n = 0; }
     const m = programSkor(p);
