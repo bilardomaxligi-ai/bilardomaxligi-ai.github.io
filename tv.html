@@ -88,6 +88,7 @@ td.ust7{color:var(--altin)}
 /* Sütun başlığında oyuncu adı (dikey) */
 .buyuk th.dik{height:auto;vertical-align:bottom;padding:calc(var(--u)*.25) 0}
 .buyuk th.dik span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;font-size:calc(var(--u)*var(--carp)*1.15);font-weight:700;color:var(--yazi);line-height:1.05;max-height:calc(var(--u)*var(--carp)*10.5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.buyuk th.dik.sp span{color:#ffd84a}
 .buyuk td.ek.sira.ma1{background:#e6b422;color:#1a1200}
 .buyuk td.ek.sira.ma2{background:#c3cad4;color:#14181e}
 .buyuk td.ek.sira.ma3{background:#c77a35;color:#1a0e04}
@@ -238,7 +239,7 @@ function buyukKutu(g) {
   const oynandi = g.maclar.length > 0;   // hiç maç yokken madalya rengi gösterme
   // Grup adı ayrı satır yerine başlığın sol üstündeki boş köşede: matrise daha çok yer kalır
   const sut = `<colgroup><col style="width:calc(var(--u)*2.6)"><col style="width:18.5%"><col style="width:calc(var(--u)*2.8)">${ol.map(() => '<col>').join('')}<col style="width:calc(var(--u)*3.4)"><col style="width:calc(var(--u)*3.2)"></colgroup>`;
-  const basl = `<tr><th class="gb" colspan="3"><b>${g.no}. Grup</b><small>${g.maclar.length} / ${n * (n - 1) / 2} maç</small><span class="et"><i>#</i><i>Oyuncu</i><i>H</i></span></th>${ol.map(([b]) => `<th class="dik"><span>${esc(b)}</span></th>`).join('')}<th class="ilk">Sıra</th><th>P</th></tr>`;
+  const basl = `<tr><th class="gb" colspan="3"><b>${g.no}. Grup</b><small>${g.maclar.length} / ${n * (n - 1) / 2} maç</small><span class="et"><i>#</i><i>Oyuncu</i><i>H</i></span></th>${ol.map(([b]) => `<th class="dik"><span>${esc(b)}</span></th>`).join('')}<th class="ilk dik sp"><span>Sıra</span></th><th class="dik sp"><span>Puan</span></th></tr>`;
   const satir = ol.map(([a, h], i) => {
     const s = puan[a] || [];
     const hucre = ol.map(([b]) => { if (a === b) return '<td class="x"></td>'; const m = mac[a + '|' + b]; return m ? `<td class="sk2"><span class="${sinif(m[0], m[1])}">${esc(m[0])}</span>-<span class="${sinif(m[1], m[0])}">${esc(m[1])}</span></td>` : '<td></td>'; }).join('');
