@@ -14,15 +14,27 @@ const VERI = 'https://script.google.com/macros/s/AKfycbyQDjzNxQFmFrvgv81QPkcPoCa
 async function ayarOku(ad, yok) { try { const r = await (await caches.open(AYAR)).match('./__' + ad); return r ? await r.json() : yok; } catch (e) { return yok; } }
 async function ayarYaz(ad, v) { try { await (await caches.open(AYAR)).put('./__' + ad, new Response(JSON.stringify(v))); } catch (e) {} }
 const takip = (s, m) => !!s.hepsi || (s.gruplar || []).includes(m.g) || (s.oyuncular || []).includes(m.a) || (s.oyuncular || []).includes(m.b) || (s.maclar || []).includes(m.g + '|' + [m.a, m.b].sort().join('|'));
+const benim = (s, m) => !!s.ben && (m.a === s.ben || m.b === s.ben);   // telefonun sahibinin kendi maçı
+function hatirlatYazi(m) {
+  if (!m.s) return `${m.a} – ${m.b}\nMaçın saatini salondan öğrenebilirsiniz.`;
+  const d = +m.s.slice(0, 2) * 60 + +m.s.slice(3, 5) - 15, iki = x => ('0' + x).slice(-2);
+  return `${m.a} – ${m.b}\nLütfen maçtan 15 dakika önce (${iki(Math.floor(d / 60))}:${iki(d % 60)}) salonda olun.`;
+}
 async function bildir() {
   const secim = await ayarOku('secim', { hepsi: true }), gorulen = await ayarOku('gorulen', []);
-  let l = [], r = [];
+  let l = [], r = [], h = [];
   try {
     const v = await (await fetch(VERI + '?bildirim=son&t=' + Date.now(), { cache: 'no-store' })).json();
     l = (v.maclar || []).filter(m => takip(secim, m) && !gorulen.includes(m.k));
     if (secim.gorevli) r = (v.sonuclar || []).filter(m => !gorulen.includes('s|' + m.k));
+    if (!l.length && !r.length) h = (v.hatirlatma || []).filter(m => benim(secim, m) && !gorulen.includes(m.k));
   } catch (e) {}
   const ortak = { icon: 'icon-192.png', badge: 'favicon.png', lang: 'tr', data: { adres: './#canli' } };
+  if (h.length) {
+    await ayarYaz('gorulen', gorulen.concat(h.map(m => m.k)).slice(-60));
+    await Promise.all(h.map(m => self.registration.showNotification('🎱 Bugün maçınız var' + (m.s ? ' · ' + m.s : ''), { ...ortak, body: hatirlatYazi(m), tag: m.k, data: { adres: './#program' } })));
+    return;
+  }
   // Telefon her gelen haberde bir bildirim göstermek zorunda; maç okunamazsa genel yazı çıkar
   if (!l.length && !r.length && secim.gorevli) return self.registration.showNotification('Bilardomax Ligi', { ...ortak, body: 'Yeni sonuç var, görmek için dokunun.', tag: 'genel', data: { adres: './#son' } });
   if (!l.length && !r.length) return self.registration.showNotification('🔴 Canlı maç başladı', { ...ortak, body: 'Skoru görmek için dokunun.', tag: 'genel' });
@@ -33,10 +45,10 @@ async function bildir() {
 self.addEventListener('push', e => { e.waitUntil(bildir()); });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const son = ((e.notification.data || {}).adres || '').endsWith('#son');
+  const yer = ((e.notification.data || {}).adres || '').split('#')[1] || 'canli';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
     const c = l.find(x => { const y = new URL(x.url).pathname; return y.endsWith('/') || y.endsWith('/index.html'); });
-    if (c) { c.postMessage(son ? 'son' : 'canli'); return c.focus(); }
-    return self.clients.openWindow(new URL(son ? './#son' : './#canli', self.registration.scope).href);
+    if (c) { c.postMessage(yer); return c.focus(); }
+    return self.clients.openWindow(new URL('./#' + yer, self.registration.scope).href);
   }));
 });
