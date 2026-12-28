@@ -15,10 +15,21 @@ async function ayarOku(ad, yok) { try { const r = await (await caches.open(AYAR)
 async function ayarYaz(ad, v) { try { await (await caches.open(AYAR)).put('./__' + ad, new Response(JSON.stringify(v))); } catch (e) {} }
 const takip = (s, m) => !!s.hepsi || (s.gruplar || []).includes(m.g) || (s.oyuncular || []).includes(m.a) || (s.oyuncular || []).includes(m.b) || (s.maclar || []).includes(m.g + '|' + [m.a, m.b].sort().join('|'));
 const benim = (s, m) => !!s.ben && (m.a === s.ben || m.b === s.ben);   // telefonun sahibinin kendi maçı
-function hatirlatYazi(m) {
-  if (!m.s) return `${m.a} – ${m.b}\nMaçın saatini salondan öğrenebilirsiniz.`;
+// "19:00'da", "18:45'te": saatin okunuşuna göre ek (son söylenen sayı belirler)
+function saatte(s) {
+  const n = +s.slice(3, 5) || +s.slice(0, 2);
+  return s + "'" + (n % 10 ? ['', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'][n % 10] : ['da', 'da', 'de', 'da', 'ta', 'de'][n / 10]);
+}
+function hatirlatYazi(m, ben) {
+  const ilk = m.a === ben, hnd = ilk ? m.hb : m.ha, rakip = (ilk ? m.b : m.a) + (hnd ? ` (handikap ${hnd})` : '');
+  if (!m.s) return `Bugün ${rakip} ile maçınız var.\nMaç saatini İlhan Aydın veya Umut Öntaş'tan öğrenebilirsiniz.`;
   const d = +m.s.slice(0, 2) * 60 + +m.s.slice(3, 5) - 15, iki = x => ('0' + x).slice(-2);
-  return `${m.a} – ${m.b}\nLütfen maçtan 15 dakika önce (${iki(Math.floor(d / 60))}:${iki(d % 60)}) salonda olun.`;
+  return `Bugün saat ${saatte(m.s)} ${rakip} ile maçınız var.\nLütfen ${saatte(iki(Math.floor(d / 60)) + ':' + iki(d % 60))} salonda yerinizi alın.`;
+}
+// Rakibin fotoğrafı varsa bildirimde görünür (Android; iPhone resim göstermez)
+async function rakipFoto(m, ben) {
+  const ad = (m.a === ben ? m.b : m.a).toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[âàá]/g, 'a').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  try { const r = await Promise.race([fetch('foto/' + ad + '.jpg'), new Promise((ok, no) => setTimeout(no, 4000))]); return r.ok ? 'foto/' + ad + '.jpg' : 'icon-192.png'; } catch (e) { return 'icon-192.png'; }
 }
 async function bildir() {
   const secim = await ayarOku('secim', { hepsi: true }), gorulen = await ayarOku('gorulen', []);
@@ -32,7 +43,7 @@ async function bildir() {
   const ortak = { icon: 'icon-192.png', badge: 'favicon.png', lang: 'tr', data: { adres: './#canli' } };
   if (h.length) {
     await ayarYaz('gorulen', gorulen.concat(h.map(m => m.k)).slice(-60));
-    await Promise.all(h.map(m => self.registration.showNotification('🎱 Bugün maçınız var' + (m.s ? ' · ' + m.s : ''), { ...ortak, body: hatirlatYazi(m), tag: m.k, data: { adres: './#program' } })));
+    await Promise.all(h.map(async m => self.registration.showNotification('🎱 Maç hatırlatması', { ...ortak, icon: await rakipFoto(m, secim.ben), body: hatirlatYazi(m, secim.ben), tag: m.k, data: { adres: './#program' } })));
     return;
   }
   // Telefon her gelen haberde bir bildirim göstermek zorunda; maç okunamazsa genel yazı çıkar

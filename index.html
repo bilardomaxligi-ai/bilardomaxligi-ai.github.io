@@ -356,7 +356,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
   <h2>🔔 Canlı maç bildirimi<button type="button" id="bldX" aria-label="Kapat">×</button></h2>
   <div class="bld-engel" id="bldEngel" hidden></div>
   <div id="bldIc">
-    <div class="bld-ben"><h3>Ben oyuncuyum <small>· maç günüm sabah 10:00'da hatırlatılsın</small></h3>
+    <div class="bld-ben"><h3>Ben oyuncuyum <small>· maç günüm saat 12:00'de hatırlatılsın</small></h3>
       <div class="bld-secili" id="bldBen"></div>
       <input id="bldBenAra" type="text" placeholder="Kendi adınızı yazın…" autocomplete="off" autocapitalize="words" spellcheck="false"><div class="bld-oneri" id="bldBenOneri"></div><div id="bldBenKodK" hidden><input id="bldBenKod" type="text" inputmode="numeric" maxlength="6" placeholder="6 haneli oyuncu kodunuz" autocomplete="off"><small>Kodunuzu salondan alabilirsiniz.</small></div></div>
     <h3>Canlı maç haberi <small>· maç başlayınca</small></h3>
@@ -850,7 +850,7 @@ function bldCiz() {
   $('bldMac').innerHTML = s.maclar.map((k, i) => { const [, a, b] = k.split('|'); return `<button type="button" data-i="${i}">${esc(a)} – ${esc(b)} <b>×</b></button>`; }).join('');
   $('bldOzet').textContent = s.hepsi ? 'Her canlı maçta' + (s.gorevli ? ' ve girilen her sonuçta' : '') + ' haber verilecek.' : p.length ? 'Haber verilecek: ' + p.join(' + ') : s.ben ? '' : 'Henüz seçim yapmadınız.';
   if (benEksik) $('bldOzet').textContent = 'Oyuncu kodunuzu yazın.';
-  else if (s.ben) $('bldOzet').textContent = ('Maçınızın olduğu gün sabah 10:00\'da hatırlatılacak. ' + $('bldOzet').textContent).trim();
+  else if (s.ben) $('bldOzet').textContent = ('Maçınızın olduğu gün saat 12:00\'de hatırlatılacak. ' + $('bldOzet').textContent).trim();
   $('bldKaydet').disabled = benEksik || (!s.hepsi && !p.length && !s.ben);
   bldOneri(); bldBenOneri();
 }
