@@ -605,8 +605,17 @@ function ciz() {
 
 // ---- CANLI İZLE (deneme) ---- video adresi dosyada yazmaz, bağlantının sonundan gelir: #v=...
 // Birden çok masa: #v=...&v2=... (v = Masa 1, v2 = Masa 2 ...). YAYIN o an açılan masadır.
-const YAYINLAR = {}; for (const x of location.hash.matchAll(/[#&]v(\d*)=([\w-]{11})/g)) YAYINLAR[+x[1] || 1] = x[2];
-const YAYIN = { masa: 1, v: YAYINLAR[1] || '' };
+// v = 1. yayın, v2 = 2. yayın. Bağlantıda oto=1 varsa tabelaya isim yazılan masalara dağıtılır (Dell'deki programla aynı kural), yoksa Masa 1 ve 2
+const KIMLIK = {}; for (const x of location.hash.matchAll(/[#&]v(\d*)=([\w-]{11})/g)) KIMLIK[+x[1] || 1] = x[2];
+const OTO = /[#&]oto=1/.test(location.hash);
+let YAYINLAR = OTO ? {} : { ...KIMLIK };
+function yayinDagit(v) {
+  if (!OTO) return;
+  const m = Array.isArray(v.yayin) ? v.yayin : v.masalar.map(x => +x[0]).sort((a, b) => a - b).slice(0, 2), y = {};
+  m.forEach((k, i) => { if (+k && KIMLIK[i + 1]) y[+k] = KIMLIK[i + 1]; });
+  YAYINLAR = y; if (!$('iz').hidden && YAYINLAR[YAYIN.masa] !== YAYIN.v) history.back();   // açık yayın başka masaya geçti
+}
+const YAYIN = { masa: 0, v: '' };
 const izleYaz = m => YAYINLAR[+m.masa] && !m.bitti ? '<button type="button" class="izle" data-izle="' + (+m.masa) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg>Canlı izle</button>' : '';
 let izOyn = null, izApi = null;
 function izSkor() { if ($('iz').hidden) return; const d = $('canliIc').querySelector(`.cn[data-masa="${YAYIN.masa}"]`), c = d && d.cloneNode(true); $('izSkor').innerHTML = ''; if (c) { const b = c.querySelector('[data-izle]'); if (b) b.remove(); $('izSkor').append(c); } }
@@ -730,18 +739,22 @@ function canliMaclar() {
       break;
     }
   }
-  for (const k of Object.keys(YAYINLAR)) if (!l.some(m => +m.masa === +k)) l.push({ masa: +k, grup: 1, a: '1. Oyuncu', b: '2. Oyuncu', ha: 0, hb: 0, sa: 18 + izEk, sb: 12, ist: 21, ra: [4, 2], rb: [3, 2], oa: .857, ob: .6, bitti: false, ca: null, cb: 0, ta: '', tb: ' sari', ornek: true });
+  for (const k of Object.keys(YAYINLAR)) if (!l.some(m => +m.masa === +k)) {
+    const r = MASALAR.find(x => +x[0] === +k);   // tabelaya isim yazılmış ama programda yok: deneme maçı, gerçek skor
+    if (r) { const [, x, sx, y, sy, ist, ox, oy, x1, x2, y1, y2, sira, seri] = r; l.push({ masa: +k, a: x, b: y, ha: 0, hb: 0, sa: +sx || 0, sb: +sy || 0, ist: +ist || 0, ra: [x1, x2], rb: [y1, y2], oa: ox ?? 0, ob: oy ?? 0, bitti: macBitti(+sx || 0, +sy || 0, sira, seri), ca: +sira === 1 ? +seri || 0 : null, cb: +sira === 2 ? +seri || 0 : null, ta: '', tb: ' sari', deneme: true }); }
+    else l.push({ masa: +k, grup: 1, a: '1. Oyuncu', b: '2. Oyuncu', ha: 0, hb: 0, sa: 18 + izEk, sb: 12, ist: 21, ra: [4, 2], rb: [3, 2], oa: .857, ob: .6, bitti: false, ca: null, cb: 0, ta: '', tb: ' sari', ornek: true });
+  }
   return l.sort((x, y) => x.bitti - y.bitti || x.masa - y.masa);
 }
 async function canliYukle() {
-  if (!V || !(V.program || []).some(p => p[0] === gunEk(0))) { MASALAR = []; canliDegisti(); return; }
+  if (!V || !Object.keys(KIMLIK).length && !(V.program || []).some(p => p[0] === gunEk(0))) { MASALAR = []; canliDegisti(); return; }
   if (Date.now() < canliBekle) return;
   try {
     const r = await fetch(CANLI_ADRESI + (CANLI_ADRESI.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
     const v = await r.json();
     if (!Array.isArray(v.masalar)) canliBekle = Date.now() + 300000;   // tabela bağlantısı yoksa 5 dk sonra yeniden dene
     if (!Array.isArray(v.masalar) || v.hata) throw new Error('tabela yok');
-    MASALAR = v.masalar; canliSon = Date.now();
+    MASALAR = v.masalar; canliSon = Date.now(); yayinDagit(v);
   } catch (e) { if (Date.now() - canliSon > 90000) MASALAR = []; }   // 1,5 dk bağlantı yoksa eski skoru canlı diye gösterme
   canliDegisti();
 }function canliDegisti() {
@@ -750,7 +763,7 @@ async function canliYukle() {
   if (l.length && canliAc) { canliAc = false; if (durum.sekme !== 'canli') { sekmeAc('canli'); return; } }
   if (!l.length && durum.sekme === 'canli') { sekmeAc('gruplar'); return; }
   $('navCanli').classList.toggle('var', l.some(m => !m.bitti)); $('canli').classList.toggle('siki', l.length > 2);
-  const h = l.map(beyazSol).map(m => `<div class="cn${m.bitti ? ' bt' : ''}" data-masa="${esc(m.masa)}"><div class="cn-ust"><span>${m.ornek ? '<b class="orn">ÖRNEK SKOR</b>' : m.grup + '. Grup'} · Masa ${esc(m.masa)}</span><span class="cn-r${m.bitti ? ' bt' : ''}"><i></i>${m.bitti ? 'BİTTİ' : 'CANLI'}</span></div>
+  const h = l.map(beyazSol).map(m => `<div class="cn${m.bitti ? ' bt' : ''}" data-masa="${esc(m.masa)}"><div class="cn-ust"><span>${m.deneme ? '<b class="orn">DENEME MAÇI</b>' : m.ornek ? '<b class="orn">ÖRNEK SKOR</b>' : m.grup + '. Grup'} · Masa ${esc(m.masa)}</span><span class="cn-r${m.bitti ? ' bt' : ''}"><i></i>${m.bitti ? 'BİTTİ' : 'CANLI'}</span></div>
     <div class="cn-g"><div class="cn-o${m.ta}${m.ca != null && !m.bitti ? ' sirada' : ''}" data-ad="${esc(m.a)}">${avatar(m.a)}${cekYaz(m.ca, m.ta, m)}<span>${esc(m.a)}</span>${hndYaz(m.ha)}</div>
     <div class="cn-s"><span class="sk${m.ta}">${m.sa}</span><i class="hd">/${BITIS}</i> - <span class="sk${m.tb}">${m.sb}</span><i class="hd">/${BITIS}</i><small><b>${m.ist}</b> ıstaka</small></div>
     <div class="cn-o${m.tb}${m.cb != null && !m.bitti ? ' sirada' : ''}" data-ad="${esc(m.b)}">${avatar(m.b)}${cekYaz(m.cb, m.tb, m)}<span>${esc(m.b)}</span>${hndYaz(m.hb)}</div></div>
