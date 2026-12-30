@@ -742,7 +742,7 @@ function canliMaclar() {
   for (const k of Object.keys(YAYINLAR)) if (!l.some(m => +m.masa === +k)) {
     const r = MASALAR.find(x => +x[0] === +k);   // tabelaya isim yazılmış ama programda yok: deneme maçı, gerçek skor
     if (r) { const [, x, sx, y, sy, ist, ox, oy, x1, x2, y1, y2, sira, seri] = r; l.push({ masa: +k, a: x, b: y, ha: 0, hb: 0, sa: +sx || 0, sb: +sy || 0, ist: +ist || 0, ra: [x1, x2], rb: [y1, y2], oa: ox ?? 0, ob: oy ?? 0, bitti: macBitti(+sx || 0, +sy || 0, sira, seri), ca: +sira === 1 ? +seri || 0 : null, cb: +sira === 2 ? +seri || 0 : null, ta: '', tb: ' sari', deneme: true }); }
-    else l.push({ masa: +k, grup: 1, a: '1. Oyuncu', b: '2. Oyuncu', ha: 0, hb: 0, sa: 18 + izEk, sb: 12, ist: 21, ra: [4, 2], rb: [3, 2], oa: .857, ob: .6, bitti: false, ca: null, cb: 0, ta: '', tb: ' sari', ornek: true });
+    else if (!OTO) l.push({ masa: +k, grup: 1, a: '1. Oyuncu', b: '2. Oyuncu', ha: 0, hb: 0, sa: 18 + izEk, sb: 12, ist: 21, ra: [4, 2], rb: [3, 2], oa: .857, ob: .6, bitti: false, ca: null, cb: 0, ta: '', tb: ' sari', ornek: true });
   }
   return l.sort((x, y) => x.bitti - y.bitti || x.masa - y.masa);
 }
