@@ -47,6 +47,8 @@ td.ust7{color:var(--altin)}
 .serit{position:fixed;left:0;right:0;bottom:0;height:var(--sh);display:flex;align-items:stretch;background:#08182a;border-top:2px solid var(--altin);overflow:hidden;z-index:3}
 .serit .etiket{flex:none;display:flex;align-items:center;padding:0 calc(var(--u)*1.4);background:#0b2036;color:var(--altin);font-weight:800;font-size:calc(var(--u)*1.8);letter-spacing:.04em;border-right:2px solid #25425f;z-index:1}
 .serit .spnm{flex:none;display:flex;align-items:center;gap:calc(var(--u)*.9);padding:0 calc(var(--u)*1.5);background:#0b2036;border-right:2px solid var(--altin);z-index:1} .serit .spnm img{height:calc(var(--sh)*.62);width:auto;display:block}
+.serit .spnr.tek{display:grid;place-items:center} .serit .spnr.tek img{grid-area:1/1;animation:spSira 20s infinite} .serit .spnr.tek .mt{height:calc(var(--sh)*.62)} .serit .spnr.tek .on{height:calc(var(--sh)*.6);animation-delay:-10s}
+@keyframes spSira{0%,46%{opacity:1}50%,96%{opacity:0}100%{opacity:1}}
 .serit .yol{flex:1;position:relative;overflow:hidden}
 .serit .ic{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;white-space:nowrap;will-change:transform}
 .serit .si{font-size:calc(var(--u)*2.2);font-weight:700;padding:0 calc(var(--u)*1.1)}
@@ -220,7 +222,7 @@ td.ust7{color:var(--altin)}
 <div class="perde" id="perde"><i></i><i></i><i class="is"></i></div>
 <div class="efad" id="efAd"></div>
 <div class="ilerle" id="ilerle"></div>
-<div class="serit"><div class="etiket">SON MAÇLAR</div><div class="spnm"><img src="marmatek.png" alt="Marmatek"></div><div class="yol"><div class="ic" id="seritIc"></div></div><div class="spnr"><img src="sponsor-kisa.png" alt="Önem Gümrük Müşavirliği"></div></div>
+<div class="serit"><div class="etiket">SON MAÇLAR</div><div class="yol"><div class="ic" id="seritIc"></div></div><div class="spnr tek"><img class="mt" src="marmatek.png" alt="Marmatek"><img class="on" src="sponsor-kisa.png" alt="Önem Gümrük Müşavirliği"></div></div>
 <div class="hata" id="hata">Bağlantı yok, son veriler gösteriliyor</div>
 <script>
 const VERI_ADRESI = location.hostname === 'localhost' ? '' : 'https://script.google.com/macros/s/AKfycbyQDjzNxQFmFrvgv81QPkcPoCan45LJureCexi0zVxUYZ52hntVW78ffgYPjLr4CgY9Pw/exec';
