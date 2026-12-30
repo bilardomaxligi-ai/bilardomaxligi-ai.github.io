@@ -614,12 +614,12 @@ let izEk = 0, izOnce = null, tkOyn = null, tkSira = false, tkZaman = 0;
 function izSayi(l) {
   const m = l.find(x => +x.masa === YAYIN.masa); if (!m) { izOnce = null; return; }
   const n = { k: m.a + '|' + m.b, a: m.sa + (m.ca || 0), b: m.sb + (m.cb || 0) }, o = izOnce; izOnce = n;
-  if (o && o.k === n.k && (n.a > o.a || n.b > o.b)) tkBasla();
+  if (o && o.k === n.k && (n.a > o.a || n.b > o.b) && n.a - o.a < 4 && n.b - o.b < 4) tkBasla();   // baştan verilen handikap sayısı (ör. 8) tekrar açmaz
 }
-function tkBasla() {
+function tkBasla(an0) {
   if ($('iz').hidden || !izOyn || !izOyn.getPlayerState || izOyn.getPlayerState() !== 1 || !$('izKapak').hidden) return;
-  if (tkOyn) { tkSira = true; return; }   // tekrar oynarken yeni sayı: bitince sıradaki gösterilir
-  const bas = Math.max(0, izOyn.getCurrentTime() - TEKRAR_GERI), son = bas + TEKRAR_SURE, z = Date.now(); let gor = false, sar = 0;
+  if (tkOyn) { tkSira = izOyn.getCurrentTime(); return; }   // tekrar oynarken yeni sayı: bitince sıradaki gösterilir
+  const bas = Math.max(0, (an0 || izOyn.getCurrentTime()) - TEKRAR_GERI), son = bas + TEKRAR_SURE, z = Date.now(); let gor = false, sar = 0;
   $('tk').hidden = false; $('tk').classList.remove('hazir'); $('tkV').innerHTML = '<div id="tkYer"></div>';
   tkOyn = new YT.Player('tkYer', { videoId: YAYIN.v, width: '100%', height: '100%', playerVars: { autoplay: 1, mute: 1, playsinline: 1, controls: 0, disablekb: 1, fs: 0, rel: 0 },
     events: { onReady: e => { e.target.mute(); e.target.playVideo(); }, onError: tkKapa } });
@@ -627,7 +627,7 @@ function tkBasla() {
     let an = -1, d = -1; try { an = tkOyn.getCurrentTime(); d = tkOyn.getPlayerState(); } catch (e) {}
     if (!gor && d === 1 && an >= bas + 8 && Date.now() - sar > 2500) { sar = Date.now(); tkOyn.seekTo(bas, true); }   // geri sarma ancak video başlayınca işler
     if (!gor && d === 1 && an >= bas - 6 && an < bas + 8) { gor = true; setTimeout(() => $('tk').classList.add('hazir'), 3200); }
-    if (gor && an >= son || !gor && Date.now() - z > 12000 || Date.now() - z > 45000) { const s = tkSira; tkKapa(); if (s) tkBasla(); }
+    if (gor && an >= son || !gor && Date.now() - z > 12000 || Date.now() - z > 45000) { const s = tkSira; tkKapa(); if (s) tkBasla(s); }
   }, 300);
 }
 function tkKapa() { clearInterval(tkZaman); tkSira = false; try { tkOyn && tkOyn.destroy(); } catch (e) {} tkOyn = null; $('tkV').innerHTML = ''; $('tk').hidden = true; }
