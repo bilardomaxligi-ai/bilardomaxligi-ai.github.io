@@ -268,6 +268,10 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 .iz-p{max-width:760px;margin:auto} .iz-u{display:flex;align-items:center;gap:10px;padding:4px 14px 10px;font-size:17px;font-weight:700} .iz-u button{margin-left:auto;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--panel2);color:#fff;font-size:24px;line-height:1;cursor:pointer}
 .iz-v{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden} .iz-v #izVideo,.iz-v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .iz-k{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#07111d center/cover;color:#fff;text-decoration:none;font-weight:700;font-size:16px;text-shadow:0 1px 5px #000} .iz-k[hidden]{display:none} .iz-k::before{content:"";position:absolute;inset:0;background:rgba(3,8,14,.38)} .iz-k>*{position:relative} .iz-k i{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#e0453f;box-shadow:0 3px 18px rgba(0,0,0,.6)} .iz-k svg{width:36px;height:36px;fill:#fff}
+.tk{position:absolute;right:8px;bottom:8px;width:60%;max-width:380px;border:2px solid var(--gold);border-radius:10px;overflow:hidden;background:#07111d;box-shadow:0 6px 24px rgba(0,0,0,.75);z-index:2} .tk[hidden]{display:none}
+.tk-u{display:flex;align-items:center;padding:2px 4px 2px 9px;background:var(--gold);color:#1a1300;font-size:12.5px;font-weight:800;letter-spacing:.3px} .tk-u button{margin-left:auto;width:30px;height:26px;border:0;background:none;color:#1a1300;font-size:20px;line-height:1;cursor:pointer}
+.tk-g{position:relative;aspect-ratio:16/9} .tk-g>div,.tk-g iframe{position:absolute;inset:0;width:100%;height:100%;border:0} .tk-g::after{content:"Tekrar hazırlanıyor…";position:absolute;inset:0;display:grid;place-items:center;background:#07111d;color:var(--muted);font-size:12.5px} .tk.hazir .tk-g::after{display:none}
+.iz-d{display:block;margin:12px auto 0;padding:10px 16px;border:1px dashed var(--gold);border-radius:10px;background:none;color:var(--gold);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .iz-s{padding:12px 12px 0} .iz-y{display:block;margin:14px auto 0;text-align:center;color:var(--muted);font-size:14px} .iz-n{text-align:center;color:var(--muted);font-size:12.5px;margin:10px 16px 0}
 @media (orientation:landscape) and (max-height:500px){.iz-p{max-width:calc((100vh - 66px)*16/9)}}
 /* beyaz topla oynayanın yazıları beyaz, sarıyla oynayanınki sarı; sıradakinin topu ve çektiği sayı koyu kutuda */
@@ -362,9 +366,9 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 </main>
 <div class="iz" id="iz" hidden><div class="iz-p" role="dialog" aria-label="Canlı izle">
   <div class="iz-u"><span class="cn-r"><i></i>CANLI</span><span id="izMasa"></span><button type="button" id="izX" aria-label="Kapat">×</button></div>
-  <div class="iz-v"><div id="izVideo"></div><a class="iz-k" id="izKapak" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg></i><span>YouTube'da izle</span></a></div>
+  <div class="iz-v"><div id="izVideo"></div><a class="iz-k" id="izKapak" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg></i><span>YouTube'da izle</span></a><div class="tk" id="tk" hidden><div class="tk-u">↺ SAYI TEKRARI<button type="button" id="tkX" aria-label="Tekrarı kapat">×</button></div><div class="tk-g"><div id="tkV"></div></div></div></div>
   <div class="iz-s" id="izSkor"></div>
-  <p class="iz-n">Görüntü skordan birkaç saniye geriden gelir.</p>
+  <button type="button" class="iz-d" id="izDene">Deneme: sayı olmuş gibi yap</button><p class="iz-n">Görüntü skordan birkaç saniye geriden gelir.</p>
   <a class="iz-y" id="izYt" target="_blank" rel="noopener">YouTube'da aç</a>
 </div></div>
 <div class="bld" id="bld" hidden><div class="bld-p" role="dialog" aria-label="Canlı maç bildirimi">
@@ -602,7 +606,32 @@ function ciz() {
 const YAYIN = { masa: 1, v: (location.hash.match(/v=([\w-]{11})/) || [])[1] || '' };
 const izleYaz = m => YAYIN.v && +m.masa === YAYIN.masa && !m.bitti ? '<button type="button" class="izle" data-izle="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg>Canlı izle</button>' : '';
 let izOyn = null, izApi = null;
-function izSkor() { const d = document.querySelector('[data-izle]'); if ($('iz').hidden) return; const c = d && d.closest('.cn').cloneNode(true); $('izSkor').innerHTML = ''; if (c) { c.querySelector('[data-izle]').remove(); $('izSkor').append(c); } }
+function izSkor() { if ($('iz').hidden) return; const d = $('canliIc').querySelector(`.cn[data-masa="${YAYIN.masa}"]`), c = d && d.cloneNode(true); $('izSkor').innerHTML = ''; if (c) { const b = c.querySelector('[data-izle]'); if (b) b.remove(); $('izSkor').append(c); } }
+// ---- SAYI TEKRARI ---- tabelada sayı artınca son vuruş küçük pencerede kendiliğinden oynar.
+// Yayın yaklaşık 7 sn, tabeladan haber en çok 20 sn geriden gelir; vuruş kaçmasın diye 22 sn öncesinden başlanır.
+const TEKRAR_GERI = 25, TEKRAR_SURE = 27;   // ilk 3 sn YouTube'un kendi işaretleri görünür, o sırada kapak durur
+let izEk = 0, izOnce = null, tkOyn = null, tkSira = false, tkZaman = 0;
+function izSayi(l) {
+  const m = l.find(x => +x.masa === YAYIN.masa); if (!m) { izOnce = null; return; }
+  const n = { k: m.a + '|' + m.b, a: m.sa + (m.ca || 0), b: m.sb + (m.cb || 0) }, o = izOnce; izOnce = n;
+  if (o && o.k === n.k && (n.a > o.a || n.b > o.b)) tkBasla();
+}
+function tkBasla() {
+  if ($('iz').hidden || !izOyn || !izOyn.getPlayerState || izOyn.getPlayerState() !== 1 || !$('izKapak').hidden) return;
+  if (tkOyn) { tkSira = true; return; }   // tekrar oynarken yeni sayı: bitince sıradaki gösterilir
+  const bas = Math.max(0, izOyn.getCurrentTime() - TEKRAR_GERI), son = bas + TEKRAR_SURE, z = Date.now(); let gor = false, sar = 0;
+  $('tk').hidden = false; $('tk').classList.remove('hazir'); $('tkV').innerHTML = '<div id="tkYer"></div>';
+  tkOyn = new YT.Player('tkYer', { videoId: YAYIN.v, width: '100%', height: '100%', playerVars: { autoplay: 1, mute: 1, playsinline: 1, controls: 0, disablekb: 1, fs: 0, rel: 0 },
+    events: { onReady: e => { e.target.mute(); e.target.playVideo(); }, onError: tkKapa } });
+  tkZaman = setInterval(() => {
+    let an = -1, d = -1; try { an = tkOyn.getCurrentTime(); d = tkOyn.getPlayerState(); } catch (e) {}
+    if (!gor && d === 1 && an >= bas + 8 && Date.now() - sar > 2500) { sar = Date.now(); tkOyn.seekTo(bas, true); }   // geri sarma ancak video başlayınca işler
+    if (!gor && d === 1 && an >= bas - 6 && an < bas + 8) { gor = true; setTimeout(() => $('tk').classList.add('hazir'), 3200); }
+    if (gor && an >= son || !gor && Date.now() - z > 12000 || Date.now() - z > 45000) { const s = tkSira; tkKapa(); if (s) tkBasla(); }
+  }, 300);
+}
+function tkKapa() { clearInterval(tkZaman); tkSira = false; try { tkOyn && tkOyn.destroy(); } catch (e) {} tkOyn = null; $('tkV').innerHTML = ''; $('tk').hidden = true; }
+setInterval(() => { if (!$('iz').hidden && document.visibilityState === 'visible') canliYukle(); }, 6000);   // video açıkken skor daha sık alınır
 function izAc() {
   $('iz').hidden = false; document.body.style.overflow = 'hidden'; $('izMasa').textContent = 'Masa ' + YAYIN.masa;
   $('izKapak').style.backgroundImage = `url(https://i.ytimg.com/vi/${YAYIN.v}/hqdefault_live.jpg?${Math.floor(Date.now() / 60000)})`;
@@ -618,8 +647,8 @@ function izAc() {
   }).catch(() => { izApi = null; });
 }
 function izSil() { try { izOyn && izOyn.destroy(); } catch (e) {} izOyn = null; $('izVideo').innerHTML = ''; }
-function izKapa() { if ($('iz').hidden) return; $('iz').hidden = true; document.body.style.overflow = ''; izSil(); }
-document.addEventListener('click', e => { if (e.target.closest('[data-izle]')) { e.stopPropagation(); izAc(); } else if (e.target.closest('#izX')) history.back(); }, true);
+function izKapa() { if ($('iz').hidden) return; $('iz').hidden = true; document.body.style.overflow = ''; tkKapa(); izSil(); }
+document.addEventListener('click', e => { if (e.target.closest('#tkX')) tkKapa(); else if (e.target.closest('#izDene')) { izEk++; canliDegisti(); } else if (e.target.closest('[data-izle]')) { e.stopPropagation(); izAc(); } else if (e.target.closest('#izX')) history.back(); }, true);
 window.addEventListener('popstate', izKapa);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('iz').hidden) history.back(); });
 
@@ -669,7 +698,7 @@ function canliMaclar() {
       break;
     }
   }
-  if (!l.some(m => +m.masa === YAYIN.masa)) l.push({ masa: YAYIN.masa, grup: 1, a: '1. Oyuncu', b: '2. Oyuncu', ha: 0, hb: 0, sa: 18, sb: 12, ist: 21, ra: [4, 2], rb: [3, 2], oa: .857, ob: .6, bitti: false, ca: null, cb: 0, ta: '', tb: ' sari', ornek: true });
+  if (!l.some(m => +m.masa === YAYIN.masa)) l.push({ masa: YAYIN.masa, grup: 1, a: '1. Oyuncu', b: '2. Oyuncu', ha: 0, hb: 0, sa: 18 + izEk, sb: 12, ist: 21, ra: [4, 2], rb: [3, 2], oa: .857, ob: .6, bitti: false, ca: null, cb: 0, ta: '', tb: ' sari', ornek: true });
   return l.sort((x, y) => x.bitti - y.bitti || x.masa - y.masa);
 }
 async function canliYukle() {
@@ -684,12 +713,12 @@ async function canliYukle() {
   } catch (e) { if (Date.now() - canliSon > 90000) MASALAR = []; }   // 1,5 dk bağlantı yoksa eski skoru canlı diye gösterme
   canliDegisti();
 }function canliDegisti() {
-  const l = canliMaclar();
+  const l = canliMaclar(); izSayi(l);
   $('navCanli').hidden = !l.length; $('nav').classList.toggle('bes', l.length > 0);   // sekme yalnızca canlı skor varken görünür
   if (l.length && canliAc) { canliAc = false; if (durum.sekme !== 'canli') { sekmeAc('canli'); return; } }
   if (!l.length && durum.sekme === 'canli') { sekmeAc('gruplar'); return; }
   $('navCanli').classList.toggle('var', l.some(m => !m.bitti)); $('canli').classList.toggle('siki', l.length > 2);
-  const h = l.map(beyazSol).map(m => `<div class="cn${m.bitti ? ' bt' : ''}"><div class="cn-ust"><span>${m.ornek ? '<b class="orn">ÖRNEK SKOR</b>' : m.grup + '. Grup'} · Masa ${esc(m.masa)}</span><span class="cn-r${m.bitti ? ' bt' : ''}"><i></i>${m.bitti ? 'BİTTİ' : 'CANLI'}</span></div>
+  const h = l.map(beyazSol).map(m => `<div class="cn${m.bitti ? ' bt' : ''}" data-masa="${esc(m.masa)}"><div class="cn-ust"><span>${m.ornek ? '<b class="orn">ÖRNEK SKOR</b>' : m.grup + '. Grup'} · Masa ${esc(m.masa)}</span><span class="cn-r${m.bitti ? ' bt' : ''}"><i></i>${m.bitti ? 'BİTTİ' : 'CANLI'}</span></div>
     <div class="cn-g"><div class="cn-o${m.ta}${m.ca != null && !m.bitti ? ' sirada' : ''}" data-ad="${esc(m.a)}">${avatar(m.a)}${cekYaz(m.ca, m.ta, m)}<span>${esc(m.a)}</span>${hndYaz(m.ha)}</div>
     <div class="cn-s"><span class="sk${m.ta}">${m.sa}</span><i class="hd">/${BITIS}</i> - <span class="sk${m.tb}">${m.sb}</span><i class="hd">/${BITIS}</i><small><b>${m.ist}</b> ıstaka</small></div>
     <div class="cn-o${m.tb}${m.cb != null && !m.bitti ? ' sirada' : ''}" data-ad="${esc(m.b)}">${avatar(m.b)}${cekYaz(m.cb, m.tb, m)}<span>${esc(m.b)}</span>${hndYaz(m.hb)}</div></div>
