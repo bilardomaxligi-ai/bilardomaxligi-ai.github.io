@@ -609,7 +609,7 @@ let izOyn = null, izApi = null;
 function izSkor() { if ($('iz').hidden) return; const d = $('canliIc').querySelector(`.cn[data-masa="${YAYIN.masa}"]`), c = d && d.cloneNode(true); $('izSkor').innerHTML = ''; if (c) { const b = c.querySelector('[data-izle]'); if (b) b.remove(); $('izSkor').append(c); } }
 // ---- SAYI TEKRARI ---- tabelada sayı artınca son vuruş küçük pencerede kendiliğinden oynar.
 // Yayın yaklaşık 7 sn, tabeladan haber en çok 20 sn geriden gelir; vuruş kaçmasın diye 22 sn öncesinden başlanır.
-const TEKRAR_GERI = 25, TEKRAR_SURE = 27;   // ilk 3 sn YouTube'un kendi işaretleri görünür, o sırada kapak durur
+const TEKRAR_GERI = 25, TEKRAR_SURE = 33;   // ilk 3 sn YouTube'un kendi işaretleri görünür, o sırada kapak durur
 let izEk = 0, izOnce = null, tkOyn = null, tkSira = false, tkZaman = 0;
 function izSayi(l) {
   const m = l.find(x => +x.masa === YAYIN.masa); if (!m) { izOnce = null; return; }
