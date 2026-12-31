@@ -17,6 +17,7 @@ html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-f
 <script>
 // Eski TV tarayıcıları için sade yazıldı. Video ve kanal bilgisi dosyada durmaz, ekrandaki koda bir kez gönderilir.
 var ADRES = 'https://script.google.com/macros/s/AKfycbyQDjzNxQFmFrvgv81QPkcPoCan45LJureCexi0zVxUYZ52hntVW78ffgYPjLr4CgY9Pw/exec';
+var LOGO = new Image(); LOGO.src = 'logo.png'; function logoCiz(g, x, y) { if (!LOGO.naturalWidth) return; g.save(); g.globalAlpha = .14; g.globalCompositeOperation = 'lighter'; g.drawImage(LOGO, x - 255, y - 170, 510, 340); g.restore(); }
 function el(i) { return document.getElementById(i); }
 function sakla(k, d) { try { if (d === undefined) return localStorage.getItem(k); localStorage.setItem(k, d); } catch (e) {} return null; }
 var KOD = sakla('tv7kod'), AYAR = null;
@@ -52,7 +53,7 @@ if (window.requestAnimationFrame) (function () { var n = 0, t = Date.now(); func
 
 // ---- skor: görüntünün gerçek saatine göre yazılır ----
 var YAYIN = [], GEC = [], HND = {}, ADLAR = {}, sonSk = null;
-function kisaAd(ad) { var p = String(ad).trim().split(/\s+/), s = p.pop(), b = '', i; if (String(ad).length <= 16 || !p.length) return String(ad); for (i = 0; i < p.length; i++) b += p[i].charAt(0) + '. '; return b + s; }
+function kisaAd(ad) { ad = String(ad).replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase(); var p = ad.trim().split(/\s+/), s = p.pop(), b = '', i; if (String(ad).length <= 16 || !p.length) return String(ad); for (i = 0; i < p.length; i++) b += p[i].charAt(0) + '. '; return b + s; }
 function duz(a) { return String(a).toLowerCase().replace(/i̇/g, 'i').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[^a-z0-9]/g, ''); }
 function kacis(a) { return String(a).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 function zaman() { var n = Date.now() / 1000, z = 0; try { z = oyn.getMediaReferenceTime(); } catch (e) {} return z > 1e9 && z < n + 5 && n - z < 50000 ? z : n - 22; }
@@ -103,7 +104,7 @@ function sira() {
   el('sm').style.display = 'block';
   (function ciz() {
     var F = (Date.now() - t0) / 1000 * 96, f = Math.max(0, Math.min(e.N - 1, Math.floor(F))), i, kk, dg = 0;
-    g.fillStyle = '#80592f'; g.fillRect(0, 0, 1092, 592); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, M, U, E);
+    g.fillStyle = '#80592f'; g.fillRect(0, 0, 1092, 592); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, M, U, E); logoCiz(g, M + U / 2, M + E / 2);
     for (i = 0; i <= 8; i++) { nokta(M + 125 * i, 14, 5, '#f4ead8'); nokta(M + 125 * i, 578, 5, '#f4ead8'); } g.lineJoin = g.lineCap = 'round';
     kk = V; g.strokeStyle = RENK[kk]; g.lineWidth = 6; g.beginPath(); g.moveTo(D[kk][0][0], D[kk][0][1]); for (var n = 2; n <= f; n += 2) g.lineTo(D[kk][n][0], D[kk][n][1]); g.lineTo(D[kk][f][0], D[kk][f][1]); g.stroke();
     for (i = 0; i < OL.length; i++) if (typeof OL[i][1] !== 'string' && OL[i][0] <= f) dg++;

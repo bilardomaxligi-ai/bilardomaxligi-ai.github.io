@@ -627,8 +627,9 @@ function yayinDagit(v) {
 const YAYIN = { masa: 0, v: '' };
 const izleYaz = m => YAYINLAR[+m.masa] && !m.bitti ? '<button type="button" class="izle" data-izle="' + (+m.masa) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg>Canlı izle</button>' : '';
 let izOyn = null, izApi = null;
-function kisaAd(ad) { var p = String(ad).trim().split(/\s+/), s = p.pop(), b = '', i; if (String(ad).length <= 16 || !p.length) return String(ad); for (i = 0; i < p.length; i++) b += p[i].charAt(0) + '. '; return b + s; }
+function kisaAd(ad) { ad = String(ad).replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase(); var p = ad.trim().split(/\s+/), s = p.pop(), b = '', i; if (String(ad).length <= 16 || !p.length) return String(ad); for (i = 0; i < p.length; i++) b += p[i].charAt(0) + '. '; return b + s; }
 function izSigdir() { const e = $('izSerit'), v = $('izV'), g = Math.min(v.clientWidth, v.clientHeight * 16 / 9) * .3; if (e.offsetWidth) e.style.transform = 'scale(' + Math.min(1, g / e.offsetWidth) + ')'; }
+var LOGO = new Image(); LOGO.src = 'logo.png'; function logoCiz(g, x, y) { if (!LOGO.naturalWidth) return; g.save(); g.globalAlpha = .14; g.globalCompositeOperation = 'lighter'; g.drawImage(LOGO, x - 255, y - 170, 510, 340); g.restore(); }
 function izOlc() { izSigdir(); const e = $('izV'), w = e.clientWidth, h = e.clientHeight; if (w && h) e.style.setProperty('--olc', Math.min(w / 1280, h / 720)); }
 if (window.ResizeObserver) new ResizeObserver(izOlc).observe($('izV')); addEventListener('resize', izOlc);
 // Yayın görüntüsü yaklaşık 20 sn geriden gelir, tabela ise hemen. Tabelanın her hâli geldiği saatle saklanır ve
@@ -695,7 +696,7 @@ function cizBasla(d) {
   OL.sort((a, b) => a.i - b.i); const son = Math.max(...OL.filter(o => o.t === 'top').map(o => o.i)); for (const o of OL) if (o.t === 'bant' && o.i <= son) o.no = ++n;
   const nokta = (x, y, q, renk) => { g.fillStyle = renk; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); };
   function ciz(f) {
-    g.fillStyle = '#80592f'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, M, U, E);
+    g.fillStyle = '#80592f'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, M, U, E); logoCiz(g, M + U / 2, M + E / 2);
     for (let i = 0; i <= 8; i++) for (const Y of [14, c.height - 14]) nokta(M + U * i / 8, Y, 4, '#f4ead8'); for (let i = 0; i <= 4; i++) for (const X of [14, c.width - 14]) nokta(X, M + E * i / 4, 4, '#f4ead8');
     g.lineJoin = g.lineCap = 'round'; const sira = [0, 1, 2].filter(k => k !== V).concat(V);
     for (const k of [V]) { g.strokeStyle = R[k]; g.globalAlpha = .95; g.lineWidth = 6; g.beginPath(); g.moveTo(...nk(k, 0)); for (let i = 1; i <= f; i++) g.lineTo(...nk(k, i)); g.lineTo(...nk(k, f)); g.stroke(); g.globalAlpha = 1; }
@@ -716,7 +717,7 @@ const SM = (() => {
     const nk = (k, f) => { const i = Math.floor(f), j = Math.min(N - 1, i + 1), a = f - i, p = D[k][i], q = D[k][j]; return [M + (p[1] + (q[1] - p[1]) * a) * 500, UST + M + E - (p[0] + (q[0] - p[0]) * a) * 500]; };
     const nokta = (x, y, q, renk) => { g.fillStyle = renk; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); };
     g.fillStyle = '#07111d'; g.fillRect(0, 0, boy.w, boy.h); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#e0b04a'; g.font = '800 34px system-ui'; if (UST) g.fillText(baslik, 24, UST / 2);
-    g.fillStyle = '#80592f'; g.fillRect(0, UST, boy.w, E + 2 * M); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, UST + M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, UST + M, U, E);
+    g.fillStyle = '#80592f'; g.fillRect(0, UST, boy.w, E + 2 * M); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, UST + M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, UST + M, U, E); logoCiz(g, M + U / 2, UST + M + E / 2);
     for (let i = 0; i <= 8; i++) for (const y of [14, E + 2 * M - 14]) nokta(M + U * i / 8, UST + y, 4, '#f4ead8'); for (let i = 0; i <= 4; i++) for (const x of [14, boy.w - 14]) nokta(x, UST + M + E * i / 4, 4, '#f4ead8');
     g.lineJoin = g.lineCap = 'round'; const sira = [0, 1, 2].filter(k => k !== V).concat(V);
     for (const k of [V]) { g.strokeStyle = RENK[k]; g.globalAlpha = .95; g.lineWidth = 3 * B; g.beginPath(); g.moveTo(...nk(k, 0)); for (let i = 1; i <= f; i++) g.lineTo(...nk(k, i)); g.lineTo(...nk(k, f)); g.stroke(); g.globalAlpha = 1; }
