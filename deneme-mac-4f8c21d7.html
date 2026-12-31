@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Deneme · Maç görüntüsü</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-family:Arial,Helvetica,sans-serif}
+#kap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#111}
+#v,#v iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;pointer-events:none}
+#sk{position:absolute;z-index:3;left:1em;top:1em;padding:.7em 1.4em;border:2px solid #000;border-radius:1em;background:rgba(6,10,16,.92);font-weight:bold;white-space:nowrap}
+#sk span{font-size:3.4em} #sk small{font-size:2.9em;margin:0 .3em} #sk b{font-size:4em}
+#sm{position:absolute;z-index:3;right:1em;bottom:1em;width:57em;border:1px solid #e0b04a;border-radius:1em;overflow:hidden;background:#07111d;display:none}
+#sm p{margin:0;background:#e0b04a;color:#1a1300;font-weight:bold;font-size:2.1em;line-height:1.24;padding:0 .6em;white-space:nowrap} #sm canvas{display:block;width:100%}
+#bas{position:absolute;z-index:5;left:0;top:0;width:100%;height:100%;border:0;background:rgba(0,0,0,.55);color:#fff;font:bold 6em Arial;cursor:pointer}
+</style></head><body>
+<div id="kap"><div id="v"></div><div id="sk"><span>ALI KAZIRLAR</span><small>(50)</small><b id="s"></b></div><div id="sm"><p id="smY"></p><canvas id="c" width="1092" height="592"></canvas></div><button id="bas">▶ Başlat</button></div>
+<script>
+// Kayıtlı maçtan iki sayı: önce görüntüde sayı, 1,5 sn sonra skor, 2,5 sn sonra simülasyon. Video kimliği yalnız bağlantıda (#v=).
+var SAYI = [{no:8,A:2622.9,ks:20,top:0,an:101,o:[[30,1421],[586,966],[496,373]],D:[30,1421,30,1421,30,1421,29,1421,29,1421,29,1421,29,1421,29,1421,29,1421,29,1421,29,1421,29,1421,29,1421,29,1421,29,1421,29,1421,29,1421,33,1411,46,1380,109,1243,151,1153,215,1018,290,877,340,800,390,723,439,646,489,569,539,492,588,414,649,353,731,324,811,286,865,260,914,232,983,185,924,159,867,131,822,107,797,93,732,49,697,27,677,18,658,16,622,32,574,56,530,78,506,89,484,99,467,106,431,122,403,135,379,148,348,163,313,180,289,190,262,202,216,224,177,243,154,255,138,263,116,274,82,290,52,312,33,329,33,329,47,343,89,386,89,386,102,399,120,418,139,437,151,450,151,450,178,478,196,497,208,512,218,522,231,533,248,553,267,572,273,578,273,578,273,578,273,578,310,617,349,659,357,668,384,698,399,714,411,726,428,744,446,763,457,775,469,787,486,807,495,816,509,831,527,850,552,878,572,901,579,904,591,912,603,918,610,922,610,921,626,917,650,915,663,918,667,919,671,919,685,921,697,923,706,925,716,926,735,928,741,929,751,931,758,932,776,935,776,935,776,935,776,935,776,935,811,942,831,945,842,948,851,950,858,950,864,951]},{no:9,A:2669.7,ks:20,top:0,an:148,o:[[839,981],[735,1722],[57,381]],D:[839,981,839,981,839,981,839,981,839,981,839,981,839,981,839,981,839,981,839,981,839,981,839,981,839,981,839,981,839,981,839,981,839,981,838,994,831,1070,829,1099,820,1189,817,1219,809,1310,807,1339,804,1369,790,1519,782,1608,785,1661,807,1757,815,1779,839,1844,854,1889,882,1978,888,1981,904,1990,920,1998,938,1973,959,1927,980,1887,972,1866,958,1823,951,1801,936,1759,933,1748,922,1716,911,1684,901,1652,897,1641,886,1610,875,1579,865,1547,861,1537,851,1506,840,1473,830,1443,826,1433,816,1401,805,1370,793,1339,790,1329,779,1298,769,1268,759,1237,756,1227,745,1197,735,1166,725,1136,721,1126,711,1095,700,1066,689,1035,686,1025,677,996,667,966,657,936,653,926,642,898,636,879,629,860,622,841,609,802,600,773,590,746,587,735,577,707,568,679,558,650,555,642,545,614,535,586,532,577,526,559,520,540,504,495,494,469,492,460,482,432,473,406,464,378,461,370,452,345,446,326,439,311,434,293,421,257,413,230,410,221,407,213,392,173,386,156,374,122,371,114,369,106,358,71,352,55,346,38,339,22,325,26,318,35,311,45,303,55,286,78,283,82,279,88,268,102,251,124,246,129,243,133,233,147,216,170,213,175,209,179,199,193,182,214,178,217,175,222,166,236,152,252,139,271,136,274,126,284,120,295,114,301,107,311,99,320,88,333,86,336,83,339,81,342,84,343,84,343,83,344,80,346,79,349,78,352,77,352,77,352,76,356,74,357,74,358]}], BAS = 2617, SON = 2695, VID = (/[#&]v=([\w-]+)/.exec(location.hash) || [])[1];
+function el(i) { return document.getElementById(i); }
+function boyut() { var w = innerWidth, h = innerHeight, y = Math.min(h, w * 9 / 16), k = el('kap').style; k.width = y * 16 / 9 + 'px'; k.height = y + 'px'; k.fontSize = y / 100 + 'px'; } boyut(); addEventListener('resize', boyut);
+var g = el('c').getContext('2d'), M = 46, U = 1000, E = 500, RENK = ['#fff', '#ffd21f', '#e12b2b'], oyn, aktif = -1, t0 = 0;
+SAYI.forEach(function (q) { q.n = q.D.length / 2; q.z = q.A + q.an / q.ks; });
+function nokta(x, y, r, c) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+function yer(q, k, f) { if (k !== q.top) return [M + q.o[k][1] / 2, M + E - q.o[k][0] / 2]; var i = Math.floor(f), j = Math.min(q.n - 1, i + 1), a = f - i, d = q.D; return [M + (d[i * 2 + 1] + (d[j * 2 + 1] - d[i * 2 + 1]) * a) / 2, M + E - (d[i * 2] + (d[j * 2] - d[i * 2]) * a) / 2]; }
+function ciz(q, f) {
+  g.fillStyle = '#80592f'; g.fillRect(0, 0, 1092, 592); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, M, U, E);
+  for (var i = 0; i <= 8; i++) { nokta(M + 125 * i, 14, 5, '#f4ead8'); nokta(M + 125 * i, 578, 5, '#f4ead8'); }
+  g.lineJoin = g.lineCap = 'round'; g.strokeStyle = RENK[q.top]; g.lineWidth = 6; g.beginPath(); var p = yer(q, q.top, 0); g.moveTo(p[0], p[1]); for (i = 1; i <= f; i++) { p = yer(q, q.top, i); g.lineTo(p[0], p[1]); } p = yer(q, q.top, f); g.lineTo(p[0], p[1]); g.stroke();
+  for (i = 2; i >= 0; i--) if (i !== q.top) { var o = yer(q, i, 0); nokta(o[0], o[1], 15, RENK[i]); } nokta(p[0], p[1], 15, RENK[q.top]);
+  el('smY').textContent = f >= q.an ? 'SAYI!' : 'ALI KAZIRLAR';
+}
+function dongu() {
+  requestAnimationFrame(dongu); if (!oyn || !oyn.getCurrentTime) return; var t = oyn.getCurrentTime(), s = SAYI[0] ? SAYI[0].no - 1 : '', yeni = -1;
+  SAYI.forEach(function (q, i) { if (t >= q.z + 1.5) s = q.no; if (t >= q.z + 2.5 && t < q.z + 2.5 + q.n / q.ks / 1.6 + 2) yeni = i; }); if (el('s').textContent !== String(s)) el('s').textContent = s;
+  if (yeni !== aktif) { aktif = yeni; t0 = performance.now(); el('sm').style.display = yeni < 0 ? 'none' : 'block'; }
+  if (aktif >= 0) { var q = SAYI[aktif]; ciz(q, Math.min(q.n - 1, (performance.now() - t0) / 1000 * q.ks * 1.6)); }
+  if (t > SON) oyn.seekTo(BAS, true);
+}
+function onYouTubeIframeAPIReady() { oyn = new YT.Player('v', { videoId: VID, width: '100%', height: '100%', playerVars: { start: BAS, controls: 0, playsinline: 1, mute: 1, rel: 0, fs: 0, disablekb: 1, origin: location.origin }, events: { onStateChange: function (e) { if (e.data === 1) el('bas').style.display = 'none'; }, onError: function (e) { el('bas').textContent = 'Açılmadı (' + e.data + ')'; } } }); dongu(); }
+el('bas').onclick = function () { if (oyn && oyn.playVideo) { oyn.mute(); oyn.seekTo(BAS, true); oyn.playVideo(); } };
+if (VID) { var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(sc); } else el('bas').textContent = 'Bağlantı eksik';
+</script></body></html>
