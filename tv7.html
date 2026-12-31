@@ -98,16 +98,16 @@ function nokta(x, y, q, r) { g.fillStyle = r; g.beginPath(); g.arc(x, y, q, 0, 7
 function sira() {
   if (oynar || !kuyruk.length) return; oynar = true; simSay++; var e = kuyruk.shift(), D = [], V = e.top, k, j, q, r = GEC.length && sec() ? sec().r : null, ad = r ? r[V ? 3 : 1] : (V ? 'Sarı top' : 'Beyaz top');
   for (k = 0; k < 3; k++) { var y = e.y[k], d = []; for (j = 0; j < y.length - 1; j++) for (q = y[j][0]; q < y[j + 1][0]; q++) { var f0 = (q - y[j][0]) / (y[j + 1][0] - y[j][0]); d.push([M + (y[j][2] + (y[j + 1][2] - y[j][2]) * f0) / 2, M + E - (y[j][1] + (y[j + 1][1] - y[j][1]) * f0) / 2]); } var u = y[y.length - 1]; d.push([M + u[2] / 2, M + E - u[1] / 2]); D.push(d); }
-  var sr = V === 0 ? [1, 2, 0] : [0, 2, 1], sonTop = -1, t0 = Date.now(), OL = e.ol, yz = ''; for (j = 0; j < OL.length; j++) if (typeof OL[j][1] !== 'string') sonTop = Math.max(sonTop, OL[j][0]);
+  var sr = V === 0 ? [1, 2, 0] : [0, 2, 1], t0 = Date.now(), OL = e.ol, yz = '';
   el('sm').style.display = 'block';
   (function ciz() {
-    var F = (Date.now() - t0) / 1000 * 96, f = Math.max(0, Math.min(e.N - 1, Math.floor(F))), i, kk, no = 0, dg = 0, x, yy;
+    var F = (Date.now() - t0) / 1000 * 96, f = Math.max(0, Math.min(e.N - 1, Math.floor(F))), i, kk, dg = 0, x;
     g.fillStyle = '#80592f'; g.fillRect(0, 0, 1092, 592); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, M, U, E);
     for (i = 0; i <= 8; i++) { nokta(M + 125 * i, 14, 5, '#f4ead8'); nokta(M + 125 * i, 578, 5, '#f4ead8'); } g.lineJoin = g.lineCap = 'round';
-    for (i = 0; i < 3; i++) { kk = sr[i]; g.strokeStyle = RENK[kk]; g.globalAlpha = kk === V ? 1 : .5; g.lineWidth = kk === V ? 10 : 7; g.beginPath(); g.moveTo(D[kk][0][0], D[kk][0][1]); for (var n = 2; n <= f; n += 2) g.lineTo(D[kk][n][0], D[kk][n][1]); g.lineTo(D[kk][f][0], D[kk][f][1]); g.stroke(); } g.globalAlpha = 1;
-    for (i = 0; i < OL.length; i++) { if (typeof OL[i][1] === 'string') { if (sonTop >= 0 && OL[i][0] > sonTop + 2) continue; no++; if (OL[i][0] > f) continue; x = Math.max(48, Math.min(1044, D[V][OL[i][0]][0])); yy = Math.max(48, Math.min(544, D[V][OL[i][0]][1])); nokta(x, yy, 42, '#07111d'); g.fillStyle = '#e0b04a'; g.font = 'bold 56px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(no, x, yy + 3); } else if (OL[i][0] <= f) dg++; }
-    for (i = 0; i < 3; i++) { kk = sr[i]; nokta(D[kk][f][0], D[kk][f][1], 24, RENK[kk]); }
-    var m = dg >= 2 ? 'SAYI!' + (e.bant ? ' ' + e.bant + ' bant' : '') : ad; if (m !== yz) { yz = m; el('smY').innerHTML = kacis(m); }
+    kk = V; g.strokeStyle = RENK[kk]; g.lineWidth = 6; g.beginPath(); g.moveTo(D[kk][0][0], D[kk][0][1]); for (var n = 2; n <= f; n += 2) g.lineTo(D[kk][n][0], D[kk][n][1]); g.lineTo(D[kk][f][0], D[kk][f][1]); g.stroke();
+    for (i = 0; i < OL.length; i++) if (typeof OL[i][1] !== 'string' && OL[i][0] <= f) dg++;
+    for (i = 0; i < 3; i++) { kk = sr[i]; x = kk === V ? f : 0; nokta(D[kk][x][0], D[kk][x][1], 15, RENK[kk]); }
+    var m = dg >= 2 ? 'SAYI!' : ad; if (m !== yz) { yz = m; el('smY').innerHTML = kacis(m); }
     if (F > e.N + 200) { el('sm').style.display = 'none'; oynar = false; sira(); } else setTimeout(ciz, 40);
   })();
 }

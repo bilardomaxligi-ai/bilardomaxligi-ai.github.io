@@ -684,7 +684,7 @@ function cizBasla(d) {
   const D = d.y, V = d.top, N = D[0].length / 2, R = ['#ffffff', '#ffd21f', '#e12b2b'], AD = ['Beyaz', 'Sarı', 'Kırmızı'], c = document.createElement('canvas'), M = 46, U = 1000, E = 500, r = 15; c.width = U + 2 * M; c.height = E + 2 * M;
   $('tk').hidden = false; $('tk').classList.add('hazir', 'cz'); $('tkV').replaceChildren(c); const g = c.getContext('2d');
   // masa yan yatırılır: videodaki uzak kısa bant solda
-  const nk = (k, f) => { f = Math.max(0, Math.min(N - 1, f)); const i = Math.floor(f), j = Math.min(N - 1, i + 1), a = f - i, q = D[k]; return [M + (q[i * 2 + 1] + (q[j * 2 + 1] - q[i * 2 + 1]) * a) / 2, M + E - (q[i * 2] + (q[j * 2] - q[i * 2]) * a) / 2]; };
+  const nk = (k, f) => { f = k !== V ? 0 : Math.max(0, Math.min(N - 1, f)); const i = Math.floor(f), j = Math.min(N - 1, i + 1), a = f - i, q = D[k]; return [M + (q[i * 2 + 1] + (q[j * 2 + 1] - q[i * 2 + 1]) * a) / 2, M + E - (q[i * 2] + (q[j * 2] - q[i * 2]) * a) / 2]; };
   const OL = []; let n = 0;
   for (const [ad, e, y] of [['sol', 0, -1], ['sağ', 0, 1], ['üst', 1, -1], ['alt', 1, 1]]) { const v = i => y * D[V][i * 2 + e], s = y < 0 ? -48 : e ? 1950 : 952; let i = 1; while (i < N - 1) if (v(i) > s && v(i) >= v(i - 1) && v(i) >= v(i + 1) && v(i) - v(Math.max(0, i - 4)) > 15) { OL.push({ i, t: 'bant', ad }); i += 8; } else i++; }
   for (const k of [0, 1, 2]) if (k !== V) { const e = D[k]; for (let i = 1; i < N; i++) if (Math.hypot(e[i * 2] - e[0], e[i * 2 + 1] - e[1]) > 12) { OL.push({ i: i - 1, t: 'top', k }); break; } }
@@ -694,10 +694,9 @@ function cizBasla(d) {
     g.fillStyle = '#80592f'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, M, U, E);
     for (let i = 0; i <= 8; i++) for (const Y of [14, c.height - 14]) nokta(M + U * i / 8, Y, 4, '#f4ead8'); for (let i = 0; i <= 4; i++) for (const X of [14, c.width - 14]) nokta(X, M + E * i / 4, 4, '#f4ead8');
     g.lineJoin = g.lineCap = 'round'; const sira = [0, 1, 2].filter(k => k !== V).concat(V);
-    for (const k of sira) { g.strokeStyle = R[k]; g.globalAlpha = k === V ? .95 : .55; g.lineWidth = k === V ? 6 : 4; g.beginPath(); g.moveTo(...nk(k, 0)); for (let i = 1; i <= f; i++) g.lineTo(...nk(k, i)); g.lineTo(...nk(k, f)); g.stroke(); g.globalAlpha = .4; nokta(...nk(k, 0), r, R[k]); g.globalAlpha = 1; }
-    for (const o of OL) if (o.no && o.i <= f) { const [x, y] = nk(V, o.i), X = Math.max(24, Math.min(c.width - 24, x + (o.ad === 'üst' ? -30 : o.ad === 'alt' ? 30 : 0))), Y = Math.max(24, Math.min(c.height - 24, y + (o.ad === 'sol' ? 30 : o.ad === 'sağ' ? -30 : 0))); nokta(X, Y, 23, '#07111d'); g.fillStyle = '#e0b04a'; g.font = '800 32px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.no, X, Y + 2); }
+    for (const k of [V]) { g.strokeStyle = R[k]; g.globalAlpha = .95; g.lineWidth = 6; g.beginPath(); g.moveTo(...nk(k, 0)); for (let i = 1; i <= f; i++) g.lineTo(...nk(k, i)); g.lineTo(...nk(k, f)); g.stroke(); g.globalAlpha = 1; }
     for (const k of sira) { const [x, y] = nk(k, f); nokta(x + 3, y + 4, r, '#0005'); const q = g.createRadialGradient(x - 5, y - 5, 1, x, y, r); q.addColorStop(0, '#fff'); q.addColorStop(.35, R[k]); q.addColorStop(1, ['#c3ccd6', '#c99400', '#8f1010'][k]); nokta(x, y, r, q); }
-    const l = OL.filter(o => o.i <= f && (o.no || o.t === 'top')), s = l[l.length - 1]; $('tkY').textContent = l.filter(o => o.t === 'top').length === 2 ? `SAYI! ${l.filter(o => o.no).length} bant` : s ? (s.no ? s.no + '. bant' : AD[s.k] + ' topa değdi') : d.ad;
+    const l = OL.filter(o => o.i <= f && (o.no || o.t === 'top')), s = l[l.length - 1]; $('tkY').textContent = l.filter(o => o.t === 'top').length === 2 ? 'SAYI!' : d.ad;
   }
   const t0 = performance.now(); let ist = 0; const kare = z => { const f = Math.max(0, (z - t0) / 1000 * d.hiz); ciz(Math.min(N - 1, f)); if (f > N - 1 + d.hiz * 3) tkKapa(); else ist = requestAnimationFrame(kare); }; ist = requestAnimationFrame(kare); czDur = () => cancelAnimationFrame(ist);
 }
@@ -707,22 +706,21 @@ const SIMK = {}; for (const x of location.hash.matchAll(/[#&]sim(\d+)=(\w+)\.([0
 const SM = (() => {
   const M = 46, U = 1000, E = 500, RENK = ['#ffffff', '#ffd21f', '#e12b2b'], GOLGE = ['#c3ccd6', '#c99400', '#8f1010'], AD = ['Beyaz', 'Sarı', 'Kırmızı'], boy = { w: U + 2 * M, h: 0 };
   let r, ALT, UST, B, SY = '';   // B: küçük pencerede top, çizgi ve numaralar daha iri
-  function boyut(c, byk) { B = byk ? 1 : 2; r = byk ? 13 : 24; UST = byk ? 74 : 0; ALT = byk ? 78 : 0; boy.h = E + 2 * M + UST + ALT; if (c.height !== boy.h || c.width !== boy.w) { c.width = boy.w; c.height = boy.h; } }
+  function boyut(c, byk) { B = byk ? 1 : 2; r = byk ? 11 : 15; UST = byk ? 74 : 0; ALT = byk ? 78 : 0; boy.h = E + 2 * M + UST + ALT; if (c.height !== boy.h || c.width !== boy.w) { c.width = boy.w; c.height = boy.h; } }
   function ciz(g, d, f, baslik) {
     const { v, N, D } = d, V = v.top; f = Math.max(0, Math.min(N - 1, f));
-    const nk = (k, f) => { const i = Math.floor(f), j = Math.min(N - 1, i + 1), a = f - i, p = D[k][i], q = D[k][j]; return [M + (p[1] + (q[1] - p[1]) * a) * 500, UST + M + E - (p[0] + (q[0] - p[0]) * a) * 500]; };
+    const nk = (k, f) => { if (k !== V) f = 0; const i = Math.floor(f), j = Math.min(N - 1, i + 1), a = f - i, p = D[k][i], q = D[k][j]; return [M + (p[1] + (q[1] - p[1]) * a) * 500, UST + M + E - (p[0] + (q[0] - p[0]) * a) * 500]; };
     const nokta = (x, y, q, renk) => { g.fillStyle = renk; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); };
     g.fillStyle = '#07111d'; g.fillRect(0, 0, boy.w, boy.h); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#e0b04a'; g.font = '800 34px system-ui'; if (UST) g.fillText(baslik, 24, UST / 2);
     g.fillStyle = '#80592f'; g.fillRect(0, UST, boy.w, E + 2 * M); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, UST + M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, UST + M, U, E);
     for (let i = 0; i <= 8; i++) for (const y of [14, E + 2 * M - 14]) nokta(M + U * i / 8, UST + y, 4, '#f4ead8'); for (let i = 0; i <= 4; i++) for (const x of [14, boy.w - 14]) nokta(x, UST + M + E * i / 4, 4, '#f4ead8');
     g.lineJoin = g.lineCap = 'round'; const sira = [0, 1, 2].filter(k => k !== V).concat(V);
-    for (const k of sira) { g.strokeStyle = RENK[k]; g.globalAlpha = k === V ? .95 : .55; g.lineWidth = (k === V ? 5 : 3.5) * B; g.beginPath(); g.moveTo(...nk(k, 0)); for (let i = 1; i <= f; i++) g.lineTo(...nk(k, i)); g.lineTo(...nk(k, f)); g.stroke(); g.globalAlpha = .4; nokta(...nk(k, 0), r, RENK[k]); g.globalAlpha = 1; }
+    for (const k of [V]) { g.strokeStyle = RENK[k]; g.globalAlpha = .95; g.lineWidth = 3 * B; g.beginPath(); g.moveTo(...nk(k, 0)); for (let i = 1; i <= f; i++) g.lineTo(...nk(k, i)); g.lineTo(...nk(k, f)); g.stroke(); g.globalAlpha = 1; }
     let no = 0; const son = Math.max(...d.ol.filter(o => o.tur === 'top').map(o => o.i), -1), l = [];
-    for (const o of d.ol) { if (o.tur === 'bant') { if (son >= 0 && o.i > son + 2) continue; no++; } if (o.i > f) continue; l.push({ ...o, no });
-      if (o.tur === 'bant') { const [x, y] = nk(V, o.i), Y0 = UST, X = x + (o.ad === 'üst' ? -32 : o.ad === 'alt' ? 32 : 0), Z = y + (o.ad === 'sol' ? 32 : o.ad === 'sağ' ? -32 : 0), a = Math.max(24 * B, Math.min(boy.w - 24 * B, X)), b = Math.max(Y0 + 24 * B, Math.min(Y0 + E + 2 * M - 24 * B, Z)); nokta(a, b, 21 * B, '#07111d'); g.fillStyle = '#e0b04a'; g.font = '800 ' + 28 * B + 'px system-ui'; g.textAlign = 'center'; g.fillText(no, a, b + 2); } }
+    for (const o of d.ol) { if (o.tur === 'bant') { if (son >= 0 && o.i > son + 2) continue; no++; } if (o.i > f) continue; l.push({ ...o, no }); }
     for (const k of sira) { const [x, y] = nk(k, f); nokta(x + 3, y + 4, r, '#0005'); const q = g.createRadialGradient(x - 4, y - 4, 1, x, y, r); q.addColorStop(0, '#fff'); q.addColorStop(.35, RENK[k]); q.addColorStop(1, GOLGE[k]); nokta(x, y, r, q); }
     const s = l[l.length - 1], bit = v.sayi && l.filter(o => o.tur === 'top').length === 2, yz = bit ? `SAYI!${v.bant ? "  " + v.bant + " bant" : ""}` : s ? (s.tur === 'bant' ? s.no + '. bant' : AD[s.k] + ' topa değdi') : 'Vuruş: ' + AD[V] + ' top';
-    g.textAlign = 'center'; g.fillStyle = bit ? '#4ade80' : '#fff'; g.font = '800 40px system-ui'; SY = bit ? 'SAYI!' + (v.bant ? ' ' + v.bant + ' bant' : '') : ''; if (ALT) g.fillText(yz, boy.w / 2, boy.h - ALT / 2);
+    g.textAlign = 'center'; g.fillStyle = bit ? '#4ade80' : '#fff'; g.font = '800 40px system-ui'; SY = bit ? 'SAYI!' : ''; if (ALT) g.fillText(yz, boy.w / 2, boy.h - ALT / 2);
   }
 
   const HIZ = 1.6;
