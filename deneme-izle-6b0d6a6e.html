@@ -279,9 +279,9 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 .iz-sr{display:none}
 .iz-v.byk{position:fixed;z-index:60;aspect-ratio:auto;left:50%;top:50%;width:100vw;height:100vh;height:100dvh;transform:translate(-50%,-50%)}
 .byk .iz-bt{right:max(8px,env(safe-area-inset-right))}
-.byk{--gen:100vh;--gen:100dvh} .byk .iz-sr{display:grid;grid-template-columns:7px auto auto auto;align-items:center;column-gap:5px;row-gap:0;position:absolute;z-index:3;top:5px;left:max(5px,calc(50% - var(--gen)*8/9 + 5px));max-width:46%;padding:3px 7px 4px 5px;border:1.5px solid #000;border-radius:5px;background:rgba(6,10,16,.9);color:#fff;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;pointer-events:none}
+.byk{--gen:100vh;--gen:100dvh} .byk .iz-sr{display:grid;grid-template-columns:7px auto auto auto auto;align-items:center;column-gap:5px;row-gap:0;position:absolute;z-index:3;top:5px;left:max(5px,calc(50% - var(--gen)*8/9 + 5px));max-width:46%;padding:3px 7px 4px 5px;border:1.5px solid #000;border-radius:5px;background:rgba(6,10,16,.9);color:#fff;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;pointer-events:none}
 .iz-sr span{overflow:hidden;text-overflow:ellipsis} .iz-sr b{font-size:15px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums} .iz-sr small{grid-column:2/-1;font-size:13px;font-weight:700;line-height:1.2;color:#fff} .iz-sr small b{font-size:15px} .iz-sr .sr{color:#ffd21f}
-.iz-sr i{width:7px;height:7px;border-radius:50%;background:#fff;visibility:hidden} .iz-sr i.sr{background:#ffd21f} .iz-sr i.on{visibility:visible} .iz-sr em{font-style:normal;font-size:14px;font-weight:800;line-height:17px;min-width:17px;padding:0 4px;box-sizing:border-box;border-radius:4px;background:#fff;color:#000;text-align:center;font-variant-numeric:tabular-nums} .iz-sr em:empty{min-width:0;padding:0;margin-left:-5px} .iz-sr em.sr{background:#ffd21f;color:#000}
+.iz-sr i{width:7px;height:7px;border-radius:50%;background:#fff;visibility:hidden} .iz-sr i.sr{background:#ffd21f} .iz-sr i.on{visibility:visible} .iz-sr u{text-decoration:none;font-size:12px;font-weight:600;margin-left:-1px} .iz-sr u:empty{margin-left:-5px} .iz-sr u.sr{color:#ffd21f} .iz-sr em{font-style:normal;font-size:14px;font-weight:800;line-height:17px;min-width:17px;padding:0 4px;box-sizing:border-box;border-radius:4px;background:#fff;color:#000;text-align:center;font-variant-numeric:tabular-nums} .iz-sr em:empty{min-width:0;padding:0;margin-left:-5px} .iz-sr em.sr{background:#ffd21f;color:#000}
 @media (orientation:portrait){.iz-v.byk{--gen:100vw;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
 /* beyaz topla oynayanın yazıları beyaz, sarıyla oynayanınki sarı; sıradakinin topu ve çektiği sayı koyu kutuda */
 .cn-o.sari,.cn-i b.sari,.cl .o.sari,.cl .ci b.sari{color:#ffd21f}
@@ -634,8 +634,8 @@ const TEKRAR_GERI = 25, TEKRAR_SURE = 33;   // ilk 3 sn YouTube'un kendi işaret
 function izSerit(l) {
   const m = l.find(x => +x.masa === YAYIN.masa); if (!m) { $('izSerit').innerHTML = ''; $('izSerit').style.visibility = 'hidden'; return; }
   const sa = m.ca !== null && m.ca !== undefined, sb = m.cb !== null && m.cb !== undefined;
-  const satir = (sr, on, ad, sk, seri) => `<i class="${sr}${on ? ' on' : ''}"></i><span class="${sr}">${esc(ad)}</span><b class="${sr}">${sk}</b><em class="${sr}">${on && seri ? '+' + seri : ''}</em>`;
-  const h = satir('', sa, m.a, m.sa, m.ca) + satir('sr', sb, m.b, m.sb, m.cb) + `<small><b>${m.ist}</b> ıstaka</small>`;
+  const satir = (sr, on, ad, hn, sk, seri) => `<i class="${sr}${on ? ' on' : ''}"></i><span class="${sr}">${esc(ad)}</span><u class="${sr}">${hn ? '(' + esc(hn) + ')' : ''}</u><b class="${sr}">${sk}</b><em class="${sr}">${on && seri ? '+' + seri : ''}</em>`;
+  const h = satir('', sa, m.a, m.ha, m.sa, m.ca) + satir('sr', sb, m.b, m.hb, m.sb, m.cb) + `<small><b>${m.ist}</b> ıstaka</small>`;
   $('izSerit').style.visibility = ''; if ($('izSerit').innerHTML !== h) $('izSerit').innerHTML = h;
 }
 function izBuyut(ac) { $('izV').classList.toggle('byk', ac); $('izBuyut').setAttribute('aria-label', ac ? 'Küçült' : 'Büyüt'); if (ac) izSerit(canliMaclar()); }
@@ -812,6 +812,7 @@ function macBitti(s1, s2, sira, seri) {
 const cekYaz = (n, t, m) => n != null && !m.bitti ? `<span class="cek${t}${n ? '' : ' bos'}">${topYaz(t)}${n || ''}</span>` : '';   // yalnızca sırası gelende: o an çektiği seri, topunun renginde
 const hndYaz = h => h ? `<small class="hk">Handikap ${esc(h)}</small>` : '';
 const topYaz = t => `<i class="top${t}"></i>`;
+function hndBul(ad) { const k = adAnahtar(ad), o = Object.values(OYUNCU), t = o.filter(p => adAnahtar(p.ad) === k), u = t.length ? t : o.filter(p => adUyar(k, adAnahtar(p.ad))); return u.length === 1 ? u[0].hnd : 0; }
 function canliMaclar() {
   const bugun = gunEk(0), l = [];
   for (const p of (V && V.program || [])) {
@@ -834,7 +835,7 @@ function canliMaclar() {
   }
   for (const k of Object.keys(YAYINLAR)) if (!l.some(m => +m.masa === +k)) {
     const r = MASALAR.find(x => +x[0] === +k);   // tabelaya isim yazılmış ama programda yok: deneme maçı, gerçek skor
-    if (r) { const [, x, sx, y, sy, ist, ox, oy, x1, x2, y1, y2, sira, seri] = r; l.push({ masa: +k, a: x, b: y, ha: 0, hb: 0, sa: +sx || 0, sb: +sy || 0, ist: +ist || 0, ra: [x1, x2], rb: [y1, y2], oa: ox ?? 0, ob: oy ?? 0, bitti: macBitti(+sx || 0, +sy || 0, sira, seri), ca: +sira === 1 ? +seri || 0 : null, cb: +sira === 2 ? +seri || 0 : null, ta: '', tb: ' sari', deneme: true }); }
+    if (r) { const [, x, sx, y, sy, ist, ox, oy, x1, x2, y1, y2, sira, seri] = r; l.push({ masa: +k, a: x, b: y, ha: hndBul(x), hb: hndBul(y), sa: +sx || 0, sb: +sy || 0, ist: +ist || 0, ra: [x1, x2], rb: [y1, y2], oa: ox ?? 0, ob: oy ?? 0, bitti: macBitti(+sx || 0, +sy || 0, sira, seri), ca: +sira === 1 ? +seri || 0 : null, cb: +sira === 2 ? +seri || 0 : null, ta: '', tb: ' sari', deneme: true }); }
     else if (!OTO) l.push({ masa: +k, grup: 1, a: '1. Oyuncu', b: '2. Oyuncu', ha: 0, hb: 0, sa: 18 + izEk, sb: 12, ist: 21, ra: [4, 2], rb: [3, 2], oa: .857, ob: .6, bitti: false, ca: null, cb: 0, ta: '', tb: ' sari', ornek: true });
   }
   return l.sort((x, y) => x.bitti - y.bitti || x.masa - y.masa);
