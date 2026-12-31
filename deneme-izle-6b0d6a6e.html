@@ -627,10 +627,27 @@ function yayinDagit(v) {
 const YAYIN = { masa: 0, v: '' };
 const izleYaz = m => YAYINLAR[+m.masa] && !m.bitti ? '<button type="button" class="izle" data-izle="' + (+m.masa) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg>Canlı izle</button>' : '';
 let izOyn = null, izApi = null;
-function izSkor() { if ($('iz').hidden) return; const d = $('canliIc').querySelector(`.cn[data-masa="${YAYIN.masa}"]`), c = d && d.cloneNode(true); $('izSkor').innerHTML = ''; if (c) { const b = c.querySelector('[data-izle]'); if (b) b.remove(); $('izSkor').append(c); } }
+// Yayın görüntüsü yaklaşık 20 sn geriden gelir, tabela ise hemen. Tabelanın her hâli geldiği saatle saklanır ve
+// ancak görüntünün gerçek saati o ana gelince gösterilir: önce sayı görüntüde olur, sonra tabela yazar.
+let izGec = [], izGiris = null;
+function izKaydet() { const j = JSON.stringify(MASALAR), s = izGec[izGec.length - 1]; if (s && s.j === j) return; izGec.push({ t: Date.now() / 1000, j, m: MASALAR }); if (izGec.length > 60) izGec.shift(); }
+function izZaman() { const n = Date.now() / 1000; let z = 0; try { z = izOyn.getMediaReferenceTime(); } catch (e) {} return z > 1e9 && z < n + 5 && n - z < 50000 ? z : n - 22; }
+function izSec() { const z = izZaman(); let s = izGec[0] || null; for (const x of izGec) if (x.t <= z) s = x; return s; }
+function izMaclar() { const s = izSec(), x = MASALAR; if (!s) return canliMaclar(); MASALAR = s.m; try { return canliMaclar(); } finally { MASALAR = x; } }
+// Simülasyon verisi sayının tam anını bilir: o sayıyı taşıyan tabela hâli, sayıdan 1,5 sn sonrasına çekilir
+function izSayiAni(e, masa) {
+  const top = x => { const r = x.m.find(q => +q[0] === masa); return r ? [r[1] + '|' + r[3], (+r[2] || 0) + (+r[12] === 1 ? +r[13] || 0 : 0), (+r[4] || 0) + (+r[12] === 2 ? +r[13] || 0 : 0)] : null; };
+  for (let i = 1; i < izGec.length; i++) { const x = izGec[i], a = top(izGec[i - 1]), b = top(x); if (!a || !b || a[0] !== b[0] || b[1 + e.top] - a[1 + e.top] !== 1 || x.t < e.s || x.t > e.s + 30) continue; x.t = Math.min(x.t, e.s + 1.5); break; }
+}
+function izGuncelle(zorla) {
+  if ($('iz').hidden) return; const s = izSec(); if (!zorla && s === izGiris) return; izGiris = s;
+  const l = izMaclar(); izSayi(l); izSerit(l); izSkor(l);
+}
+setInterval(izGuncelle, 400);
+function izSkor(l) { if ($('iz').hidden) return; const h = kartYaz((l || izMaclar()).filter(m => +m.masa === YAYIN.masa)); if (izSkor.son === h && $('izSkor').firstChild) return; izSkor.son = h; $('izSkor').innerHTML = h; const b = $('izSkor').querySelector('[data-izle]'); if (b) b.remove(); }
 // ---- SAYI TEKRARI ---- tabelada sayı artınca son vuruş küçük pencerede kendiliğinden oynar.
 // Yayın yaklaşık 7 sn, tabeladan haber en çok 20 sn geriden gelir; vuruş kaçmasın diye 22 sn öncesinden başlanır.
-const TEKRAR_GERI = 25, TEKRAR_SURE = 33;   // ilk 3 sn YouTube'un kendi işaretleri görünür, o sırada kapak durur
+const TEKRAR_GERI = 32, TEKRAR_SURE = 35;   // ilk 3 sn YouTube'un kendi işaretleri görünür, o sırada kapak durur
 // Büyütünce YouTube'un tam ekranı yerine kendi büyük ekranımız açılır; skor şeridi böylece görüntünün üstünde kalır
 function izSerit(l) {
   const m = l.find(x => +x.masa === YAYIN.masa); if (!m) { $('izSerit').innerHTML = ''; $('izSerit').style.visibility = 'hidden'; return; }
@@ -639,7 +656,7 @@ function izSerit(l) {
   const h = satir('', sa, m.a, m.ha, m.sa, m.ca) + satir('sr', sb, m.b, m.hb, m.sb, m.cb) + `<small><b>${m.ist}</b> ıstaka</small>`;
   $('izSerit').style.visibility = ''; if ($('izSerit').innerHTML !== h) $('izSerit').innerHTML = h;
 }
-function izBuyut(ac) { $('izV').classList.toggle('byk', ac); $('izBuyut').setAttribute('aria-label', ac ? 'Küçült' : 'Büyüt'); if (ac) izSerit(canliMaclar()); }
+function izBuyut(ac) { $('izV').classList.toggle('byk', ac); $('izBuyut').setAttribute('aria-label', ac ? 'Küçült' : 'Büyüt'); if (ac) izSerit(izMaclar()); }
 let izEk = 0, izOnce = null, tkOyn = null, tkSira = false, tkZaman = 0;
 function izSayi(l) {
   const m = l.find(x => +x.masa === YAYIN.masa); if (!m) { izOnce = null; return; }
@@ -708,7 +725,7 @@ const SM = (() => {
     g.textAlign = 'center'; g.fillStyle = bit ? '#4ade80' : '#fff'; g.font = '800 40px system-ui'; SY = bit ? 'SAYI!' + (v.bant ? ' ' + v.bant + ' bant' : '') : ''; if (ALT) g.fillText(yz, boy.w / 2, boy.h - ALT / 2);
   }
 
-  const GERI = 22, HIZ = 1.6;   // sayı, izleyicinin görüntüsüne düşmeden gösterilmez (yayın geriden gelir)
+  const HIZ = 1.6;
   let es = null, sonGelen = 0, sonuc = null, kuyruk = [], oynuyor = false, bekle = 0; const gorulen = new Set();
   async function coz(m, sifre) {
     const t = Uint8Array.from(atob(m), c => c.charCodeAt(0)), an = await crypto.subtle.importKey('raw', Uint8Array.from(sifre.match(/../g), x => parseInt(x, 16)), 'AES-GCM', false, ['decrypt']);
@@ -729,12 +746,12 @@ const SM = (() => {
     es.onmessage = async q => { try {
       const w = JSON.parse(q.data); if (w.event !== 'message' || gorulen.has(w.id)) return; gorulen.add(w.id); const e = await coz(w.message, K[1]);
       if (!sonuc || e.s > sonuc.s) { sonuc = e; $('izDene').textContent = 'Son sayının simülasyonunu göster'; } if ($('iz').hidden || Date.now() / 1000 - e.s > 75) return;
-      sonGelen = Date.now(); clearTimeout(bekle); setTimeout(() => { if ($('iz').hidden) return; kuyruk.push(e); sira(); }, Math.max(0, (e.s + GERI) * 1000 - Date.now()));
+      sonGelen = Date.now(); clearTimeout(bekle); izSayiAni(e, masa); const bak = () => { if ($('iz').hidden || !SIMK[YAYIN.masa] || YAYIN.masa !== masa) return; if (izZaman() < e.s + 2.5) { setTimeout(bak, 300); return; } kuyruk.push(e); sira(); }; bak();
     } catch (x) { console.log('simülasyon', x); } };
   }
   function kapa() { if (es) es.close(); es = null; kuyruk = []; clearTimeout(bekle); sonuc = null; gorulen.clear(); }
   // tabelada sayı arttı: çizim gelmezse gerçek görüntü tekrarı açılır
-  function sayi() { if (!SIMK[YAYIN.masa]) return false; if (Date.now() - sonGelen < 30000) return true; const an = izOyn && izOyn.getCurrentTime ? izOyn.getCurrentTime() : 0; clearTimeout(bekle); bekle = setTimeout(() => { if (Date.now() - sonGelen > 28000) tkBasla(an); }, 28000); return true; }
+  function sayi() { if (!SIMK[YAYIN.masa]) return false; if (Date.now() - sonGelen < 30000) return true; const an = izOyn && izOyn.getCurrentTime ? izOyn.getCurrentTime() : 0; clearTimeout(bekle); bekle = setTimeout(() => { if (Date.now() - sonGelen > 38000) tkBasla(an); }, 8000); return true; }
   function son() { if (!SIMK[YAYIN.masa]) return false; if (sonuc) { kuyruk.push(sonuc); sira(); } else $('izDene').textContent = 'Henüz sayı gelmedi, ilk sayıda açılacak'; return true; }
   return { baslat, kapa, sayi, son };
 })();
@@ -744,7 +761,7 @@ setInterval(() => { if (!$('iz').hidden && document.visibilityState === 'visible
 let izBekle = 0;
 function izDurum(kod) { clearTimeout(izBekle); $('izKapak').hidden = false; $('izKapak').classList.toggle('yuk', !kod); $('izKapak').querySelector('span').textContent = kod ? `YouTube'da izle (kod ${kod})` : 'Görüntü açılıyor…'; if (!kod) izBekle = setTimeout(() => izDurum('süre'), 15000); }
 function izAc(masa) {
-  YAYIN.masa = masa; YAYIN.v = YAYINLAR[masa]; izOnce = null;
+  YAYIN.masa = masa; YAYIN.v = YAYINLAR[masa]; izOnce = null; izGiris = null; izSkor.son = '';
   $('iz').hidden = false; document.body.style.overflow = 'hidden'; $('izMasa').textContent = 'Masa ' + YAYIN.masa;
   $('izKapak').style.backgroundImage = `url(https://i.ytimg.com/vi/${YAYIN.v}/hqdefault_live.jpg?${Math.floor(Date.now() / 60000)})`;
   izDurum(); SM.baslat(masa); $('izYt').href = $('izKapak').href = 'https://www.youtube.com/watch?v=' + YAYIN.v; izSkor();
@@ -852,18 +869,20 @@ async function canliYukle() {
     MASALAR = v.masalar; canliSon = Date.now(); yayinDagit(v);
   } catch (e) { if (Date.now() - canliSon > 90000) MASALAR = []; }   // 1,5 dk bağlantı yoksa eski skoru canlı diye gösterme
   canliDegisti();
-}function canliDegisti() {
-  const l = canliMaclar(); izSayi(l); izSerit(l);
+}
+const kartYaz = l => l.map(beyazSol).map(m => `<div class="cn${m.bitti ? ' bt' : ''}" data-masa="${esc(m.masa)}"><div class="cn-ust"><span>${m.deneme ? '<b class="orn">DENEME MAÇI</b>' : m.ornek ? '<b class="orn">ÖRNEK SKOR</b>' : m.grup + '. Grup'} · Masa ${esc(m.masa)}</span><span class="cn-r${m.bitti ? ' bt' : ''}"><i></i>${m.bitti ? 'BİTTİ' : 'CANLI'}</span></div>
+    <div class="cn-g"><div class="cn-o${m.ta}${m.ca != null && !m.bitti ? ' sirada' : ''}" data-ad="${esc(m.a)}">${avatar(m.a)}${cekYaz(m.ca, m.ta, m)}<span>${esc(m.a)}</span>${hndYaz(m.ha)}</div>
+    <div class="cn-s"><span class="sk${m.ta}">${m.sa}</span><i class="hd">/${BITIS}</i> - <span class="sk${m.tb}">${m.sb}</span><i class="hd">/${BITIS}</i><small><b>${m.ist}</b> ıstaka</small></div>
+    <div class="cn-o${m.tb}${m.cb != null && !m.bitti ? ' sirada' : ''}" data-ad="${esc(m.b)}">${avatar(m.b)}${cekYaz(m.cb, m.tb, m)}<span>${esc(m.b)}</span>${hndYaz(m.hb)}</div></div>
+    <div class="cn-i"><b class="${m.ta}">${ortYaz(m.oa)}</b><span>Ortalama</span><b class="${m.tb}">${ortYaz(m.ob)}</b>${seriYaz(m.ra, m.ta)}<span>En yüksek seri</span>${seriYaz(m.rb, m.tb)}</div>${izleYaz(m)}</div>`).join('');
+function canliDegisti() {
+  izKaydet(); const l = canliMaclar(); izGuncelle(l.some(m => m.ornek));
   $('navCanli').hidden = !l.length; $('nav').classList.toggle('bes', l.length > 0);   // sekme yalnızca canlı skor varken görünür
   if (l.length && canliAc) { canliAc = false; if (durum.sekme !== 'canli') { sekmeAc('canli'); return; } }
   if (!l.length && durum.sekme === 'canli') { sekmeAc('gruplar'); return; }
   $('navCanli').classList.toggle('var', l.some(m => !m.bitti)); $('canli').classList.toggle('siki', l.length > 2);
-  const h = l.map(beyazSol).map(m => `<div class="cn${m.bitti ? ' bt' : ''}" data-masa="${esc(m.masa)}"><div class="cn-ust"><span>${m.deneme ? '<b class="orn">DENEME MAÇI</b>' : m.ornek ? '<b class="orn">ÖRNEK SKOR</b>' : m.grup + '. Grup'} · Masa ${esc(m.masa)}</span><span class="cn-r${m.bitti ? ' bt' : ''}"><i></i>${m.bitti ? 'BİTTİ' : 'CANLI'}</span></div>
-    <div class="cn-g"><div class="cn-o${m.ta}${m.ca != null && !m.bitti ? ' sirada' : ''}" data-ad="${esc(m.a)}">${avatar(m.a)}${cekYaz(m.ca, m.ta, m)}<span>${esc(m.a)}</span>${hndYaz(m.ha)}</div>
-    <div class="cn-s"><span class="sk${m.ta}">${m.sa}</span><i class="hd">/${BITIS}</i> - <span class="sk${m.tb}">${m.sb}</span><i class="hd">/${BITIS}</i><small><b>${m.ist}</b> ıstaka</small></div>
-    <div class="cn-o${m.tb}${m.cb != null && !m.bitti ? ' sirada' : ''}" data-ad="${esc(m.b)}">${avatar(m.b)}${cekYaz(m.cb, m.tb, m)}<span>${esc(m.b)}</span>${hndYaz(m.hb)}</div></div>
-    <div class="cn-i"><b class="${m.ta}">${ortYaz(m.oa)}</b><span>Ortalama</span><b class="${m.tb}">${ortYaz(m.ob)}</b>${seriYaz(m.ra, m.ta)}<span>En yüksek seri</span>${seriYaz(m.rb, m.tb)}</div>${izleYaz(m)}</div>`).join('') || '<div class="bos">Şu an canlı maç yok. Maçlar başlayınca skorlar burada anlık görünür.</div>';
-  if (h !== canliDegisti.son) { canliDegisti.son = h; $('canliIc').innerHTML = h; izSkor(); }   // değişmediyse yeniden çizme (fotoğraflar titremesin)
+  const h = kartYaz(l) || '<div class="bos">Şu an canlı maç yok. Maçlar başlayınca skorlar burada anlık görünür.</div>';
+  if (h !== canliDegisti.son) { canliDegisti.son = h; $('canliIc').innerHTML = h; }   // değişmediyse yeniden çizme (fotoğraflar titremesin)
 }
 setInterval(() => { if (document.visibilityState === 'visible') canliYukle(); }, CANLI_SN * 1000);
 // ---- veri yükleme ----
