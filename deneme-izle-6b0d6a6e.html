@@ -271,7 +271,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 .tk{position:absolute;right:8px;bottom:8px;width:60%;max-width:380px;border:2px solid var(--gold);border-radius:10px;overflow:hidden;background:#07111d;box-shadow:0 6px 24px rgba(0,0,0,.75);z-index:2} .tk[hidden]{display:none}
 .tk-u{display:flex;align-items:center;padding:2px 4px 2px 9px;background:var(--gold);color:#1a1300;font-size:12.5px;font-weight:800;letter-spacing:.3px} .tk-u button{margin-left:auto;width:30px;height:26px;border:0;background:none;color:#1a1300;font-size:20px;line-height:1;cursor:pointer}
 .tk-g{position:relative;aspect-ratio:16/9} .tk-g>div,.tk-g iframe{position:absolute;inset:0;width:100%;height:100%;border:0} .tk-g::after{content:"Tekrar hazırlanıyor…";position:absolute;inset:0;display:grid;place-items:center;background:#07111d;color:var(--muted);font-size:12.5px} .tk.hazir .tk-g::after{display:none}
-.tk.cz{width:66%;max-width:440px} .tk.cz .tk-g{aspect-ratio:1092/592} .tk-g canvas{display:block;width:100%;height:100%}
+.tk.cz{width:66%;max-width:440px} .tk.cz .tk-g{aspect-ratio:1092/592} .tk.cz.sim .tk-g{aspect-ratio:1092/744} .iz-v:not(.byk):has(.tk:not([hidden])) .iz-bt{display:none} .tk-g canvas{display:block;width:100%;height:100%}
 .iz-d{display:block;margin:12px auto 0;padding:10px 16px;border:1px dashed var(--gold);border-radius:10px;background:none;color:var(--gold);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .iz-s{padding:12px 12px 0} .iz-y{display:block;margin:14px auto 0;text-align:center;color:var(--muted);font-size:14px} .iz-n{text-align:center;color:var(--muted);font-size:12.5px;margin:10px 16px 0}
 @media (orientation:landscape) and (max-height:500px){.iz-p{max-width:calc((100vh - 66px)*16/9)}}
@@ -642,7 +642,7 @@ let izEk = 0, izOnce = null, tkOyn = null, tkSira = false, tkZaman = 0;
 function izSayi(l) {
   const m = l.find(x => +x.masa === YAYIN.masa); if (!m) { izOnce = null; return; }
   const n = { k: m.a + '|' + m.b, a: m.sa + (m.ca || 0), b: m.sb + (m.cb || 0) }, o = izOnce; izOnce = n;
-  if (o && o.k === n.k && (n.a > o.a || n.b > o.b) && n.a - o.a < 4 && n.b - o.b < 4) tkBasla();   // baştan verilen handikap sayısı (ör. 8) tekrar açmaz
+  if (o && o.k === n.k && (n.a > o.a || n.b > o.b) && n.a - o.a < 4 && n.b - o.b < 4 && !SM.sayi()) tkBasla();   // baştan verilen handikap sayısı (ör. 8) tekrar açmaz
 }
 function tkBasla(an0) {
   if ($('iz').hidden || !izOyn || !izOyn.getPlayerState || izOyn.getPlayerState() !== 1 || !$('izKapak').hidden) return;
@@ -683,6 +683,57 @@ function cizBasla(d) {
   const t0 = performance.now(); let ist = 0; const kare = z => { const f = Math.max(0, (z - t0) / 1000 * d.hiz); ciz(Math.min(N - 1, f)); if (f > N - 1 + d.hiz * 3) tkKapa(); else ist = requestAnimationFrame(kare); }; ist = requestAnimationFrame(kare); czDur = () => cancelAnimationFrame(ist);
 }
 const ORNEK = { top: 0, ad: 'Ali Kazırlar', hiz: 20, y: [[696,1754,696,1754,696,1754,696,1754,696,1754,696,1754,696,1754,696,1754,696,1754,696,1754,692,1756,584,1838,547,1867,467,1953,442,1985,419,1989,411,1990,381,1928,350,1869,315,1815,303,1798,265,1749,226,1701,189,1655,176,1639,151,1608,151,1608,62,1498,50,1482,25,1437,46,1395,72,1354,79,1340,101,1299,122,1258,144,1217,151,1203,173,1161,194,1119,217,1079,224,1065,246,1026,253,1012,267,985,267,985,307,911,339,851,360,811,368,798,389,758,410,719,432,679,440,666,459,626,481,588,501,550,508,537,530,498,551,458,564,433,578,408,591,384,618,335,632,307,632,307,646,282,673,232,700,183,700,183,726,136,752,87,759,75,766,63,792,16,823,37,838,55,838,55,877,91,901,112,917,125,917,125,926,130,936,134,941,138,946,143,951,146,958,147,963,153,965,153,971,161,979,159,983,163,982,165,979,172,976,176,973,182,972,184,969,190,966,195,963,201,962,202,960,205,958,209,954,215,953,215,951,221,947,226,947,226,947,226,944,232,941,239,937,242,937,242,934,248,931,253,930,255,928,259,927,260,923,265,923,265,923,265,920,270,918,272,916,275,914,278,911,279,911,279,906,288,906,288,905,290,904,291,902,292,900,293,899,296,896,298,895,302,895,302,893,303,892,304,891,305,890,306,889,308,889,311,887,312,887,312,885,315,884,315,884,315,884,315,882,317,882,316,882,317,882,316,882,317,880,318,880,318,880,318,880,318,879,322,879,322,879,322,879,322,879,322,878,321,876,320,876,320,876,320,876,320,876,320,876,320,876,320,876,320,876,320,876,320,876,320], [420,1936,420,1936,420,1936,420,1937,420,1937,420,1937,420,1937,420,1937,420,1937,420,1937,420,1937,420,1937,420,1937,395,1936,312,1930,231,1923,204,1921,130,1914,61,1906,31,1900,44,1900,95,1900,139,1900,181,1900,194,1900,218,1900,218,1900,306,1898,318,1898,356,1898,393,1896,430,1896,442,1895,479,1894,516,1893,552,1892,565,1892,601,1889,637,1889,673,1887,686,1887,721,1885,733,1884,757,1883,757,1883,822,1879,875,1875,909,1874,920,1873,955,1870,978,1869,952,1870,944,1870,923,1871,903,1872,885,1872,879,1872,860,1873,842,1874,830,1874,818,1874,805,1874,780,1874,768,1874,768,1874,757,1875,733,1876,709,1876,709,1876,685,1876,661,1877,655,1877,649,1877,626,1878,604,1876,592,1876,592,1876,563,1877,547,1877,535,1877,535,1877,518,1878,491,1877,480,1878,469,1878,453,1878,436,1877,421,1878,416,1878,399,1878,384,1878,369,1878,364,1877,349,1877,333,1878,318,1877,312,1877,298,1877,283,1877,268,1877,263,1876,249,1876,234,1875,221,1875,217,1875,202,1874,188,1873,179,1873,179,1873,165,1872,143,1871,129,1870,125,1869,112,1869,99,1868,86,1868,83,1868,69,1867,56,1866,48,1865,48,1865,32,1864,17,1863,22,1863,27,1862,34,1862,41,1863,48,1862,50,1862,56,1862,67,1862,70,1862,72,1861,79,1861,85,1861,90,1860,93,1859,98,1860,104,1858,110,1858,112,1858,117,1858,122,1858,130,1858,130,1858,137,1858,140,1857,148,1857,148,1857,153,1856,161,1855,162,1855,164,1855,170,1855,172,1855,177,1855,178,1855,183,1854,187,1854,191,1854,193,1854,196,1853,200,1853,202,1853,203,1853,208,1852,213,1852,216,1851,217,1850,219,1851,223,1851,225,1851,225,1851,230,1851,233,1852], [946,185,946,185,946,185,946,184,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,184,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,184,945,184,945,184,945,184,945,184,945,184,945,184,945,184,946,185,946,185,946,185,946,185,960,201,979,220,973,227,967,234,959,241,953,243,945,262,943,266,935,276,927,283,921,294,918,300,912,304,904,313,898,322,895,327,887,336,881,346,873,350,871,353,863,360,859,371,851,377,849,376,841,383,838,399,835,405,835,405,827,406,814,418,808,426,804,429,800,435,795,441,790,450,788,454,783,455,775,460,772,466,772,466,765,474,758,481,753,490,749,498,747,498,739,505,734,515,731,517,726,525,717,530,716,531,714,531,708,543,706,548,700,554,698,555,695,560,689,565,685,571,683,576,680,578,674,579,671,585,671,585,664,594,660,598,656,607,656,607,652,610,647,613,646,616,644,619,640,629,635,629,632,634,631,635,627,636,624,641,621,644,620,645,617,650,615,654,614,654,614,653,609,658,605,663,602,664,601,664,600,669,596,672,594,675,594,675,591,678,588,683]] };   // 30 Aralık maçı, 2. sayı
+// ---- CANLI SAYI SİMÜLASYONU ---- bağlantıda sim2=kanal.şifre varsa Masa 2'nin sayıları çizim olarak kendiliğinden gelir (veri şifrelidir)
+const SIMK = {}; for (const x of location.hash.matchAll(/[#&]sim(\d+)=(\w+)\.([0-9a-f]{32})/g)) SIMK[+x[1]] = [x[2], x[3]];
+const SM = (() => {
+  const M = 46, U = 1000, E = 500, r = 13, ALT = 78, UST = 74, RENK = ['#ffffff', '#ffd21f', '#e12b2b'], GOLGE = ['#c3ccd6', '#c99400', '#8f1010'], AD = ['Beyaz', 'Sarı', 'Kırmızı'], boy = { w: U + 2 * M, h: E + 2 * M + UST + ALT };
+  function ciz(g, d, f, baslik) {
+    const { v, N, D } = d, V = v.top; f = Math.max(0, Math.min(N - 1, f));
+    const nk = (k, f) => { const i = Math.floor(f), j = Math.min(N - 1, i + 1), a = f - i, p = D[k][i], q = D[k][j]; return [M + (p[1] + (q[1] - p[1]) * a) * 500, UST + M + E - (p[0] + (q[0] - p[0]) * a) * 500]; };
+    const nokta = (x, y, q, renk) => { g.fillStyle = renk; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); };
+    g.fillStyle = '#07111d'; g.fillRect(0, 0, boy.w, boy.h); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#e0b04a'; g.font = '800 34px system-ui'; g.fillText(baslik, 24, UST / 2);
+    g.fillStyle = '#80592f'; g.fillRect(0, UST, boy.w, E + 2 * M); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, UST + M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, UST + M, U, E);
+    for (let i = 0; i <= 8; i++) for (const y of [14, E + 2 * M - 14]) nokta(M + U * i / 8, UST + y, 4, '#f4ead8'); for (let i = 0; i <= 4; i++) for (const x of [14, boy.w - 14]) nokta(x, UST + M + E * i / 4, 4, '#f4ead8');
+    g.lineJoin = g.lineCap = 'round'; const sira = [0, 1, 2].filter(k => k !== V).concat(V);
+    for (const k of sira) { g.strokeStyle = RENK[k]; g.globalAlpha = k === V ? .95 : .55; g.lineWidth = k === V ? 5 : 3.5; g.beginPath(); g.moveTo(...nk(k, 0)); for (let i = 1; i <= f; i++) g.lineTo(...nk(k, i)); g.lineTo(...nk(k, f)); g.stroke(); g.globalAlpha = .4; nokta(...nk(k, 0), r, RENK[k]); g.globalAlpha = 1; }
+    let no = 0; const son = Math.max(...d.ol.filter(o => o.tur === 'top').map(o => o.i), -1), l = [];
+    for (const o of d.ol) { if (o.tur === 'bant') { if (son >= 0 && o.i > son + 2) continue; no++; } if (o.i > f) continue; l.push({ ...o, no });
+      if (o.tur === 'bant') { const [x, y] = nk(V, o.i), Y0 = UST, X = x + (o.ad === 'üst' ? -32 : o.ad === 'alt' ? 32 : 0), Z = y + (o.ad === 'sol' ? 32 : o.ad === 'sağ' ? -32 : 0), a = Math.max(24, Math.min(boy.w - 24, X)), b = Math.max(Y0 + 24, Math.min(Y0 + E + 2 * M - 24, Z)); nokta(a, b, 21, '#07111d'); g.fillStyle = '#e0b04a'; g.font = '800 28px system-ui'; g.textAlign = 'center'; g.fillText(no, a, b + 2); } }
+    for (const k of sira) { const [x, y] = nk(k, f); nokta(x + 3, y + 4, r, '#0005'); const q = g.createRadialGradient(x - 4, y - 4, 1, x, y, r); q.addColorStop(0, '#fff'); q.addColorStop(.35, RENK[k]); q.addColorStop(1, GOLGE[k]); nokta(x, y, r, q); }
+    const s = l[l.length - 1], bit = v.sayi && l.filter(o => o.tur === 'top').length === 2, yz = bit ? `SAYI!  ${v.bant} bant` : s ? (s.tur === 'bant' ? s.no + '. bant' : AD[s.k] + ' topa değdi') : 'Vuruş: ' + AD[V] + ' top';
+    g.textAlign = 'center'; g.fillStyle = bit ? '#4ade80' : '#fff'; g.font = '800 40px system-ui'; g.fillText(yz, boy.w / 2, boy.h - ALT / 2);
+  }
+
+  const GERI = 22, HIZ = 1.6;   // sayı, izleyicinin görüntüsüne düşmeden gösterilmez (yayın geriden gelir)
+  let es = null, sonGelen = 0, sonuc = null, kuyruk = [], oynuyor = false, bekle = 0; const gorulen = new Set();
+  async function coz(m, sifre) {
+    const t = Uint8Array.from(atob(m), c => c.charCodeAt(0)), an = await crypto.subtle.importKey('raw', Uint8Array.from(sifre.match(/../g), x => parseInt(x, 16)), 'AES-GCM', false, ['decrypt']);
+    const z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: t.slice(0, 12) }, an, t.slice(12));
+    return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+  }
+  const ac = e => ({ N: e.N, v: { top: e.top, bant: e.bant, sayi: true }, D: e.y.map(y => { const D = []; for (let j = 0; j < y.length - 1; j++) { const [i, x, z] = y[j], [i2, x2, z2] = y[j + 1]; for (let q = i; q < i2; q++) { const f = (q - i) / (i2 - i); D.push([(x + (x2 - x) * f) / 1000, (z + (z2 - z) * f) / 1000]); } } const s = y[y.length - 1]; D.push([s[1] / 1000, s[2] / 1000]); return D; }), ol: e.ol.map(([i, a]) => typeof a === 'string' ? { tur: 'bant', ad: a, i } : { tur: 'top', k: a, i }) });
+  function sira() {
+    if (oynuyor || !kuyruk.length || $('iz').hidden) return; const e = kuyruk.shift(), m = MASALAR.find(x => +x[0] === YAYIN.masa), d = ac(e), c = document.createElement('canvas'); tkKapa(); oynuyor = true; c.width = boy.w; c.height = boy.h;
+    $('tk').hidden = false; $('tk').classList.add('hazir', 'cz', 'sim'); $('tkY').textContent = '● SAYI SİMÜLASYONU'; $('tkV').replaceChildren(c);
+    const g = c.getContext('2d'), t0 = performance.now(), ad = m ? m[e.top ? 3 : 1] : AD[e.top] + ' top'; let ist = 0;
+    const k = z => { const f = Math.max(0, z - t0) / 1000 * 60 * HIZ; ciz(g, d, f, ad); if (f > d.N + 60 * HIZ * 2) { tkKapa(); sira(); } else ist = requestAnimationFrame(k); }; ist = requestAnimationFrame(k);
+    czDur = () => { cancelAnimationFrame(ist); oynuyor = false; $('tk').classList.remove('sim'); };
+  }
+  function baslat(masa) {
+    kapa(); const K = SIMK[masa]; $('izDene').textContent = K ? 'Son sayının simülasyonunu göster' : 'Deneme: sayının masa çizimini göster'; if (!K) return;
+    es = new EventSource('https://ntfy.sh/' + K[0] + '/sse?since=20m');
+    es.onmessage = async q => { try {
+      const w = JSON.parse(q.data); if (w.event !== 'message' || gorulen.has(w.id)) return; gorulen.add(w.id); const e = await coz(w.message, K[1]);
+      if (!sonuc || e.s > sonuc.s) { sonuc = e; $('izDene').textContent = 'Son sayının simülasyonunu göster'; } if ($('iz').hidden || Date.now() / 1000 - e.s > 75) return;
+      sonGelen = Date.now(); clearTimeout(bekle); setTimeout(() => { if ($('iz').hidden) return; kuyruk.push(e); sira(); }, Math.max(0, (e.s + GERI) * 1000 - Date.now()));
+    } catch (x) { console.log('simülasyon', x); } };
+  }
+  function kapa() { if (es) es.close(); es = null; kuyruk = []; clearTimeout(bekle); sonuc = null; gorulen.clear(); }
+  // tabelada sayı arttı: çizim gelmezse gerçek görüntü tekrarı açılır
+  function sayi() { if (!SIMK[YAYIN.masa]) return false; if (Date.now() - sonGelen < 30000) return true; const an = izOyn && izOyn.getCurrentTime ? izOyn.getCurrentTime() : 0; clearTimeout(bekle); bekle = setTimeout(() => { if (Date.now() - sonGelen > 28000) tkBasla(an); }, 28000); return true; }
+  function son() { if (!SIMK[YAYIN.masa]) return false; if (sonuc) { kuyruk.push(sonuc); sira(); } else $('izDene').textContent = 'Henüz sayı gelmedi, ilk sayıda açılacak'; return true; }
+  return { baslat, kapa, sayi, son };
+})();
 function tkKapa() { if (czDur) { czDur(); czDur = null; } $('tk').classList.remove('cz'); $('tkY').textContent = '↺ SAYI TEKRARI'; clearInterval(tkZaman); tkSira = false; try { tkOyn && tkOyn.destroy(); } catch (e) {} tkOyn = null; $('tkV').innerHTML = ''; $('tk').hidden = true; }
 setInterval(() => { if (!$('iz').hidden && document.visibilityState === 'visible') canliYukle(); }, 6000);   // video açıkken skor daha sık alınır
 // Yüklenirken kapak dokunulmaz; yalnız YouTube izin vermezse (kod) bağlantı olur
@@ -692,7 +743,7 @@ function izAc(masa) {
   YAYIN.masa = masa; YAYIN.v = YAYINLAR[masa]; izOnce = null;
   $('iz').hidden = false; document.body.style.overflow = 'hidden'; $('izMasa').textContent = 'Masa ' + YAYIN.masa;
   $('izKapak').style.backgroundImage = `url(https://i.ytimg.com/vi/${YAYIN.v}/hqdefault_live.jpg?${Math.floor(Date.now() / 60000)})`;
-  izDurum(); $('izYt').href = $('izKapak').href = 'https://www.youtube.com/watch?v=' + YAYIN.v; izSkor();
+  izDurum(); SM.baslat(masa); $('izYt').href = $('izKapak').href = 'https://www.youtube.com/watch?v=' + YAYIN.v; izSkor();
   history.pushState({ iz: 1 }, '');
   // Uygulamanın içinde oynatmayı dene; YouTube izin vermezse kapak resmi kalır, dokununca YouTube açılır
   izApi = izApi || new Promise((ok, no) => { window.onYouTubeIframeAPIReady = ok; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = no; document.head.append(s); });
@@ -704,8 +755,8 @@ function izAc(masa) {
   }).catch(() => { izApi = null; izDurum('ağ'); });
 }
 function izSil() { try { izOyn && izOyn.destroy(); } catch (e) {} izOyn = null; $('izVideo').innerHTML = ''; }
-function izKapa() { if ($('iz').hidden) return; $('iz').hidden = true; izBuyut(false); document.body.style.overflow = ''; clearTimeout(izBekle); tkKapa(); izSil(); }
-document.addEventListener('click', e => { if (e.target.closest('#tkX')) tkKapa(); else if (e.target.closest('#izBuyut')) izBuyut(!$('izV').classList.contains('byk')); else if (e.target.closest('#izDene')) { if ($('izSkor').textContent.includes('ÖRNEK')) { izEk++; izOnce = null; canliDegisti(); } cizBasla(ORNEK); } else if (e.target.closest('[data-izle]')) { e.stopPropagation(); izAc(+e.target.closest('[data-izle]').dataset.izle); } else if (e.target.closest('#izX')) history.back(); }, true);
+function izKapa() { if ($('iz').hidden) return; $('iz').hidden = true; izBuyut(false); document.body.style.overflow = ''; clearTimeout(izBekle); SM.kapa(); tkKapa(); izSil(); }
+document.addEventListener('click', e => { if (e.target.closest('#tkX')) tkKapa(); else if (e.target.closest('#izBuyut')) izBuyut(!$('izV').classList.contains('byk')); else if (e.target.closest('#izDene')) { if ($('izSkor').textContent.includes('ÖRNEK')) { izEk++; izOnce = null; canliDegisti(); } if (!SM.son()) cizBasla(ORNEK); } else if (e.target.closest('[data-izle]')) { e.stopPropagation(); izAc(+e.target.closest('[data-izle]').dataset.izle); } else if (e.target.closest('#izX')) history.back(); }, true);
 window.addEventListener('popstate', izKapa);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('iz').hidden) history.back(); });
 
