@@ -279,10 +279,10 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 .iz-sr{display:none}
 .iz-v.byk{position:fixed;z-index:60;aspect-ratio:auto;left:50%;top:50%;width:100vw;height:100vh;height:100dvh;transform:translate(-50%,-50%)}
 .byk .iz-bt{right:max(8px,env(safe-area-inset-right))}
-.byk .iz-sr{display:flex;align-items:center;gap:8px;position:absolute;z-index:3;left:50%;top:6px;transform:translateX(-50%);max-width:calc(100% - 130px);height:32px;padding:0 10px;border-radius:9px;background:rgba(5,12,24,.86);color:#fff;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none}
-.iz-sr span{overflow:hidden;text-overflow:ellipsis} .iz-sr b{font-size:21px;font-variant-numeric:tabular-nums} .iz-sr small{font-size:12px;font-weight:600;color:#b8c4d6} .iz-sr .sr{color:var(--gold)}
-.iz-sr i{flex:none;width:11px;height:11px;border-radius:50%;background:#fff;visibility:hidden} .iz-sr i.sr{background:#ffc928} .iz-sr i.on{visibility:visible} .iz-sr em{font-style:normal;font-size:12px;padding:1px 6px;border-radius:8px;background:#fff;color:#0b1626} .iz-sr em.sr{background:#ffc928;color:#0b1626}
-@media (orientation:portrait){.iz-v.byk{width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
+.byk{--gen:100vh;--gen:100dvh} .byk .iz-sr{display:grid;grid-template-columns:7px auto auto auto;align-items:center;column-gap:7px;row-gap:1px;position:absolute;z-index:3;top:8px;left:max(8px,calc(50% - var(--gen)*8/9 + 8px));max-width:46%;padding:5px 10px 5px 8px;border-radius:7px;background:rgba(5,12,24,.55);color:#fff;font-size:12px;font-weight:600;line-height:1.25;white-space:nowrap;pointer-events:none}
+.iz-sr span{overflow:hidden;text-overflow:ellipsis} .iz-sr b{font-size:15px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums} .iz-sr small{grid-column:2/-1;font-size:10px;font-weight:500;color:#b8c4d6} .iz-sr .sr{color:var(--gold)}
+.iz-sr i{width:7px;height:7px;border-radius:50%;background:#fff;visibility:hidden} .iz-sr i.sr{background:#ffc928} .iz-sr i.on{visibility:visible} .iz-sr em{font-style:normal;font-size:11px;min-width:15px} .iz-sr em.sr{color:var(--gold)}
+@media (orientation:portrait){.iz-v.byk{--gen:100vw;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
 /* beyaz topla oynayanın yazıları beyaz, sarıyla oynayanınki sarı; sıradakinin topu ve çektiği sayı koyu kutuda */
 .cn-o.sari,.cn-i b.sari,.cl .o.sari,.cl .ci b.sari{color:#ffd21f}
 .cn-o .cek,.cn-o .cek.sari,.cl .cek,.cl .cek.sari{background:#07111d;color:#fff;border-color:#3b5878;border-width:1.5px} .cn-o .cek.sari,.cl .cek.sari{color:#ffd21f}
@@ -634,7 +634,8 @@ const TEKRAR_GERI = 25, TEKRAR_SURE = 33;   // ilk 3 sn YouTube'un kendi işaret
 function izSerit(l) {
   const m = l.find(x => +x.masa === YAYIN.masa); if (!m) { $('izSerit').innerHTML = ''; $('izSerit').style.visibility = 'hidden'; return; }
   const sa = m.ca !== null && m.ca !== undefined, sb = m.cb !== null && m.cb !== undefined;
-  const h = `<i class="${sa ? 'on' : ''}"></i><span>${esc(m.a)}</span>${sa && m.ca ? `<em>+${m.ca}</em>` : ''}<b>${m.sa}</b><small>${m.ist} ıstaka</small><b class="sr">${m.sb}</b>${sb && m.cb ? `<em class="sr">+${m.cb}</em>` : ''}<span class="sr">${esc(m.b)}</span><i class="sr ${sb ? 'on' : ''}"></i>`;
+  const satir = (sr, on, ad, sk, seri) => `<i class="${sr}${on ? ' on' : ''}"></i><span class="${sr}">${esc(ad)}</span><b class="${sr}">${sk}</b><em class="${sr}">${on && seri ? '+' + seri : ''}</em>`;
+  const h = satir('', sa, m.a, m.sa, m.ca) + satir('sr', sb, m.b, m.sb, m.cb) + `<small>${m.ist} ıstaka</small>`;
   $('izSerit').style.visibility = ''; if ($('izSerit').innerHTML !== h) $('izSerit').innerHTML = h;
 }
 function izBuyut(ac) { $('izV').classList.toggle('byk', ac); $('izBuyut').setAttribute('aria-label', ac ? 'Küçült' : 'Büyüt'); if (ac) izSerit(canliMaclar()); }
