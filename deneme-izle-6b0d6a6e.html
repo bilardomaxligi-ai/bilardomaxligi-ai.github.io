@@ -754,9 +754,32 @@ function izAc(masa) {
     if ($('iz').hidden || izOyn) return;
     let olmadi = false; $('izVideo').innerHTML = '<div id="izYer"></div>';
     izOyn = new YT.Player('izYer', { videoId: YAYIN.v, width: '100%', height: '100%', playerVars: { autoplay: 1, mute: 1, playsinline: 1, fs: 0, rel: 0, origin: location.origin },
-      events: { onReady: () => setTimeout(() => { if (!olmadi && izOyn) { clearTimeout(izBekle); $('izKapak').hidden = true; } }, 1500), onError: e => { olmadi = true; izDurum(e.data); izSil(); } } });
+      events: { onReady: () => { const o = izOyn; setTimeout(() => { if (!olmadi && izOyn && izOyn === o) { clearTimeout(izBekle); izCanliya(o, () => { $('izKapak').hidden = true; }); } }, 1500); }, onError: e => { olmadi = true; izDurum(e.data); izSil(); } } });
   }).catch(() => { izApi = null; izDurum('ağ'); });
 }
+// YouTube uzun yayını bazen canlıdan değil geri sarılabilen kısmın başından açar: açılışta geride kaldıysa canlıya atlanır. Canlıda süre, konumdan yaklaşık 1 saat ileridir.
+function izCanliya(o, bitti) {
+  const z = Date.now(); let atla = 0, iyi = 0;
+  const t = setInterval(() => {
+    if (izOyn !== o) return clearInterval(t);
+    let geri = false, oynuyor = false; try { oynuyor = o.getPlayerState() === 1; geri = o.getDuration() - o.getCurrentTime() > 5400; } catch (e) {}
+    if (geri && Date.now() - atla > 4000) { atla = Date.now(); iyi = 0; o.seekTo(o.getDuration(), true); }
+    if (!geri && oynuyor) iyi++;
+    if (bitti && (iyi >= 2 || Date.now() - z > 9000)) { bitti(); bitti = null; }
+    if (iyi >= 12 || Date.now() - z > 30000) { clearInterval(t); if (bitti) bitti(); }
+  }, 400);
+}
+// Açık kalan sayfa yeni hâli yayımlanınca kendini yeniler; maç izlenirken yenilemez
+let sayfaIz = '';
+async function sayfaYeni() {
+  if (document.hidden || !$('iz').hidden) return;
+  try {
+    const r = await fetch(location.pathname + '?k=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const x = await r.text(); let n = 0; for (let i = 0; i < x.length; i++) n = (n * 31 + x.charCodeAt(i)) | 0;
+    const iz = x.length + '.' + n; if (sayfaIz && sayfaIz !== iz && $('iz').hidden) location.reload(); sayfaIz = sayfaIz || iz;
+  } catch (e) {}
+}
+sayfaYeni(); setInterval(sayfaYeni, 120000); document.addEventListener('visibilitychange', sayfaYeni);
 function izSil() { try { izOyn && izOyn.destroy(); } catch (e) {} izOyn = null; $('izVideo').innerHTML = ''; }
 function izKapa() { if ($('iz').hidden) return; $('iz').hidden = true; izBuyut(false); document.body.style.overflow = ''; clearTimeout(izBekle); SM.kapa(); tkKapa(); izSil(); }
 document.addEventListener('click', e => { if (e.target.closest('#tkX')) tkKapa(); else if (e.target.closest('#izBuyut')) izBuyut(!$('izV').classList.contains('byk')); else if (e.target.closest('#izDene')) { if ($('izSkor').textContent.includes('ÖRNEK')) { izEk++; izOnce = null; canliDegisti(); } if (!SM.son()) cizBasla(ORNEK); } else if (e.target.closest('[data-izle]')) { e.stopPropagation(); izAc(+e.target.closest('[data-izle]').dataset.izle); } else if (e.target.closest('#izX')) history.back(); }, true);
