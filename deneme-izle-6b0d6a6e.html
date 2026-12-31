@@ -271,7 +271,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 .tk{position:absolute;right:8px;bottom:8px;width:60%;max-width:380px;border:2px solid var(--gold);border-radius:10px;overflow:hidden;background:#07111d;box-shadow:0 6px 24px rgba(0,0,0,.75);z-index:2} .tk[hidden]{display:none}
 .tk-u{display:flex;align-items:center;padding:2px 4px 2px 9px;background:var(--gold);color:#1a1300;font-size:12.5px;font-weight:800;letter-spacing:.3px} .tk-u button{margin-left:auto;width:30px;height:26px;border:0;background:none;color:#1a1300;font-size:20px;line-height:1;cursor:pointer}
 .tk-g{position:relative;aspect-ratio:16/9} .tk-g>div,.tk-g iframe{position:absolute;inset:0;width:100%;height:100%;border:0} .tk-g::after{content:"Tekrar hazırlanıyor…";position:absolute;inset:0;display:grid;place-items:center;background:#07111d;color:var(--muted);font-size:12.5px} .tk.hazir .tk-g::after{display:none}
-.tk.cz{width:66%;max-width:440px} .tk.cz .tk-g{aspect-ratio:1092/592} .tk.cz.sim .tk-g{aspect-ratio:1092/744} .iz-v:not(.byk):has(.tk:not([hidden])) .iz-bt{display:none} .tk-g canvas{display:block;width:100%;height:100%}
+.tk.cz{width:66%;max-width:440px} .tk.cz .tk-g{aspect-ratio:1092/592} .tk.cz.sim .tk-g{aspect-ratio:1092/744} .iz-v:not(.byk) .tk.sim{width:43%;right:5px;bottom:5px;border-width:1px} .iz-v:not(.byk) .tk.sim .tk-g{aspect-ratio:1092/592} .iz-v:not(.byk) .tk.sim .tk-u{padding:0 0 0 6px;font-size:10.5px;letter-spacing:0} .iz-v:not(.byk) .tk.sim .tk-u span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .iz-v:not(.byk) .tk.sim .tk-u button{height:20px;width:26px;font-size:16px} .iz-v:not(.byk):has(.tk:not([hidden]):not(.sim)) .iz-bt{display:none} .tk-g canvas{display:block;width:100%;height:100%}
 .iz-d{display:block;margin:12px auto 0;padding:10px 16px;border:1px dashed var(--gold);border-radius:10px;background:none;color:var(--gold);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .iz-s{padding:12px 12px 0} .iz-y{display:block;margin:14px auto 0;text-align:center;color:var(--muted);font-size:14px} .iz-n{text-align:center;color:var(--muted);font-size:12.5px;margin:10px 16px 0}
 @media (orientation:landscape) and (max-height:500px){.iz-p{max-width:calc((100vh - 66px)*16/9)}}
@@ -686,22 +686,24 @@ const ORNEK = { top: 0, ad: 'Ali Kazırlar', hiz: 20, y: [[696,1754,696,1754,696
 // ---- CANLI SAYI SİMÜLASYONU ---- bağlantıda sim2=kanal.şifre varsa Masa 2'nin sayıları çizim olarak kendiliğinden gelir (veri şifrelidir)
 const SIMK = {}; for (const x of location.hash.matchAll(/[#&]sim(\d+)=(\w+)\.([0-9a-f]{32})/g)) SIMK[+x[1]] = [x[2], x[3]];
 const SM = (() => {
-  const M = 46, U = 1000, E = 500, r = 13, ALT = 78, UST = 74, RENK = ['#ffffff', '#ffd21f', '#e12b2b'], GOLGE = ['#c3ccd6', '#c99400', '#8f1010'], AD = ['Beyaz', 'Sarı', 'Kırmızı'], boy = { w: U + 2 * M, h: E + 2 * M + UST + ALT };
+  const M = 46, U = 1000, E = 500, RENK = ['#ffffff', '#ffd21f', '#e12b2b'], GOLGE = ['#c3ccd6', '#c99400', '#8f1010'], AD = ['Beyaz', 'Sarı', 'Kırmızı'], boy = { w: U + 2 * M, h: 0 };
+  let r, ALT, UST, B, SY = '';   // B: küçük pencerede top, çizgi ve numaralar daha iri
+  function boyut(c, byk) { B = byk ? 1 : 2; r = byk ? 13 : 24; UST = byk ? 74 : 0; ALT = byk ? 78 : 0; boy.h = E + 2 * M + UST + ALT; if (c.height !== boy.h || c.width !== boy.w) { c.width = boy.w; c.height = boy.h; } }
   function ciz(g, d, f, baslik) {
     const { v, N, D } = d, V = v.top; f = Math.max(0, Math.min(N - 1, f));
     const nk = (k, f) => { const i = Math.floor(f), j = Math.min(N - 1, i + 1), a = f - i, p = D[k][i], q = D[k][j]; return [M + (p[1] + (q[1] - p[1]) * a) * 500, UST + M + E - (p[0] + (q[0] - p[0]) * a) * 500]; };
     const nokta = (x, y, q, renk) => { g.fillStyle = renk; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); };
-    g.fillStyle = '#07111d'; g.fillRect(0, 0, boy.w, boy.h); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#e0b04a'; g.font = '800 34px system-ui'; g.fillText(baslik, 24, UST / 2);
+    g.fillStyle = '#07111d'; g.fillRect(0, 0, boy.w, boy.h); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#e0b04a'; g.font = '800 34px system-ui'; if (UST) g.fillText(baslik, 24, UST / 2);
     g.fillStyle = '#80592f'; g.fillRect(0, UST, boy.w, E + 2 * M); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, UST + M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, UST + M, U, E);
     for (let i = 0; i <= 8; i++) for (const y of [14, E + 2 * M - 14]) nokta(M + U * i / 8, UST + y, 4, '#f4ead8'); for (let i = 0; i <= 4; i++) for (const x of [14, boy.w - 14]) nokta(x, UST + M + E * i / 4, 4, '#f4ead8');
     g.lineJoin = g.lineCap = 'round'; const sira = [0, 1, 2].filter(k => k !== V).concat(V);
-    for (const k of sira) { g.strokeStyle = RENK[k]; g.globalAlpha = k === V ? .95 : .55; g.lineWidth = k === V ? 5 : 3.5; g.beginPath(); g.moveTo(...nk(k, 0)); for (let i = 1; i <= f; i++) g.lineTo(...nk(k, i)); g.lineTo(...nk(k, f)); g.stroke(); g.globalAlpha = .4; nokta(...nk(k, 0), r, RENK[k]); g.globalAlpha = 1; }
+    for (const k of sira) { g.strokeStyle = RENK[k]; g.globalAlpha = k === V ? .95 : .55; g.lineWidth = (k === V ? 5 : 3.5) * B; g.beginPath(); g.moveTo(...nk(k, 0)); for (let i = 1; i <= f; i++) g.lineTo(...nk(k, i)); g.lineTo(...nk(k, f)); g.stroke(); g.globalAlpha = .4; nokta(...nk(k, 0), r, RENK[k]); g.globalAlpha = 1; }
     let no = 0; const son = Math.max(...d.ol.filter(o => o.tur === 'top').map(o => o.i), -1), l = [];
     for (const o of d.ol) { if (o.tur === 'bant') { if (son >= 0 && o.i > son + 2) continue; no++; } if (o.i > f) continue; l.push({ ...o, no });
-      if (o.tur === 'bant') { const [x, y] = nk(V, o.i), Y0 = UST, X = x + (o.ad === 'üst' ? -32 : o.ad === 'alt' ? 32 : 0), Z = y + (o.ad === 'sol' ? 32 : o.ad === 'sağ' ? -32 : 0), a = Math.max(24, Math.min(boy.w - 24, X)), b = Math.max(Y0 + 24, Math.min(Y0 + E + 2 * M - 24, Z)); nokta(a, b, 21, '#07111d'); g.fillStyle = '#e0b04a'; g.font = '800 28px system-ui'; g.textAlign = 'center'; g.fillText(no, a, b + 2); } }
+      if (o.tur === 'bant') { const [x, y] = nk(V, o.i), Y0 = UST, X = x + (o.ad === 'üst' ? -32 : o.ad === 'alt' ? 32 : 0), Z = y + (o.ad === 'sol' ? 32 : o.ad === 'sağ' ? -32 : 0), a = Math.max(24 * B, Math.min(boy.w - 24 * B, X)), b = Math.max(Y0 + 24 * B, Math.min(Y0 + E + 2 * M - 24 * B, Z)); nokta(a, b, 21 * B, '#07111d'); g.fillStyle = '#e0b04a'; g.font = '800 ' + 28 * B + 'px system-ui'; g.textAlign = 'center'; g.fillText(no, a, b + 2); } }
     for (const k of sira) { const [x, y] = nk(k, f); nokta(x + 3, y + 4, r, '#0005'); const q = g.createRadialGradient(x - 4, y - 4, 1, x, y, r); q.addColorStop(0, '#fff'); q.addColorStop(.35, RENK[k]); q.addColorStop(1, GOLGE[k]); nokta(x, y, r, q); }
-    const s = l[l.length - 1], bit = v.sayi && l.filter(o => o.tur === 'top').length === 2, yz = bit ? `SAYI!  ${v.bant} bant` : s ? (s.tur === 'bant' ? s.no + '. bant' : AD[s.k] + ' topa değdi') : 'Vuruş: ' + AD[V] + ' top';
-    g.textAlign = 'center'; g.fillStyle = bit ? '#4ade80' : '#fff'; g.font = '800 40px system-ui'; g.fillText(yz, boy.w / 2, boy.h - ALT / 2);
+    const s = l[l.length - 1], bit = v.sayi && l.filter(o => o.tur === 'top').length === 2, yz = bit ? `SAYI!${v.bant ? "  " + v.bant + " bant" : ""}` : s ? (s.tur === 'bant' ? s.no + '. bant' : AD[s.k] + ' topa değdi') : 'Vuruş: ' + AD[V] + ' top';
+    g.textAlign = 'center'; g.fillStyle = bit ? '#4ade80' : '#fff'; g.font = '800 40px system-ui'; SY = bit ? 'SAYI!' + (v.bant ? ' ' + v.bant + ' bant' : '') : ''; if (ALT) g.fillText(yz, boy.w / 2, boy.h - ALT / 2);
   }
 
   const GERI = 22, HIZ = 1.6;   // sayı, izleyicinin görüntüsüne düşmeden gösterilmez (yayın geriden gelir)
@@ -713,10 +715,10 @@ const SM = (() => {
   }
   const ac = e => ({ N: e.N, v: { top: e.top, bant: e.bant, sayi: true }, D: e.y.map(y => { const D = []; for (let j = 0; j < y.length - 1; j++) { const [i, x, z] = y[j], [i2, x2, z2] = y[j + 1]; for (let q = i; q < i2; q++) { const f = (q - i) / (i2 - i); D.push([(x + (x2 - x) * f) / 1000, (z + (z2 - z) * f) / 1000]); } } const s = y[y.length - 1]; D.push([s[1] / 1000, s[2] / 1000]); return D; }), ol: e.ol.map(([i, a]) => typeof a === 'string' ? { tur: 'bant', ad: a, i } : { tur: 'top', k: a, i }) });
   function sira() {
-    if (oynuyor || !kuyruk.length || $('iz').hidden) return; const e = kuyruk.shift(), m = MASALAR.find(x => +x[0] === YAYIN.masa), d = ac(e), c = document.createElement('canvas'); tkKapa(); oynuyor = true; c.width = boy.w; c.height = boy.h;
+    if (oynuyor || !kuyruk.length || $('iz').hidden) return; const e = kuyruk.shift(), m = MASALAR.find(x => +x[0] === YAYIN.masa), d = ac(e), c = document.createElement('canvas'); tkKapa(); oynuyor = true;
     $('tk').hidden = false; $('tk').classList.add('hazir', 'cz', 'sim'); $('tkY').textContent = '● SAYI SİMÜLASYONU'; $('tkV').replaceChildren(c);
     const g = c.getContext('2d'), t0 = performance.now(), ad = m ? m[e.top ? 3 : 1] : AD[e.top] + ' top'; let ist = 0;
-    const k = z => { const f = Math.max(0, z - t0) / 1000 * 60 * HIZ; ciz(g, d, f, ad); if (f > d.N + 60 * HIZ * 2) { tkKapa(); sira(); } else ist = requestAnimationFrame(k); }; ist = requestAnimationFrame(k);
+    const k = z => { const f = Math.max(0, z - t0) / 1000 * 60 * HIZ, byk = $('izV').classList.contains('byk'); boyut(c, byk); ciz(g, d, f, ad); const yz = byk ? '● SAYI SİMÜLASYONU' : SY || ad; if ($('tkY').textContent !== yz) $('tkY').textContent = yz; if (f > d.N + 60 * HIZ * 2) { tkKapa(); sira(); } else ist = requestAnimationFrame(k); }; ist = requestAnimationFrame(k);
     czDur = () => { cancelAnimationFrame(ist); oynuyor = false; $('tk').classList.remove('sim'); };
   }
   function baslat(masa) {
