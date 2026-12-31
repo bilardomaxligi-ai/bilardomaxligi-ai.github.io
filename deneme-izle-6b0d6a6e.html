@@ -283,7 +283,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 .iz-sr>*{display:flex;align-items:center;justify-content:center;height:19px;box-sizing:border-box} .iz-sr p{grid-column:1/-1;justify-content:space-between;height:12px;margin:0;padding:0 5px;font-size:8.5px} .iz-sr p i{font-style:normal;color:#ffd21f} .iz-sr small{grid-row:2/4;height:39px;flex-direction:column;min-width:30px;padding:0 3px;font-size:8px;color:#fff} .iz-sr small b{font-size:16px;margin-bottom:2px}
 .iz-sr span{justify-content:flex-start;padding:0 6px;background:#fff;color:#111} .iz-sr span q{quotes:none;display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;line-height:1.3} .iz-sr u{text-decoration:none;font-size:10px;font-weight:400;margin-left:4px} .iz-sr>b{min-width:26px;padding:0 3px;font-size:15px;font-variant-numeric:tabular-nums} .iz-sr em{font-style:normal;min-width:22px;padding:0 3px;font-size:14px;background:#fff;color:#111;font-variant-numeric:tabular-nums} .iz-sr .sr{background:#ffd21f}
 .iz-v.byk .tk{top:auto;bottom:8px;right:max(6px,env(safe-area-inset-right));width:max(28%,calc(50% - var(--gen)*.42));max-width:440px;border-width:1px;border-radius:7px} .iz-v.byk .tk.sim .tk-g{aspect-ratio:1092/592} .iz-v.byk .tk-u{padding:0 0 0 6px;font-size:10px;line-height:14px;min-height:0;letter-spacing:0} .iz-v.byk .tk-u span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .iz-v.byk .tk-u button{height:14px;width:28px;font-size:13px;line-height:14px;padding:0}
-@media (orientation:portrait){.iz-v.byk{--gen:100vw;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
+.iz-v .tk.cz{border:0;cursor:pointer} .iz-v .tk.cz .tk-u,.iz-v.byk .tk.cz .tk-u,.iz-v:not(.byk) .tk.sim .tk-u{display:none} @media (orientation:portrait){.iz-v.byk{--gen:100vw;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
 /* beyaz topla oynayanın yazıları beyaz, sarıyla oynayanınki sarı; sıradakinin topu ve çektiği sayı koyu kutuda */
 .cn-o.sari,.cn-i b.sari,.cl .o.sari,.cl .ci b.sari{color:#ffd21f}
 .cn-o .cek,.cn-o .cek.sari,.cl .cek,.cl .cek.sari{background:#07111d;color:#fff;border-color:#3b5878;border-width:1.5px} .cn-o .cek.sari,.cl .cek.sari{color:#ffd21f}
@@ -749,12 +749,12 @@ const SM = (() => {
     es.onmessage = async q => { try {
       const w = JSON.parse(q.data); if (w.event !== 'message' || gorulen.has(w.id)) return; gorulen.add(w.id); const e = await coz(w.message, K[1]);
       if (!sonuc || e.s > sonuc.s) { sonuc = e; $('izDene').textContent = 'Son sayının simülasyonunu göster'; } if ($('iz').hidden || Date.now() / 1000 - e.s > 75) return;
-      sonGelen = Date.now(); clearTimeout(bekle); izSayiAni(e, masa); const bak = () => { if ($('iz').hidden || !SIMK[YAYIN.masa] || YAYIN.masa !== masa) return; if (izZaman() < e.s + 2.5) { setTimeout(bak, 300); return; } kuyruk.push(e); sira(); }; bak();
+      sonGelen = Date.now(); clearTimeout(bekle); izSayiAni(e, masa); const bak = () => { if ($('iz').hidden || !SIMK[YAYIN.masa] || YAYIN.masa !== masa) return; if (izZaman() < e.s + 2) { setTimeout(bak, 300); return; } kuyruk.push(e); sira(); }; bak();
     } catch (x) { console.log('simülasyon', x); } };
   }
   function kapa() { if (es) es.close(); es = null; kuyruk = []; clearTimeout(bekle); sonuc = null; gorulen.clear(); }
   // tabelada sayı arttı: çizim gelmezse gerçek görüntü tekrarı açılır
-  function sayi() { if (!SIMK[YAYIN.masa]) return false; if (Date.now() - sonGelen < 30000) return true; const an = izOyn && izOyn.getCurrentTime ? izOyn.getCurrentTime() : 0; clearTimeout(bekle); bekle = setTimeout(() => { if (Date.now() - sonGelen > 38000) tkBasla(an); }, 8000); return true; }
+  function sayi() { if (!SIMK[YAYIN.masa]) return false; if (Date.now() - sonGelen < 30000) return true; const an = izOyn && izOyn.getCurrentTime ? izOyn.getCurrentTime() : 0; clearTimeout(bekle); bekle = setTimeout(() => { if (Date.now() - sonGelen > 41000) tkBasla(an); }, 11000); return true; }
   function son() { if (!SIMK[YAYIN.masa]) return false; if (sonuc) { kuyruk.push(sonuc); sira(); } else $('izDene').textContent = 'Henüz sayı gelmedi, ilk sayıda açılacak'; return true; }
   return { baslat, kapa, sayi, son };
 })();
@@ -780,12 +780,12 @@ function izAc(masa) {
 }
 // YouTube uzun yayını bazen canlıdan değil geri sarılabilen kısmın başından açar: açılışta geride kaldıysa canlıya atlanır. Canlıda süre, konumdan yaklaşık 1 saat ileridir.
 function izCanliya(o, bitti) {
-  const z = Date.now(); let atla = 0, iyi = 0;
+  const z = Date.now(); let atla = 0, iyi = 0, gk = 0;
   const t = setInterval(() => {
     if (izOyn !== o) return clearInterval(t);
     let geri = false, oynuyor = false; try { oynuyor = o.getPlayerState() === 1; geri = o.getDuration() - o.getCurrentTime() > 5400; } catch (e) {}
     if (geri && Date.now() - atla > 4000) { atla = Date.now(); iyi = 0; o.seekTo(o.getDuration(), true); }
-    if (!geri && oynuyor) iyi++;
+    if (!geri && oynuyor) { iyi++; if (!gk) { gk = 1; let m = 0; try { m = o.getMediaReferenceTime(); } catch (e) {} const g = Date.now() / 1000 - m; if (SIMK[YAYIN.masa] && m > 1e9 && g > 0 && g < 27) { iyi = 0; o.seekTo(o.getCurrentTime() - (28 - g), true); } } }
     if (bitti && (iyi >= 2 || Date.now() - z > 9000)) { bitti(); bitti = null; }
     if (iyi >= 12 || Date.now() - z > 30000) { clearInterval(t); if (bitti) bitti(); }
   }, 400);
@@ -803,7 +803,7 @@ async function sayfaYeni() {
 sayfaYeni(); setInterval(sayfaYeni, 120000); document.addEventListener('visibilitychange', sayfaYeni);
 function izSil() { try { izOyn && izOyn.destroy(); } catch (e) {} izOyn = null; $('izVideo').innerHTML = ''; }
 function izKapa() { if ($('iz').hidden) return; $('iz').hidden = true; izBuyut(false); document.body.style.overflow = ''; clearTimeout(izBekle); SM.kapa(); tkKapa(); izSil(); }
-document.addEventListener('click', e => { if (e.target.closest('#tkX')) tkKapa(); else if (e.target.closest('#izBuyut')) izBuyut(!$('izV').classList.contains('byk')); else if (e.target.closest('#izDene')) { if ($('izSkor').textContent.includes('ÖRNEK')) { izEk++; izOnce = null; canliDegisti(); } if (!SM.son()) cizBasla(ORNEK); } else if (e.target.closest('[data-izle]')) { e.stopPropagation(); izAc(+e.target.closest('[data-izle]').dataset.izle); } else if (e.target.closest('#izX')) history.back(); }, true);
+document.addEventListener('click', e => { if (e.target.closest('#tkX, .tk.cz')) tkKapa(); else if (e.target.closest('#izBuyut')) izBuyut(!$('izV').classList.contains('byk')); else if (e.target.closest('#izDene')) { if ($('izSkor').textContent.includes('ÖRNEK')) { izEk++; izOnce = null; canliDegisti(); } if (!SM.son()) cizBasla(ORNEK); } else if (e.target.closest('[data-izle]')) { e.stopPropagation(); izAc(+e.target.closest('[data-izle]').dataset.izle); } else if (e.target.closest('#izX')) history.back(); }, true);
 window.addEventListener('popstate', izKapa);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('iz').hidden) history.back(); });
 

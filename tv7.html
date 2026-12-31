@@ -9,8 +9,8 @@ html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-f
 #sk div{font-size:2vh;line-height:3.4vh;padding:0 1vh} #sk div i{float:right;font-style:normal;color:#ffd21f} #sk table{border-collapse:separate;border-spacing:.25vh 0;margin-bottom:.25vh} #sk td{height:4.7vh;padding:0 1vh;text-align:center;border-bottom:.25vh solid #0d3f9e;font-size:3.8vh;line-height:1}
 #sk .i{font-size:1.8vh;min-width:4.5vh} #sk .i b{display:block;font-size:4.2vh;margin-bottom:.4vh} #sk .p{min-width:4.6vh}
 #sk .a{background:#fff;color:#111;text-align:left;font-size:3vh} #sk .a span{font-weight:normal;font-size:2.4vh;margin-left:.6vh} #sk .k{background:#fff;color:#111;min-width:3.6vh;font-size:3.4vh} #sk .y .a,#sk .y .k{background:#ffd21f}
-#sm{position:absolute;z-index:3;right:1vh;bottom:1vh;width:57vh;border:1px solid #e0b04a;border-radius:1vh;overflow:hidden;background:#07111d;display:none}
-#sm div{background:#e0b04a;color:#1a1300;font-weight:bold;font-size:2.1vh;line-height:2.6vh;padding:0 1.2vh;white-space:nowrap;overflow:hidden} #sm canvas{display:block;width:100%}
+#sm{position:absolute;z-index:3;right:1vh;bottom:1vh;width:57vh;border-radius:1vh;overflow:hidden;background:#07111d;display:none}
+#sm #smY{display:none} #sm div{background:#e0b04a;color:#1a1300;font-weight:bold;font-size:2.1vh;line-height:2.6vh;padding:0 1.2vh;white-space:nowrap;overflow:hidden} #sm canvas{display:block;width:100%}
 </style></head><body>
 <div id="v"></div><div id="sk"></div><div id="sm"><div id="smY"></div><canvas id="c" width="1092" height="592"></canvas></div>
 <div id="kod"><p>Bilardomax · Canlı yayın TV denemesi</p><b id="kd"></b><p style="margin-top:2vh">Bu kodu Claude'a yazın, yayın kendiliğinden açılacak</p><small id="bl"></small></div>
@@ -38,7 +38,7 @@ var oyn = null, acik = '', ses = null, kare = 0, basZaman = 0;
 function videoSec() { if (!AYAR) return ''; var y = YAYIN || [], i; for (i = 0; i < y.length; i++) if (+y[i] === +AYAR.masa) return AYAR.v[i] || ''; return ''; }
 function basla() { if (!AYAR) return; simDinle(); oku(); if (!window.YT) { var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s); } }
 window.onYouTubeIframeAPIReady = function () { ytHazir = true; videoAc(); };
-var ytHazir = false, atla = 0;
+var ytHazir = false, atla = 0, gerile = 0;
 function videoAc() {
   var id = videoSec(); if (!ytHazir || !id || id === acik) return; acik = id; el('v').innerHTML = '<div id="yer"></div>'; basZaman = Date.now(); oyn = null;
   new YT.Player('yer', { videoId: id, width: '100%', height: '100%', playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, rel: 0, fs: 0, disablekb: 1, origin: location.origin },
@@ -46,7 +46,8 @@ function videoAc() {
   setTimeout(function () { rapor('25 sn'); }, 25000); setTimeout(function () { rapor('2 dk'); }, 120000);
 }
 setInterval(function () {   // takılırsa sürdür, geride açılırsa canlıya atla
-  if (!oyn) return; try { var d = oyn.getPlayerState(); if (d === 2 || d === 5 || d === -1) oyn.playVideo(); if (d === 1 && oyn.getDuration() - oyn.getCurrentTime() > 5400 && Date.now() - atla > 6000) { atla = Date.now(); oyn.seekTo(oyn.getDuration(), true); } } catch (e) {}
+  if (!oyn) return; try { var d = oyn.getPlayerState(); if (d === 2 || d === 5 || d === -1) oyn.playVideo(); if (d === 1 && oyn.getDuration() - oyn.getCurrentTime() > 5400 && Date.now() - atla > 6000) { atla = Date.now(); oyn.seekTo(oyn.getDuration(), true); return; }
+    var m = 0; try { m = oyn.getMediaReferenceTime(); } catch (e) {} var fark = Date.now() / 1000 - m; if (d === 1 && AYAR.sim && AYAR.sim[AYAR.masa] && m > 1e9 && fark > 0 && fark < 25 && Date.now() - gerile > 60000) { gerile = Date.now(); oyn.seekTo(oyn.getCurrentTime() - (28 - fark), true); } } catch (e) {}
 }, 3000);
 function rapor(ne) { var o = { ne: ne, hata: hatalar, kare: Math.round(kare) }; try { o.durum = oyn ? oyn.getPlayerState() : 'yok'; o.gecikme = Math.round(Date.now() / 1000 - zaman()); o.kalite = oyn ? oyn.getPlaybackQuality() : ''; o.konum = oyn ? Math.round(oyn.getCurrentTime()) : 0; } catch (e) {} o.sim = simSay; bildir(o); }
 if (window.requestAnimationFrame) (function () { var n = 0, t = Date.now(); function f() { n++; var z = Date.now(); if (z - t > 3000) { kare = n * 1000 / (z - t); n = 0; t = z; } requestAnimationFrame(f); } requestAnimationFrame(f); })();
@@ -92,7 +93,7 @@ function simDinle() {
   if (!(window.crypto && crypto.subtle)) { hatalar.push('şifre çözme yok'); return; } var p = K.split('.'), a = []; for (var i = 0; i < 32; i += 2) a.push(parseInt(p[1].substr(i, 2), 16));
   crypto.subtle.importKey('raw', new Uint8Array(a), { name: 'AES-GCM' }, false, ['decrypt']).then(function (an) {
     simEs = dinle(p[0], '?since=2m', function (w) { if (gorulen[w.id]) return; gorulen[w.id] = 1; var s = atob(w.message), t = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) t[i] = s.charCodeAt(i);
-      crypto.subtle.decrypt({ name: 'AES-GCM', iv: t.subarray(0, 12), tagLength: 128 }, an, t.subarray(12)).then(function (z) { var e = JSON.parse(ac(new Uint8Array(z))); if (Date.now() / 1000 - e.s > 75) return; sayiAni(e); (function bak() { if (zaman() < e.s + 2.5) { setTimeout(bak, 300); return; } kuyruk.push(e); sira(); })(); })['catch'](function (x) { hatalar.push('sim ' + x); }); });
+      crypto.subtle.decrypt({ name: 'AES-GCM', iv: t.subarray(0, 12), tagLength: 128 }, an, t.subarray(12)).then(function (z) { var e = JSON.parse(ac(new Uint8Array(z))); if (Date.now() / 1000 - e.s > 75) return; sayiAni(e); (function bak() { if (zaman() < e.s + 2) { setTimeout(bak, 300); return; } kuyruk.push(e); sira(); })(); })['catch'](function (x) { hatalar.push('sim ' + x); }); });
   })['catch'](function (x) { hatalar.push('anahtar ' + x); });
 }
 var M = 46, U = 1000, E = 500, RENK = ['#fff', '#ffd21f', '#e12b2b'], g = el('c').getContext('2d');
