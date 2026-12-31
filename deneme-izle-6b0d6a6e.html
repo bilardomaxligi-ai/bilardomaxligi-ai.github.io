@@ -627,6 +627,7 @@ function yayinDagit(v) {
 const YAYIN = { masa: 0, v: '' };
 const izleYaz = m => YAYINLAR[+m.masa] && !m.bitti ? '<button type="button" class="izle" data-izle="' + (+m.masa) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg>Canlı izle</button>' : '';
 let izOyn = null, izApi = null;
+function kisaAd(ad) { var p = String(ad).trim().split(/\s+/), s = p.pop(), b = '', i; if (String(ad).length <= 16 || !p.length) return String(ad); for (i = 0; i < p.length; i++) b += p[i].charAt(0) + '. '; return b + s; }
 function izSigdir() { const e = $('izSerit'), v = $('izV'), g = Math.min(v.clientWidth, v.clientHeight * 16 / 9) * .3; if (e.offsetWidth) e.style.transform = 'scale(' + Math.min(1, g / e.offsetWidth) + ')'; }
 function izOlc() { izSigdir(); const e = $('izV'), w = e.clientWidth, h = e.clientHeight; if (w && h) e.style.setProperty('--olc', Math.min(w / 1280, h / 720)); }
 if (window.ResizeObserver) new ResizeObserver(izOlc).observe($('izV')); addEventListener('resize', izOlc);
@@ -655,7 +656,7 @@ const TEKRAR_GERI = 32, TEKRAR_SURE = 35;   // ilk 3 sn YouTube'un kendi işaret
 function izSerit(l) {
   const m = l.find(x => +x.masa === YAYIN.masa); if (!m) { $('izSerit').innerHTML = ''; $('izSerit').style.visibility = 'hidden'; return; }
   const sa = m.ca !== null && m.ca !== undefined, sb = m.cb !== null && m.cb !== undefined;
-  const satir = (sr, on, ad, hn, sk, seri) => `<span class="${sr}"><q>${esc(ad)}</q><u>${hn ? '(' + esc(hn) + ')' : ''}</u></span><b>${sk}</b><em class="${sr}">${on ? +seri || 0 : ''}</em>`;
+  const satir = (sr, on, ad, hn, sk, seri) => `<span class="${sr}"><q>${esc(kisaAd(ad))}</q><u>${hn ? '(' + esc(hn) + ')' : ''}</u></span><b>${sk}</b><em class="${sr}">${on ? +seri || 0 : ''}</em>`;
   const h = `<p>Bilardo Max Ligi<i>Masa ${+m.masa}</i></p><small><b>${m.ist}</b>ıstaka</small>` + satir('', sa, m.a, m.ha, m.sa, m.ca) + satir('sr', sb, m.b, m.hb, m.sb, m.cb);
   $('izSerit').style.visibility = ''; if ($('izSerit').innerHTML !== h) { $('izSerit').innerHTML = h; izSigdir(); }
 }
