@@ -30,7 +30,7 @@ function al(u, f) { var x = new XMLHttpRequest(); x.onreadystatechange = functio
 
 // ---- eşleme ----
 function dinle(kanal, son, f) { if (!window.EventSource) { hatalar.push('EventSource yok'); return null; } var es = new EventSource('https://ntfy.sh/' + kanal + '/sse' + son); es.onmessage = function (q) { try { var w = JSON.parse(q.data); if (w.event === 'message') f(w); } catch (e) {} }; return es; }
-dinle(KANAL, '', function (w) { var a = JSON.parse(w.message); if (a.durum) { rapor('istek'); return; } if (a.yenile) { location.reload(); return; } AYAR = a; sakla('tv7ayar', w.message); basla(); });
+dinle(KANAL, '', function (w) { var a = JSON.parse(w.message); if (a.durum) { rapor('istek'); return; } if (a.yenile) { location.reload(); return; } if (a.eski) { sakla('tv7ayar', 'null'); location.replace('tv.html'); return; } AYAR = a; sakla('tv7ayar', w.message); basla(); });
 
 // ---- video ----
 var oyn = null, acik = '', ses = null, kare = 0, basZaman = 0;
