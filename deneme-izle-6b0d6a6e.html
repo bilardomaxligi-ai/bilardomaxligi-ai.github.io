@@ -266,7 +266,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 .orn{color:var(--gold)}
 .iz{position:fixed;inset:0;z-index:42;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 16px)} .iz[hidden]{display:none}
 .iz-p{max-width:760px;margin:auto} .iz-u{display:flex;align-items:center;gap:10px;padding:4px 14px 10px;font-size:17px;font-weight:700} .iz-u button{margin-left:auto;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--panel2);color:#fff;font-size:24px;line-height:1;cursor:pointer}
-.iz-k.yuk{pointer-events:none} .iz-k.yuk i{display:none!important} .iz-v{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden} .iz-v #izVideo,.iz-v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.iz-k.yuk{pointer-events:none} .iz-k.yuk i{display:none!important} .iz-v{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden} .iz-v #izVideo{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--olc,.3))} .iz-v iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0}
 .iz-k{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#07111d center/cover;color:#fff;text-decoration:none;font-weight:700;font-size:16px;text-shadow:0 1px 5px #000} .iz-k[hidden]{display:none} .iz-k::before{content:"";position:absolute;inset:0;background:rgba(3,8,14,.38)} .iz-k>*{position:relative} .iz-k i{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#e0453f;box-shadow:0 3px 18px rgba(0,0,0,.6)} .iz-k svg{width:36px;height:36px;fill:#fff}
 .tk{position:absolute;right:8px;bottom:8px;width:60%;max-width:380px;border:2px solid var(--gold);border-radius:10px;overflow:hidden;background:#07111d;box-shadow:0 6px 24px rgba(0,0,0,.75);z-index:2} .tk[hidden]{display:none}
 .tk-u{display:flex;align-items:center;padding:2px 4px 2px 9px;background:var(--gold);color:#1a1300;font-size:12.5px;font-weight:800;letter-spacing:.3px} .tk-u button{margin-left:auto;width:30px;height:26px;border:0;background:none;color:#1a1300;font-size:20px;line-height:1;cursor:pointer}
@@ -279,7 +279,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 .iz-sr{display:none}
 .iz-v.byk{position:fixed;z-index:60;aspect-ratio:auto;left:50%;top:50%;width:100vw;height:100vh;height:100dvh;transform:translate(-50%,-50%)}
 .byk .iz-bt{right:max(8px,env(safe-area-inset-right))}
-.byk{--gen:100vh;--gen:100dvh} .byk .iz-sr{display:grid;grid-template-columns:auto auto auto auto;gap:1px;position:absolute;z-index:3;top:4px;left:max(0px,calc(50% - var(--gen)*8/9));padding:0 1px 1px;background:#0d3f9e;color:#fff;font-size:12px;font-weight:700;line-height:1;white-space:nowrap;pointer-events:none;box-shadow:0 1px 5px rgba(0,0,0,.6)}
+.byk{--gen:100vh;--gen:100dvh} .byk .iz-sr{display:grid;grid-template-columns:auto auto auto auto;gap:1px;position:absolute;z-index:3;top:4px;left:max(0px,calc(50% - var(--gen)*8/9));padding:0 1px 1px;background:#0d3f9e;color:#fff;font-size:12px;font-weight:700;line-height:1;white-space:nowrap;pointer-events:none;transform-origin:0 0;box-shadow:0 1px 5px rgba(0,0,0,.6)}
 .iz-sr>*{display:flex;align-items:center;justify-content:center;height:19px;box-sizing:border-box} .iz-sr p{grid-column:1/-1;justify-content:space-between;height:12px;margin:0;padding:0 5px;font-size:8.5px} .iz-sr p i{font-style:normal;color:#ffd21f} .iz-sr small{grid-row:2/4;height:39px;flex-direction:column;min-width:30px;padding:0 3px;font-size:8px;color:#fff} .iz-sr small b{font-size:16px;margin-bottom:2px}
 .iz-sr span{justify-content:flex-start;padding:0 6px;background:#fff;color:#111} .iz-sr span q{quotes:none;display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;line-height:1.3} .iz-sr u{text-decoration:none;font-size:10px;font-weight:400;margin-left:4px} .iz-sr>b{min-width:26px;padding:0 3px;font-size:15px;font-variant-numeric:tabular-nums} .iz-sr em{font-style:normal;min-width:22px;padding:0 3px;font-size:14px;background:#fff;color:#111;font-variant-numeric:tabular-nums} .iz-sr .sr{background:#ffd21f}
 .iz-v.byk .tk{top:auto;bottom:8px;right:max(6px,env(safe-area-inset-right));width:max(28%,calc(50% - var(--gen)*.42));max-width:440px;border-width:1px;border-radius:7px} .iz-v.byk .tk.sim .tk-g{aspect-ratio:1092/592} .iz-v.byk .tk-u{padding:0 0 0 6px;font-size:10px;line-height:14px;min-height:0;letter-spacing:0} .iz-v.byk .tk-u span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .iz-v.byk .tk-u button{height:14px;width:28px;font-size:13px;line-height:14px;padding:0}
@@ -627,6 +627,9 @@ function yayinDagit(v) {
 const YAYIN = { masa: 0, v: '' };
 const izleYaz = m => YAYINLAR[+m.masa] && !m.bitti ? '<button type="button" class="izle" data-izle="' + (+m.masa) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg>Canlı izle</button>' : '';
 let izOyn = null, izApi = null;
+function izSigdir() { const e = $('izSerit'), v = $('izV'), g = Math.min(v.clientWidth, v.clientHeight * 16 / 9) * .3; if (e.offsetWidth) e.style.transform = 'scale(' + Math.min(1, g / e.offsetWidth) + ')'; }
+function izOlc() { izSigdir(); const e = $('izV'), w = e.clientWidth, h = e.clientHeight; if (w && h) e.style.setProperty('--olc', Math.min(w / 1280, h / 720)); }
+if (window.ResizeObserver) new ResizeObserver(izOlc).observe($('izV')); addEventListener('resize', izOlc);
 // Yayın görüntüsü yaklaşık 20 sn geriden gelir, tabela ise hemen. Tabelanın her hâli geldiği saatle saklanır ve
 // ancak görüntünün gerçek saati o ana gelince gösterilir: önce sayı görüntüde olur, sonra tabela yazar.
 let izGec = [], izGiris = null;
@@ -654,7 +657,7 @@ function izSerit(l) {
   const sa = m.ca !== null && m.ca !== undefined, sb = m.cb !== null && m.cb !== undefined;
   const satir = (sr, on, ad, hn, sk, seri) => `<span class="${sr}"><q>${esc(ad)}</q><u>${hn ? '(' + esc(hn) + ')' : ''}</u></span><b>${sk}</b><em class="${sr}">${on ? +seri || 0 : ''}</em>`;
   const h = `<p>Bilardo Max Ligi<i>Masa ${+m.masa}</i></p><small><b>${m.ist}</b>ıstaka</small>` + satir('', sa, m.a, m.ha, m.sa, m.ca) + satir('sr', sb, m.b, m.hb, m.sb, m.cb);
-  $('izSerit').style.visibility = ''; if ($('izSerit').innerHTML !== h) $('izSerit').innerHTML = h;
+  $('izSerit').style.visibility = ''; if ($('izSerit').innerHTML !== h) { $('izSerit').innerHTML = h; izSigdir(); }
 }
 function izBuyut(ac) { $('izV').classList.toggle('byk', ac); $('izBuyut').setAttribute('aria-label', ac ? 'Küçült' : 'Büyüt'); if (ac) izSerit(izMaclar()); }
 let izEk = 0, izOnce = null, tkOyn = null, tkSira = false, tkZaman = 0;
@@ -684,7 +687,7 @@ function cizBasla(d) {
   const D = d.y, V = d.top, N = D[0].length / 2, R = ['#ffffff', '#ffd21f', '#e12b2b'], AD = ['Beyaz', 'Sarı', 'Kırmızı'], c = document.createElement('canvas'), M = 46, U = 1000, E = 500, r = 15; c.width = U + 2 * M; c.height = E + 2 * M;
   $('tk').hidden = false; $('tk').classList.add('hazir', 'cz'); $('tkV').replaceChildren(c); const g = c.getContext('2d');
   // masa yan yatırılır: videodaki uzak kısa bant solda
-  const nk = (k, f) => { f = k !== V ? 0 : Math.max(0, Math.min(N - 1, f)); const i = Math.floor(f), j = Math.min(N - 1, i + 1), a = f - i, q = D[k]; return [M + (q[i * 2 + 1] + (q[j * 2 + 1] - q[i * 2 + 1]) * a) / 2, M + E - (q[i * 2] + (q[j * 2] - q[i * 2]) * a) / 2]; };
+  const nk = (k, f) => { f = Math.max(0, Math.min(N - 1, f)); const i = Math.floor(f), j = Math.min(N - 1, i + 1), a = f - i, q = D[k]; return [M + (q[i * 2 + 1] + (q[j * 2 + 1] - q[i * 2 + 1]) * a) / 2, M + E - (q[i * 2] + (q[j * 2] - q[i * 2]) * a) / 2]; };
   const OL = []; let n = 0;
   for (const [ad, e, y] of [['sol', 0, -1], ['sağ', 0, 1], ['üst', 1, -1], ['alt', 1, 1]]) { const v = i => y * D[V][i * 2 + e], s = y < 0 ? -48 : e ? 1950 : 952; let i = 1; while (i < N - 1) if (v(i) > s && v(i) >= v(i - 1) && v(i) >= v(i + 1) && v(i) - v(Math.max(0, i - 4)) > 15) { OL.push({ i, t: 'bant', ad }); i += 8; } else i++; }
   for (const k of [0, 1, 2]) if (k !== V) { const e = D[k]; for (let i = 1; i < N; i++) if (Math.hypot(e[i * 2] - e[0], e[i * 2 + 1] - e[1]) > 12) { OL.push({ i: i - 1, t: 'top', k }); break; } }
@@ -709,7 +712,7 @@ const SM = (() => {
   function boyut(c, byk) { B = byk ? 1 : 2; r = byk ? 11 : 15; UST = byk ? 74 : 0; ALT = byk ? 78 : 0; boy.h = E + 2 * M + UST + ALT; if (c.height !== boy.h || c.width !== boy.w) { c.width = boy.w; c.height = boy.h; } }
   function ciz(g, d, f, baslik) {
     const { v, N, D } = d, V = v.top; f = Math.max(0, Math.min(N - 1, f));
-    const nk = (k, f) => { if (k !== V) f = 0; const i = Math.floor(f), j = Math.min(N - 1, i + 1), a = f - i, p = D[k][i], q = D[k][j]; return [M + (p[1] + (q[1] - p[1]) * a) * 500, UST + M + E - (p[0] + (q[0] - p[0]) * a) * 500]; };
+    const nk = (k, f) => { const i = Math.floor(f), j = Math.min(N - 1, i + 1), a = f - i, p = D[k][i], q = D[k][j]; return [M + (p[1] + (q[1] - p[1]) * a) * 500, UST + M + E - (p[0] + (q[0] - p[0]) * a) * 500]; };
     const nokta = (x, y, q, renk) => { g.fillStyle = renk; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); };
     g.fillStyle = '#07111d'; g.fillRect(0, 0, boy.w, boy.h); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#e0b04a'; g.font = '800 34px system-ui'; if (UST) g.fillText(baslik, 24, UST / 2);
     g.fillStyle = '#80592f'; g.fillRect(0, UST, boy.w, E + 2 * M); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, UST + M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, UST + M, U, E);

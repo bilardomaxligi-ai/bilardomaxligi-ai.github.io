@@ -5,7 +5,7 @@ html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-f
 #v,#v iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0}
 #kod{position:absolute;left:0;top:0;width:100%;height:100%;background:#07111d;text-align:center;z-index:9}
 #kod p{font-size:4vh;margin:12vh 0 0;color:#b8c4d6} #kod b{display:block;font-size:22vh;letter-spacing:2vh;margin:6vh 0 2vh;color:#ffd21f} #kod small{font-size:2.6vh;color:#7f8ea3}
-#sk{position:absolute;z-index:3;left:0;top:1.5vh;background:#0d3f9e;font-weight:bold;white-space:nowrap;display:none;box-shadow:0 .3vh 1vh rgba(0,0,0,.6)}
+#sk{-webkit-transform-origin:0 0;transform-origin:0 0;position:absolute;z-index:3;left:0;top:1.5vh;background:#0d3f9e;font-weight:bold;white-space:nowrap;display:none;box-shadow:0 .3vh 1vh rgba(0,0,0,.6)}
 #sk div{font-size:2vh;line-height:3.4vh;padding:0 1vh} #sk div i{float:right;font-style:normal;color:#ffd21f} #sk table{border-collapse:separate;border-spacing:.25vh 0;margin-bottom:.25vh} #sk td{height:4.7vh;padding:0 1vh;text-align:center;border-bottom:.25vh solid #0d3f9e;font-size:3.8vh;line-height:1}
 #sk .i{font-size:1.8vh;min-width:4.5vh} #sk .i b{display:block;font-size:4.2vh;margin-bottom:.4vh} #sk .p{min-width:4.6vh}
 #sk .a{background:#fff;color:#111;text-align:left;font-size:3vh} #sk .a span{font-weight:normal;font-size:2.4vh;margin-left:.6vh} #sk .k{background:#fff;color:#111;min-width:3.6vh;font-size:3.4vh} #sk .y .a,#sk .y .k{background:#ffd21f}
@@ -65,7 +65,7 @@ function sec() { var z = zaman(), s = GEC[0] || null; for (var i = 0; i < GEC.le
 setInterval(function () {
   var s = sec(); if (!s || s === sonSk) return; sonSk = s; var r = s.r; if (!r) { el('sk').style.display = 'none'; return; }
   function satir(ad, sk, no, c) { var on = +r[12] === no, h = HND[duz(ad)]; return '<tr class="' + c + '">' + (no === 1 ? '<td class="i" rowspan="2"><b>' + kacis(r[5]) + '</b>ıstaka</td>' : '') + '<td class="a">' + kacis(ad) + (h ? '<span>(' + kacis(h) + ')</span>' : '') + '</td><td class="p">' + kacis(sk) + '</td><td class="k">' + (on ? +r[13] || 0 : '') + '</td></tr>'; }
-  el('sk').innerHTML = '<div><i>Masa ' + (+r[0]) + '</i>Bilardo Max Ligi</div><table>' + satir(r[1], r[2], 1, '') + satir(r[3], r[4], 2, 'y') + '</table>'; el('sk').style.display = 'block';
+  el('sk').innerHTML = '<div><i>Masa ' + (+r[0]) + '</i>Bilardo Max Ligi</div><table>' + satir(r[1], r[2], 1, '') + satir(r[3], r[4], 2, 'y') + '</table>'; el('sk').style.display = 'block'; var eni = el('sk').offsetWidth, sinir = Math.min(window.innerWidth, window.innerHeight * 16 / 9) * .3; el('sk').style.webkitTransform = el('sk').style.transform = 'scale(' + Math.min(1, sinir / eni) + ')';
 }, 500);
 al(ADRES, function (v) { if (!v || !v.gruplar) return; for (var i = 0; i < v.gruplar.length; i++) { var o = v.gruplar[i].oyuncular; for (var k = 0; k < o.length; k++) HND[duz(o[k][0])] = o[k][1]; } sonSk = null; });
 
@@ -101,12 +101,12 @@ function sira() {
   var sr = V === 0 ? [1, 2, 0] : [0, 2, 1], t0 = Date.now(), OL = e.ol, yz = '';
   el('sm').style.display = 'block';
   (function ciz() {
-    var F = (Date.now() - t0) / 1000 * 96, f = Math.max(0, Math.min(e.N - 1, Math.floor(F))), i, kk, dg = 0, x;
+    var F = (Date.now() - t0) / 1000 * 96, f = Math.max(0, Math.min(e.N - 1, Math.floor(F))), i, kk, dg = 0;
     g.fillStyle = '#80592f'; g.fillRect(0, 0, 1092, 592); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, M, U, E);
     for (i = 0; i <= 8; i++) { nokta(M + 125 * i, 14, 5, '#f4ead8'); nokta(M + 125 * i, 578, 5, '#f4ead8'); } g.lineJoin = g.lineCap = 'round';
     kk = V; g.strokeStyle = RENK[kk]; g.lineWidth = 6; g.beginPath(); g.moveTo(D[kk][0][0], D[kk][0][1]); for (var n = 2; n <= f; n += 2) g.lineTo(D[kk][n][0], D[kk][n][1]); g.lineTo(D[kk][f][0], D[kk][f][1]); g.stroke();
     for (i = 0; i < OL.length; i++) if (typeof OL[i][1] !== 'string' && OL[i][0] <= f) dg++;
-    for (i = 0; i < 3; i++) { kk = sr[i]; x = kk === V ? f : 0; nokta(D[kk][x][0], D[kk][x][1], 15, RENK[kk]); }
+    for (i = 0; i < 3; i++) { kk = sr[i]; nokta(D[kk][f][0], D[kk][f][1], 15, RENK[kk]); }
     var m = dg >= 2 ? 'SAYI!' : ad; if (m !== yz) { yz = m; el('smY').innerHTML = kacis(m); }
     if (F > e.N + 200) { el('sm').style.display = 'none'; oynar = false; sira(); } else setTimeout(ciz, 40);
   })();
