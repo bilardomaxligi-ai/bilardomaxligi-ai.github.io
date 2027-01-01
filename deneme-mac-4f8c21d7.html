@@ -185,7 +185,7 @@ function gtLogo(q, f, tam) { if (!LOGO.naturalWidth) return; gtL = gtL || gtLogo
 function kzCiz(g, q, f) {
   var i, p, k, s; g.save();
   for (k = 0; k < 3; k++) { p = gtYer(q, 0, k); s = gtYer(q, f, k); if (Math.hypot(s[0] - p[0], s[1] - p[1]) < 14) continue; g.globalAlpha = .38; g.fillStyle = RENK[k]; g.beginPath(); g.arc(p[0], p[1], 8 + p[1] * .0085, 0, 7); g.fill(); }
-  g.globalAlpha = .72; g.strokeStyle = RENK[q.top]; g.lineWidth = 4; g.lineJoin = g.lineCap = 'round'; g.shadowColor = 'rgba(0,40,90,.45)'; g.shadowBlur = 3; g.beginPath();
+  g.globalAlpha = .88; g.strokeStyle = RENK[q.top]; g.lineWidth = 6.5; g.lineJoin = g.lineCap = 'round'; g.shadowColor = 'rgba(0,40,90,.45)'; g.shadowBlur = 3; g.beginPath();
   for (i = 0; i < q.yol.length && q.yol[i][0] <= f; i++) { p = gtPr(q.yol[i][1] / 1000, q.yol[i][2] / 1000); if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); } p = gtYer(q, f); g.lineTo(p[0], p[1]); g.stroke(); g.restore();
 }
 function gtAn() { var v = gtO.getCurrentTime(), n = performance.now(); if (v !== gtVar) { gtVar = v; gtAt = n; } return gtVar + (gtO.getPlayerState() === 1 ? Math.min(.5, (n - gtAt) / 1000) : 0); }
