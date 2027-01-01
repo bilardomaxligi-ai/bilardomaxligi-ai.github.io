@@ -6,7 +6,7 @@
 <title>25. Bilardomax Ligi – TV</title>
 <link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&text=Ali%20Kaz%C4%B1rlar&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400&text=Ali%20Kaz%C4%B1rlar&display=swap">
 <style>
 /* TV ekranı: 15 grubun çapraz tablosu tek ekranda sabit (4×4 kutu, 16. kutu bilgi). Boyutlar ekran yüksekliğine göre ölçeklenir. */
 /* --u: ekranın hem enine hem boyuna sığan birim (16:9). Her şey buna göre ölçeklenir, sayfa asla ekrandan taşmaz. */
@@ -40,7 +40,7 @@ td.ust7{color:var(--altin)}
 .bilgi .sp img{height:calc(var(--u)*2.3)}
 .bilgi .gun{font-size:calc(var(--u)*1.45);color:var(--yazi);font-weight:600}
 .bilgi .acik{font-size:calc(var(--u)*1.2);color:var(--soluk);line-height:1.5}
-.bilgi .imza{font-size:calc(var(--u)*1.15);color:var(--soluk)} .bilgi .imza b{color:var(--altin);font-family:Marcellus,Georgia,serif;font-weight:400;font-size:1.2em;letter-spacing:.22em;margin-left:.3em;white-space:nowrap}
+.bilgi .imza{font-size:calc(var(--u)*1.15);color:var(--soluk)} .bilgi .imza b{color:var(--altin);font-family:Outfit,"Segoe UI",sans-serif;font-weight:400;font-size:1.2em;letter-spacing:.04em;margin-left:.3em;white-space:nowrap}
 .hata{position:fixed;left:50%;bottom:calc(var(--sh) + 1vh);transform:translateX(-50%);background:#3a1a1a;color:#ffd0cc;border:1px solid #6b2a2a;border-radius:.6vh;padding:.5vh 1.2vh;font-size:1.3vh;display:none;z-index:5}
 /* Alttaki kayan son maçlar şeridi */
 :root{--sh:calc(var(--u)*5.4)}
@@ -115,7 +115,7 @@ td.ust7{color:var(--altin)}
 .bas .sag .ek{font-size:calc(var(--u)*2.4);color:var(--yazi);font-weight:700}
 .bas .spn{display:flex;align-items:center;gap:calc(var(--u)*.6);font-style:italic;font-size:calc(var(--u)*1.6)}
 .bas .spn img{height:calc(var(--u)*2.5)}
-.bas .imz{font-size:calc(var(--u)*1.4);color:var(--soluk);font-weight:600} .bas .imz b{color:var(--altin);font-family:Marcellus,Georgia,serif;font-weight:400;font-size:1.2em;letter-spacing:.22em;margin-left:.3em}
+.bas .imz{font-size:calc(var(--u)*1.4);color:var(--soluk);font-weight:600} .bas .imz b{color:var(--altin);font-family:Outfit,"Segoe UI",sans-serif;font-weight:400;font-size:1.2em;letter-spacing:.04em;margin-left:.3em}
 #icerik{flex:1;min-height:0;padding:calc(var(--u)*1.2) calc(var(--u)*3) calc(var(--u)*1.6)}
 .pt{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
 .pt th{font-size:calc(var(--u)*2);color:var(--altin);font-weight:700;padding-bottom:calc(var(--u)*.6);border:0;border-bottom:2px solid var(--cizgi);height:auto}
@@ -141,7 +141,7 @@ td.ust7{color:var(--altin)}
 .pgs{display:grid;grid-template-columns:calc(var(--u)*var(--f)*1.7 + var(--u)*.8) calc(var(--u)*var(--f)*3.4) calc(var(--u)*var(--f)*3.6) minmax(0,1fr) calc(var(--u)*var(--f)*4.2) minmax(0,1fr) calc(var(--u)*var(--f)*3.6);align-items:center;font-size:calc(var(--u)*var(--f));font-weight:700;border-bottom:1px solid #1b3350;min-height:0}
 .pgs:nth-child(even){background:#0e2136}
 .mini{height:1.35em;width:1.35em;border-radius:50%;object-fit:cover;vertical-align:middle;border:1px solid var(--altin);margin:-.2em .3em 0}
-.mini.ilk{margin:0 .3em 0 0;height:.92em;width:.92em;vertical-align:-.1em;box-sizing:border-box} span.mini.yuz{display:inline-block;background-size:cover;background-position:50% 50%;background-repeat:no-repeat;background-color:#0b1626} span.mini.yok{display:inline-block;box-sizing:border-box;padding:0;background:#0b1626;border-color:#3a5f86}
+.mini.ilk{margin:0 .3em 0 0;height:.92em;width:.92em;vertical-align:-.1em;box-sizing:border-box} span.mini.yuz{display:inline-block;background-size:cover;background-position:50% 50%;background-repeat:no-repeat;background-color:#0b1626} span.mini.sl{display:inline-block;box-sizing:border-box;padding:0;border-color:#5d7796} .mini.sl,.tg .tf.sl{background:#1b3048 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%237f96b0'%3E%3Ccircle cx='20' cy='15.5' r='7'/%3E%3Cpath d='M5.5 40c0-9.5 6-15 14.500-15s14.500 5.500 14.500 15z'/%3E%3C/g%3E%3C/svg%3E") 50% 100%/100% no-repeat}
 .pgs .no{color:#7cc0ff;text-align:right;padding-right:calc(var(--u)*.6);padding-left:calc(var(--u)*.8);font-variant-numeric:tabular-nums}
 .pgs .sa{color:var(--altin);font-variant-numeric:tabular-nums}
 .pgs .gr{color:var(--soluk);font-size:.72em;font-weight:600}
@@ -177,7 +177,7 @@ td.ust7{color:var(--altin)}
 .ara .cz{width:calc(var(--u)*40);height:1px;background:linear-gradient(90deg,transparent,var(--altin),transparent);margin:calc(var(--u)*3.5) 0}
 .ara .on2{height:calc(var(--u)*11);max-width:60vw;object-fit:contain}
 .ara .imza{position:absolute;bottom:calc(var(--u)*3);font-size:calc(var(--u)*2);color:var(--soluk);font-weight:600}
-.ara .imza b{color:var(--altin);font-family:Marcellus,Georgia,serif;font-weight:400;font-size:1.25em;letter-spacing:.22em;margin-left:.35em}
+.ara .imza b{color:var(--altin);font-family:Outfit,"Segoe UI",sans-serif;font-weight:400;font-size:1.25em;letter-spacing:.04em;margin-left:.35em}
 .bosmesaj{height:100%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*3);color:var(--soluk)}
 /* Canlı maçlar slaytı */
 .cl{display:grid;gap:calc(var(--u)*1.6);height:100%}
@@ -217,16 +217,20 @@ td.ust7{color:var(--altin)}
 .tp,.tk{display:flex;align-items:center;justify-content:center} .tp{background:#1450eb} .tp,.tk{font-size:1em} .tc .tp{font-size:5em;font-weight:800} .tc .tk{font-size:3.8em;background:#fff;color:#10151c} .tc .tk.sari,.ta.sari{background:#ffd21f} .ta.sari,.ta.sari+.tp,.tc .tk.sari{border-top:2px solid #7a8aa8}
 .to{display:inline-block;flex:none;width:.72em;height:.72em;margin-right:.2em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 25%,#d5dbe2);box-shadow:0 0 0 2px #10151c} .to.sari{background:radial-gradient(circle at 35% 30%,#fff3a8 0 20%,#ffd21f 45%,#e0a800)}
 .tl{grid-column:2/-1;display:flex;justify-content:space-between;align-items:center;padding:0 1.3em;background:#1e2024} .tl span{font-size:2.05em;font-weight:400;white-space:nowrap} .tl span+span{color:#ffd21f} .tl i{display:inline-block;width:.8em}
+.kz{display:block;height:auto} .imz .kz{width:calc(var(--u)*19);margin:calc(var(--u)*-.2) 0 calc(var(--u)*-.9) auto} .bilgi .kz{width:calc(var(--u)*25)} .ara .kz{width:calc(var(--u)*32)}
+.imz,.bilgi .imza,.ara .imza{color:#f0b84e!important}
+.bilgi{position:relative} .bilgi .imza{position:absolute;right:calc(var(--u)*1.6);bottom:calc(var(--u)*1.6);margin:0} .ara .imza{left:auto;right:calc(var(--u)*2.5)}
+.buyuk th.gb .lgk{position:absolute;left:0;right:0;margin:auto;top:calc(var(--u)*8.1);bottom:auto;width:calc(var(--u)*12.9);height:calc(var(--u)*8.6);background:url(logo-saydam.png) 50% 50%/contain no-repeat}   /* sabit boy: bütün gruplarda aynı */
 </style>
 </head>
 <body>
 <div class="slayt" id="s-matris"><div class="izgara" id="izgara"></div></div>
 <div class="slayt" id="s-diger">
   <header class="bas"><img src="logo.png" alt=""><div class="bt"><small>25. Bilardomax Ligi</small><b id="baslik"></b></div>
-  <div class="sag"><span class="ek" id="ek"></span><span id="saat"></span><span class="spn">sponsored by <img src="marmatek.png" alt="Marmatek"></span><span class="imz">Created by <b>Ali Kazırlar</b></span></div></header>
+  <div class="sag"><span class="ek" id="ek"></span><span id="saat"></span><span class="spn">sponsored by <img src="marmatek.png" alt="Marmatek"></span><span class="imz"><img class="kz" src="ali-imza.png" alt="Created by Ali Kazırlar"></span></div></header>
   <main id="icerik"></main>
 </div>
-<div class="ara" id="ara"><div class="et">Ana sponsor</div><span class="lg"><img class="mt" src="marmatek.png" alt="Marmatek"></span><div class="cz"></div><div class="et">Sponsor</div><span class="lg l2"><img class="on2" src="sponsor-kisa.png" alt="Önem Gümrük Müşavirliği"></span><div class="imza">Created by <b>Ali Kazırlar</b></div></div>
+<div class="ara" id="ara"><div class="et">Ana sponsor</div><span class="lg"><img class="mt" src="marmatek.png" alt="Marmatek"></span><div class="cz"></div><div class="et">Sponsor</div><span class="lg l2"><img class="on2" src="sponsor-kisa.png" alt="Önem Gümrük Müşavirliği"></span><div class="imza"><img class="kz" src="ali-imza.png" alt="Created by Ali Kazırlar"></div></div>
 <div class="perde" id="perde"><i></i><i></i><i class="is"></i></div>
 <div class="efad" id="efAd"></div>
 <div class="ilerle" id="ilerle"></div>
@@ -239,8 +243,8 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 // Oyuncu fotoğrafları: foto/<ad-soyad>.jpg (index.html'deki FOTOLU listesiyle aynı tutulur)
 const FOTOLU = ['ali-kazirlar', 'erdal-erdem', 'halis-turan', 'remzi-beytekin', 'erdinc-yasar', 'kaan-artan', 'gundogan-dinc', 'ozgenc-ozcan', 'mehmet-takci', 'sinan-artan', 'levent-batur', 'recai-ildem', 'turgut-meric', 'ilker-baser', 'suleyman-korkmaz', 'harun-demirtas', 'firat-ayla', 'ozcan-tangul', 'metin-parlak', 'dursun-topal', 'umut-kavukcu', 'gokhan-demirel', 'omer-dikmen', 'yalcin-koseoglu', 'recep-kurnaz', 'murat-uzpekar', 'hayko-odabasi', 'mehmet-sahin', 'murat-ozturk', 'bilal-ciftci', 'huseyin-oyanik', 'yasin-ozcanli', 'metin-gazioglu', 'cagatay-hasturk', 'salih-kot', 'ibrahim-okumus', 'serdar-meto', 'ahmet-catmaz', 'serkan-bayat', 'onur-sarikelleoglu', 'ismet-kaygusuz', 'ersen-dilmen', 'erkan-celebi', 'murat-tayanc', 'remzi-apaydin', 'can-sen', 'hasan-sezgin', 'cem-kurtcan', 'cuneyt-ceylan', 'selcuk-beydogan', 'cumhur-yasaryildiz', 'eray-tahir-oztek', 'ahmet-turan-sahin', 'talat-duras', 'yalcin-bulan', 'ozay-akgun', 'aytekin-koz', 'cihan-albayrak', 'recep-sahin', 'kasim-bayraktar', 'bora-icel', 'ufuk-yildiz', 'sedat-demir', 'dincer-cilekar', 'bilal-barmanbay', 'tarik-karasu', 'hakan-sahman', 'ilker-pamuk', 'nevzat-bay', 'cengiz-eryeler', 'kenan-salva', 'umit-ozcan', 'mesut-gultekin', 'bozo-ismail', 'senol-yucel', 'basri-temurci', 'goksel-sezer', 'erhan-seyrekbasan', 'ferhat-karakose', 'savas-yildiz', 'bahtiyar-bayir', 'ayhan-avci', 'haluk-yortanli', 'nuvit-karakasli', 'hasan-arslanturk', 'taylan-inan', 'murat-inan', 'omer-faruk-kose', 'halil-yumakli', 'ali-karabulut', 'rifat-ercument', 'mehmet-barlas', 'cihat-aksar', 'ali-bozkurt', 'zeki-okur', 'sebahattin-gur', 'gokhan-tunc', 'zafer-ozturk', 'erhan-yilmaz', 'yigit-halil-okcu', 'haci-kocak', 'mahmut-akkurt', 'adem-gul', 'idris-kaya', 'vedat-alagoz', 'murat-tavra', 'islam-islamoglu', 'ziya-uzunhan', 'sinan-kapdan', 'ilhan-kaska', 'murat-ustun', 'hudaverdi-karakus', 'furkan-yilmaz', 'ismail-ayyildiz', 'cuma-macit', 'erol-cay', 'kemal-polat', 'erol-yilmaz', 'erol-sahin', 'selim-bal', 'ercan-demiral', 'mehmet-toraman', 'erol-nizipli', 'hakan-orak', 'serkan-buyukdurmus', 'ali-yurtsever', 'selcuk-salkim', 'oktay-vergili', 'mehmet-yeniay', 'erkan-cakirca', 'yilmaz-kes', 'turker-sargin', 'alper-aydemirkan', 'ali-algul', 'ramazan-kilinc', 'fatih-can', 'aykut-babuscu', 'mehmet-aslan', 'ali-telimenli', 'murat-cobanoglu', 'ali-kizil', 'baturhan-coskun', 'ibrahim-kalafatci', 'halit-mulayim', 'ayhan-yorganci', 'erdinc-karagullu', 'ibrahim-sanlibayrak', 'hakan-kaptan', 'gokalp-disiacik', 'halil-yildirim', 'kerem-ozkan'];
 const fotoAd = ad => String(ad || '').toLocaleLowerCase('tr').replace(/[ıi̇]/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-function miniS(ad) { const f = fotoAd(ad); return FOTOLU.indexOf(f) >= 0 ? `<span class="mini ilk yuz" style="background-image:url('foto/${f}.jpg')"></span>` : '<span class="mini ilk yok"></span>'; }
-function mini(ad) { const f = fotoAd(ad); return FOTOLU.indexOf(f) >= 0 ? `<img class="mini" src="foto/${f}.jpg" alt="">` : ''; }
+function miniS(ad) { const f = fotoAd(ad); return FOTOLU.indexOf(f) >= 0 ? `<span class="mini ilk yuz" style="background-image:url('foto/${f}.jpg')"></span>` : '<span class="mini ilk sl"></span>'; }
+function mini(ad) { const f = fotoAd(ad); return FOTOLU.indexOf(f) >= 0 ? `<img class="mini" src="foto/${f}.jpg" alt="">` : '<span class="mini sl"></span>'; }
 const sinif = (a, b) => a > b ? 'k' : a < b ? 'm' : 'b';
 function tarihYaz(s) { const m = /^(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d)/.exec(s || ''); return m ? `${m[3]}.${m[2]}.${m[1]} ${m[4]}` : (s || ''); }
 
@@ -253,7 +257,7 @@ function buyukKutu(g) {
   const oynandi = g.maclar.length > 0;   // hiç maç yokken madalya rengi gösterme
   // Grup adı ayrı satır yerine başlığın sol üstündeki boş köşede: matrise daha çok yer kalır
   const sut = `<colgroup><col style="width:calc(var(--u)*2.6)"><col style="width:18.5%"><col style="width:calc(var(--u)*2.8)">${ol.map(() => '<col>').join('')}<col style="width:calc(var(--u)*3.4)"><col style="width:calc(var(--u)*3.2)"></colgroup>`;
-  const basl = `<tr><th class="gb" colspan="3"><b>${g.no}. Grup</b><small>${g.maclar.length} / ${n * (n - 1) / 2} maç</small><span class="et"><i>#</i><i>Oyuncu</i><i>H</i></span></th>${ol.map(([b]) => `<th class="dik"><span>${esc(b)}</span></th>`).join('')}<th class="ilk dik sp"><span>Sıra</span></th><th class="dik sp"><span>Puan</span></th></tr>`;
+  const basl = `<tr><th class="gb" colspan="3"><b>${g.no}. Grup</b><small>${g.maclar.length} / ${n * (n - 1) / 2} maç</small><span class="lgk"></span><span class="et"><i>#</i><i>Oyuncu</i><i>H</i></span></th>${ol.map(([b]) => `<th class="dik"><span>${esc(b)}</span></th>`).join('')}<th class="ilk dik sp"><span>Sıra</span></th><th class="dik sp"><span>Puan</span></th></tr>`;
   const satir = ol.map(([a, h], i) => {
     const s = puan[a] || [];
     const hucre = ol.map(([b]) => { if (a === b) return '<td class="x"></td>'; const m = mac[a + '|' + b]; return m ? `<td class="sk2"><span class="${sinif(m[0], m[1])}">${esc(m[0])}</span>-<span class="${sinif(m[1], m[0])}">${esc(m[1])}</span></td>` : '<td></td>'; }).join('');
@@ -267,7 +271,7 @@ function matrisCiz(V, sayfa) {
   if (GRUP < 15) {
     const gr = V.gruplar.slice(0, 15).slice(sayfa * GRUP, sayfa * GRUP + GRUP);
     const kutular = gr.map(buyukKutu);
-    if (kutular.length < GRUP) kutular.push(`<div class="kutu bilgi"><img class="bm" src="logo.png" alt=""><div class="ad">25. Bilardomax Ligi</div><div class="sp">sponsored by <img src="marmatek.png" alt="Marmatek"></div><div class="gun">Son güncelleme: ${esc(tarihYaz(V.guncelleme))}</div><div class="acik">Hücrede satırdaki oyuncunun skoru solda · <span class="k">galibiyet</span> · <span class="m">mağlubiyet</span> · <span class="b">beraberlik</span><br>H: handikap · Sıra: anlık sıralama (altın, gümüş, bronz: ilk üç) · P: puan</div><div class="imza">Created by <b>Ali Kazırlar</b></div></div>`);
+    if (kutular.length < GRUP) kutular.push(`<div class="kutu bilgi"><img class="bm" src="logo.png" alt=""><div class="ad">25. Bilardomax Ligi</div><div class="sp">sponsored by <img src="marmatek.png" alt="Marmatek"></div><div class="gun">Son güncelleme: ${esc(tarihYaz(V.guncelleme))}</div><div class="acik">Hücrede satırdaki oyuncunun skoru solda · <span class="k">galibiyet</span> · <span class="m">mağlubiyet</span> · <span class="b">beraberlik</span><br>H: handikap · Sıra: anlık sıralama (altın, gümüş, bronz: ilk üç) · P: puan</div><div class="imza"><img class="kz" src="ali-imza.png" alt="Created by Ali Kazırlar"></div></div>`);
     iz.className = 'izgara buyuk b' + GRUP; iz.innerHTML = kutular.join('');
     basHizala(iz); satirYay(iz); [800, 2500].forEach(ms => setTimeout(() => { basHizala(iz); satirYay(iz); }, ms));
     return;
@@ -287,7 +291,7 @@ function matrisCiz(V, sayfa) {
     }).join('');
     return `<div class="kutu"><h2>${g.no}. Grup<span>${g.maclar.length} / ${n * (n - 1) / 2} maç</span></h2><table>${basl}${satir}</table></div>`;
   });
-  kutular.push(`<div class="kutu bilgi"><img class="bm" src="logo.png" alt=""><div class="ad">25. Bilardomax Ligi</div><div class="sp">sponsored by <img src="marmatek.png" alt="Marmatek"></div><div class="gun">Son güncelleme: ${esc(tarihYaz(V.guncelleme))}</div><div class="acik">Hücrede satırdaki oyuncunun sayısı · <span class="k">galibiyet</span> · <span class="m">mağlubiyet</span> · <span class="b">beraberlik</span><br>H: handikap · S: sıra (altın: ilk ${ILK_KAC}) · P: puan · Av: averaj</div><div class="imza">Created by <b>Ali Kazırlar</b></div></div>`);
+  kutular.push(`<div class="kutu bilgi"><img class="bm" src="logo.png" alt=""><div class="ad">25. Bilardomax Ligi</div><div class="sp">sponsored by <img src="marmatek.png" alt="Marmatek"></div><div class="gun">Son güncelleme: ${esc(tarihYaz(V.guncelleme))}</div><div class="acik">Hücrede satırdaki oyuncunun sayısı · <span class="k">galibiyet</span> · <span class="m">mağlubiyet</span> · <span class="b">beraberlik</span><br>H: handikap · S: sıra (altın: ilk ${ILK_KAC}) · P: puan · Av: averaj</div><div class="imza"><img class="kz" src="ali-imza.png" alt="Created by Ali Kazırlar"></div></div>`);
   iz.innerHTML = kutular.join('');
 }
 // Puan durumu: matristeki aynı 4 grup, 2×2
@@ -301,7 +305,7 @@ function puan4Ciz(V, sayfa) {
     }).join('');
     return `<div class="kutu pd"><h2>${g.no}. Grup · Puan Durumu<span>${g.maclar.length} / ${n * (n - 1) / 2} maç</span></h2><table><tr><th style="width:9%">Sıra</th><th class="ad" style="width:45%">Oyuncu</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th style="width:9%">P</th></tr>${satir}</table></div>`;
   });
-  if (kutular.length < PN) kutular.push(`<div class="kutu bilgi"><img class="bm" src="logo.png" alt=""><div class="ad">25. Bilardomax Ligi</div><div class="sp">sponsored by <img src="marmatek.png" alt="Marmatek"></div><div class="gun">Son güncelleme: ${esc(tarihYaz(V.guncelleme))}</div><div class="acik">Parantez içi: handikap · O: oynadığı maç · G: galibiyet · B: beraberlik · M: mağlubiyet<br>Av: averaj · P: puan · Kesik çizgi: ilk ${ILK_KAC}</div><div class="imza">Created by <b>Ali Kazırlar</b></div></div>`);
+  if (kutular.length < PN) kutular.push(`<div class="kutu bilgi"><img class="bm" src="logo.png" alt=""><div class="ad">25. Bilardomax Ligi</div><div class="sp">sponsored by <img src="marmatek.png" alt="Marmatek"></div><div class="gun">Son güncelleme: ${esc(tarihYaz(V.guncelleme))}</div><div class="acik">Parantez içi: handikap · O: oynadığı maç · G: galibiyet · B: beraberlik · M: mağlubiyet<br>Av: averaj · P: puan · Kesik çizgi: ilk ${ILK_KAC}</div><div class="imza"><img class="kz" src="ali-imza.png" alt="Created by Ali Kazırlar"></div></div>`);
   const iz = $('izgara'); iz.className = 'izgara buyuk b' + PN; iz.innerHTML = kutular.join('');
   satirYay(iz); [800, 2500].forEach(ms => setTimeout(() => satirYay(iz), ms));   // yazı tipi/yerleşim oturduktan sonra bir kez daha
 }
@@ -508,7 +512,7 @@ function canliCiz() {
   // Dünya Kupası tabelası düzeni: 1-2 maç alt alta, 3-4 maç ikişerli. Bütün ölçüler kartın yazı boyuna (em) bağlıdır
   const sut = n > 2 ? 2 : 1, sat = n === 1 ? 1 : 2, ic = $('icerik'), cs = getComputedStyle(ic), gen = ic.clientWidth - parseFloat(cs.paddingLeft) * 2, yuk = ic.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   const em = Math.min((gen - (sut - 1) * 30) / sut / 60, (yuk - (sat - 1) * 30) / sat / 24.4), en = Math.min((gen - (sut - 1) * 30) / sut, em * 88);
-  const foto = ad => { const k = fotoAd(ad); if (FOTOLU.indexOf(k) >= 0) return `<span class="tf" style="background-image:url('foto/${k}.jpg')"></span>`; const h = String(ad).trim().split(/\s+/); return `<span class="tf"><b>${esc((h[0].charAt(0) + (h.length > 1 ? h[h.length - 1].charAt(0) : '')).toLocaleUpperCase('tr'))}</b></span>`; };
+  const foto = ad => { const k = fotoAd(ad); if (FOTOLU.indexOf(k) >= 0) return `<span class="tf" style="background-image:url('foto/${k}.jpg')"></span>`; return '<span class="tf sl"></span>'; };
   const satir = (t, on, ad, hn, sk, seri) => `<div class="ta${t}">${foto(ad)}<span class="ti">${esc(ad)}${hn ? `&nbsp;<u>(${esc(hn)})</u>` : ''}</span></div><b class="tp">${sk}</b><b class="tk${t}">${on ? `<i class="to${t}"></i>${+seri || 0}` : ''}</b>`;
   const ist = (o, r, hn, ek) => `<span>Ort. <b>${ortYaz(o)}</b><i></i>Seri <b>${gercekSeri(r, hn, ek)}</b></span>`;
   ic.innerHTML = `<div class="tg" style="font-size:${em}px;grid-template-columns:repeat(${sut},${en}px)">${l.map(beyazSol).map(m =>

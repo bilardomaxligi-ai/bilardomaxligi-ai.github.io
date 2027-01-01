@@ -23,7 +23,7 @@ if (!/SamsungBrowser/i.test(navigator.userAgent)) { var lm = document.createElem
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&text=Ali%20Kaz%C4%B1rlar&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400&text=Ali%20Kaz%C4%B1rlar&display=swap">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -69,8 +69,8 @@ main{max-width:1100px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-
 .oyuncu-ust .oyuncu-bas{margin-bottom:0;flex:1;min-width:0}
 .avatar{flex:none;width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#0b1626}
 .mini{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;border:1px solid var(--gold);margin:-4px 6px -2px}
-.mini.ilk{margin-left:0} span.mini.yok{display:inline-block;box-sizing:border-box;padding:0;background:#0b1626;border-color:#3a5f86}
-.avatar.bas-harf{display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--gold)}
+.mini.ilk{margin-left:0} span.mini{display:inline-block;padding:0;background:#1b3048 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%237f96b0'%3E%3Ccircle cx='20' cy='15.5' r='7'/%3E%3Cpath d='M5.5 40c0-9.5 6-15 14.500-15s14.500 5.500 14.500 15z'/%3E%3C/g%3E%3C/svg%3E") 50% 100%/100% no-repeat;border-color:#5d7796}   /* fotoğrafı olmayan: boş portre silüeti */
+.avatar.bas-harf{background:#1b3048 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%237f96b0'%3E%3Ccircle cx='20' cy='15.5' r='7'/%3E%3Cpath d='M5.5 40c0-9.5 6-15 14.500-15s14.500 5.500 14.500 15z'/%3E%3C/g%3E%3C/svg%3E") 50% 100%/100% no-repeat;border-color:#5d7796;box-sizing:content-box}
 .rozet{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--muted)}
 .rozet b{color:var(--text)}
 .sayilar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}
@@ -83,8 +83,11 @@ main{max-width:1100px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-
 .mac .rk{font-weight:600}
 .mac .rk[data-ad]{cursor:pointer;text-decoration:underline dotted rgba(147,168,191,.6);text-underline-offset:3px}
 .mac .rk small{color:var(--muted);font-weight:400}
-.mac.ml{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)} .ml .rk{display:flex;align-items:center;line-height:1.25} .ml .mini{flex:none;margin:0 0 0 7px} .ml .mini:first-child{margin:0 7px 0 0} .ml .rk span{min-width:0} .ml .rk small{display:inline-block;white-space:nowrap}
-@media (max-width:600px){.mac.ml{gap:2px 4px} .ml .rk{font-size:14.5px} .ml .rk small{font-size:12px} .ml .skor{padding:0 2px!important;font-size:17px} .ml .mini{margin-left:5px} .ml .mini:first-child{margin-right:5px}} @media (max-width:385px){.ml .rk{font-size:13px} .ml .rk small{font-size:11px} .ml .skor{font-size:15px}} @media (max-width:350px){.ml .rk{font-size:11px;letter-spacing:-.2px} .ml .mini{width:20px;height:20px} .puan .pad{font-size:12.5px} .puan .mh{font-size:10.5px}}
+.mac.ml{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:2px 6px} .mac.ml.ts{padding-bottom:25px}
+.ml .rk{display:flex;align-items:center;line-height:1.2} .ml .rk>span:not(.mf){min-width:0}
+.mf{position:relative;flex:none;width:32px;height:32px;margin-left:7px} .mf:first-child{margin:0 7px 0 0} .mf .mini{display:block;box-sizing:border-box;width:32px;height:32px;margin:0}
+.mf small{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font-size:12px;line-height:1.2;white-space:nowrap}
+@media (max-width:600px){.ml .uz{letter-spacing:-.055em} .mac.ml{gap:2px 4px} .ml .rk{font-size:15px} .ml .skor{padding:0 2px!important;font-size:17px}} @media (max-width:410px){.mf{margin-left:5px} .mf:first-child{margin-right:5px} .ml .rk{font-size:14px}} @media (max-width:380px){.ml .rk{font-size:13px} .ml .skor{font-size:16px}} @media (max-width:365px){.ml .rk{font-size:12.5px} .mf,.mf .mini{width:28px;height:28px} .ml .skor{font-size:15px}} @media (max-width:340px){.ml .rk{font-size:11px} .ml .skor{font-size:14px;padding:0!important}}
 .mac .tr{font-size:12px;color:var(--muted)}
 .mac .sk{grid-row:1 / span 2;grid-column:2;text-align:right}
 .sonuc{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;margin-top:2px}
@@ -144,23 +147,23 @@ td.p{font-weight:700;color:var(--gold)}
 .kur{display:none;background:var(--panel2);border:1px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}
 .kur b{color:var(--gold)}
 .imza{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3px;margin:22px 0 4px;opacity:.85}
-.imza b,.acilis .a-imza b{color:var(--gold);font-family:Marcellus,Georgia,serif;font-weight:400;font-size:1.25em;letter-spacing:.22em;margin-left:.3em;white-space:nowrap}
+.imza b,.acilis .a-imza b{color:var(--gold);font-family:Outfit,"Segoe UI",sans-serif;font-weight:400;font-size:1.25em;letter-spacing:.04em;margin-left:.3em;white-space:nowrap}
 /* Sponsor: başlıkta küçük satır, sayfa sonunda kart, açılışta kısa ekran */
 .sponsor{display:flex;align-items:center;gap:6px;margin:1px 0 1px;font-size:12.5px;color:var(--muted);font-style:italic;letter-spacing:.2px}
 .sponsor img{height:17px;width:auto;display:block}
 .sp-kart{text-align:center;margin:22px auto 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);max-width:360px}
 .sp-kart div{font-size:12px;color:var(--muted);margin-bottom:8px;letter-spacing:.3px}
-.sp-kart img{height:40px;width:auto;max-width:100%}
+.sp-kart img{width:240px;height:auto;max-width:100%}
 .sp-kart .ikinci{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.sp-kart img.onem{height:auto;width:170px}
+.sp-kart img.onem{height:auto;width:130px}
 .acilis{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 40%,#13263d 0%,#05090f 75%);transition:opacity .5s}
 .acilis.git{opacity:0;pointer-events:none}
 .acilis .a-bm{width:150px;height:auto;border-radius:12px}
 .acilis .a-ad{font-size:22px;font-weight:700;color:var(--gold);margin-top:4px}
 .acilis .a-sp{font-size:13px;color:var(--muted);font-style:italic;margin-top:18px}
-.acilis .a-mt{width:160px;height:auto;animation:spGel .8s ease-out both}
+.acilis .a-mt{width:220px;height:auto;animation:spGel .8s ease-out both}
 .acilis .a-sp2{margin-top:10px}
-.acilis .a-on{width:140px;height:auto;animation:spGel .8s ease-out .2s both}
+.acilis .a-on{width:120px;height:auto;animation:spGel .8s ease-out .2s both}
 .acilis .a-yuk{display:flex;gap:9px;margin-top:34px}
 .acilis .a-yuk i{width:10px;height:10px;border-radius:50%;background:var(--gold);animation:nokta 1.2s ease-in-out infinite}
 .acilis .a-yuk i:nth-child(2){animation-delay:.2s} .acilis .a-yuk i:nth-child(3){animation-delay:.4s}
@@ -177,6 +180,8 @@ nav button.yeni::after{content:"";display:inline-block;width:7px;height:7px;bord
 .pr .o1{text-align:right;font-weight:600} .pr .o2{font-weight:600}
 @media (max-width:600px){.pr{grid-template-columns:18px 42px minmax(0,1fr) auto minmax(0,1fr);gap:2px 6px} .pr .sa{font-size:15px} .pr .no{font-size:13px} .pr .o1,.pr .o2{font-size:14px} .pr small{white-space:nowrap}}
 .pr small{color:var(--muted);font-weight:400}
+.pr .o1,.pr .o2{display:flex;align-items:center;line-height:1.2} .pr .o1{justify-content:flex-end} .pr .alt{padding-top:17px}
+@media (max-width:600px){.pr .o1,.pr .o2{font-size:13.5px} .pr .mf,.pr .mf .mini{width:28px;height:28px} .pr .mf{margin-left:5px} .pr .mf:first-child{margin:0 5px 0 0} .pr .uz{letter-spacing:-.055em} .pr .vs{min-width:18px}} @media (max-width:410px){.pr{grid-template-columns:14px 38px minmax(0,1fr) auto minmax(0,1fr);gap:2px 4px} .pr .sa{font-size:14px} .pr .o1,.pr .o2{font-size:13px}} @media (max-width:380px){.pr .o1,.pr .o2{font-size:12px}} @media (max-width:365px){.pr{grid-template-columns:0 36px minmax(0,1fr) auto minmax(0,1fr);gap:2px 3px} .pr .no{visibility:hidden;overflow:hidden}} @media (max-width:340px){.pr .o1,.pr .o2{font-size:10px} .pr .mf,.pr .mf .mini{width:24px;height:24px}}
 .pr .vs{color:var(--muted);font-size:13px;text-align:center;min-width:26px}
 .pr .vs.skor{color:var(--text);font-size:16px}
 .pr .alt{grid-column:3 / span 3;text-align:center;font-size:12px;color:var(--muted)}
@@ -314,6 +319,9 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 .siki .ct-a{min-height:38px} .siki .ct-a .avatar{width:30px;height:30px}
 @media (max-width:389px){.ct-g{grid-template-columns:44px minmax(0,1fr) 40px 46px} .ct-a{gap:6px;padding:3px 4px 3px 7px;font-size:14.5px} .ct-a .avatar,.siki .ct-a .avatar{width:30px;height:30px} .ct-p{font-size:22px} .ct-k{gap:3px;font-size:18px} .ct-s{padding:0 7px;font-size:11px}}
 @media (max-width:359px){.ct-g{grid-template-columns:40px minmax(0,1fr) 34px 42px} .ct-a{font-size:13px} .ct-a .avatar,.siki .ct-a .avatar{width:26px;height:26px} .ct-a u{font-size:11px} .ct-i{font-size:11px} .ct-i b{font-size:21px} .ct-p{font-size:20px} .ct-k{font-size:16px} .ct .tp{width:13px;height:13px} .ct-s{padding:0 5px;gap:4px;font-size:10px} .ct-s i{width:4px}}
+@media (max-width:340px){.puan td.ad .pad{font-size:12px} .puan td.ad .mh{font-size:10px} .puan td.ad .mini{width:22px;height:22px;flex:none;margin-right:4px}}
+.imza .kz,.a-imza .kz{display:block;width:172px;height:auto;margin:0 auto} .imza{opacity:1}
+.imza,.acilis .a-imza{color:#f0b84e}
 </style>
 </head>
 <body>
@@ -362,7 +370,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
   <section id="s-program" hidden><div class="kart"><h2>Gelecek Maçlar</h2><div id="programIcerik"></div></div></section>
   <section id="s-son" hidden><div class="kart"><h2>Son 7 günün maçları</h2><div id="sonIcerik"></div></div></section>
   <div class="sp-kart"><div>Ana sponsor</div><img src="marmatek.png" alt="Marmatek"><div class="ikinci"><div>Sponsor</div><img class="onem" src="sponsor-kisa.png" alt="Önem Gümrük Müşavirliği"></div></div>
-  <div class="imza">Created by <b>Ali Kazırlar</b></div>
+  <div class="imza"><img class="kz" src="ali-imza-mobil.png" alt="Created by Ali Kazırlar"></div>
 </main>
 <div class="bld" id="bld" hidden><div class="bld-p" role="dialog" aria-label="Canlı maç bildirimi">
   <h2>🔔 Canlı maç bildirimi<button type="button" id="bldX" aria-label="Kapat">×</button></h2>
@@ -386,7 +394,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
   <button type="button" class="bld-kapa" id="bldKapa">Bildirimleri kapat</button>
 </div></div>
 <div class="bld-soyle" id="bldSoyle" role="status"></div>
-<div class="acilis" id="acilis"><img class="a-bm" src="logo.png" alt="Bilardomax"><div class="a-ad">25. Bilardomax Ligi</div><div class="a-sp">Ana sponsor</div><img class="a-mt" src="marmatek.png" alt="Marmatek"><div class="a-sp a-sp2">Sponsor</div><img class="a-on" src="sponsor-kisa.png" alt="Önem Gümrük Müşavirliği"><div class="a-yuk"><i></i><i></i><i></i></div><div class="a-yz">Sonuçlar yükleniyor</div><div class="a-imza">Created by <b>Ali Kazırlar</b></div></div>
+<div class="acilis" id="acilis"><img class="a-bm" src="logo.png" alt="Bilardomax"><div class="a-ad">25. Bilardomax Ligi</div><div class="a-sp">Ana sponsor</div><img class="a-mt" src="marmatek.png" alt="Marmatek"><div class="a-sp a-sp2">Sponsor</div><img class="a-on" src="sponsor-kisa.png" alt="Önem Gümrük Müşavirliği"><div class="a-yuk"><i></i><i></i><i></i></div><div class="a-yz">Sonuçlar yükleniyor</div><div class="a-imza"><img class="kz" src="ali-imza-mobil.png" alt="Created by Ali Kazırlar"></div></div>
 <script>
 // Veri adresi: Apps Script yayın adresi. Boşsa yanındaki veri.json okunur (önizleme).
 const VERI_ADRESI = location.hostname === 'localhost' ? '' : 'https://script.google.com/macros/s/AKfycbyQDjzNxQFmFrvgv81QPkcPoCan45LJureCexi0zVxUYZ52hntVW78ffgYPjLr4CgY9Pw/exec';
@@ -430,12 +438,11 @@ const fotoAd = ad => nrm(ad).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function avatar(ad) {
   const f = fotoAd(ad);
   if (FOTOLU.includes(f)) return `<img class="avatar" src="foto/${f}.jpg" alt="${esc(ad)}">`;
-  const h = String(ad).trim().split(/\s+/); const bh = (h[0] || '').charAt(0) + (h.length > 1 ? h[h.length - 1].charAt(0) : '');
-  return `<div class="avatar bas-harf">${esc(bh.toLocaleUpperCase('tr'))}</div>`;
+  return '<div class="avatar bas-harf"></div>';
 }
-// Listelerde ismin yanında küçük fotoğraf (yalnızca fotoğrafı olan oyuncularda)
-function miniS(ad) { const m = mini(ad); return m ? m.replace('class="mini"', 'class="mini ilk"') : '<span class="mini ilk yok"></span>'; }
-function mini(ad) { const f = fotoAd(ad); return FOTOLU.includes(f) ? `<img class="mini" src="foto/${f}.jpg" alt="">` : ''; }
+// Listelerde ismin yanında küçük fotoğraf (fotoğrafı olmayanda boş portre silüeti)
+function miniS(ad) { const m = mini(ad); return m ? m.replace('class="mini"', 'class="mini ilk"') : '<span class="mini ilk"></span>'; }
+function mini(ad) { const f = fotoAd(ad); return FOTOLU.includes(f) ? `<img class="mini" src="foto/${f}.jpg" alt="">` : '<span class="mini"></span>'; }
 let oneriSec = -1, oneriListe = [];
 function oneriGoster() {
   const q = nrm($('ara').value);
@@ -524,17 +531,20 @@ const hndSol = p => +p[6] > +p[4] ? [p[0], p[1], p[2], p[5], p[6], p[3], p[4], .
 // Biten maçlar: en yeni gün üstte, aynı günde skoru en son girilen üstte
 const girisNo = (g, i) => g.sira ? g.sira[i] : -1;
 const sonGirilen = l => l.sort((x, y) => (y.m[0] || '').localeCompare(x.m[0] || '') || y.z - x.z).map(x => x.m);
+// Maç listelerinde oyuncu: isim + fotoğraf (yoksa silüet), handikap fotoğrafın altında
+const isimYaz = ad => `<span${/\S{11}/.test(ad) ? ' class="uz"' : ''}>${esc(ad)}</span>`;
+const resimHnd = (ad, h) => `<span class="mf">${mini(ad)}${h ? `<small>(${esc(h)})</small>` : ''}</span>`;
 function macListesi(ms, grupGoster, grup) {
   let son = null, h = '';
   for (const m of ms) {
     const [t, a, sa, b, sb, gno] = kazSol(m);
     if (t !== son) { h += `<div class="tarih-baslik">${t ? tarihYaz(t) : 'Tarihsiz'}</div>`; son = t; }
     const ca = sonucSinif(sa, sb), cb = sonucSinif(sb, sa), g = grup || V.gruplar.find(x => x.no === gno);
-    const isim = ad => { const o = g && g.oyuncular.find(x => x[0] === ad); return `<span>${esc(ad)}${o && o[1] ? ` <small>(${esc(o[1])})</small>` : ''}</span>`; };
-    h += `<div class="mac ml">
-      <div class="rk" data-ad="${esc(a)}" style="justify-content:flex-end;text-align:right;color:var(--${ca === 'k' ? 'win' : ca === 'm' ? 'lose' : 'draw'})">${isim(a)}${mini(a)}</div>
+    const h1 = ad => { const o = g && g.oyuncular.find(x => x[0] === ad); return o && o[1]; }, isim = isimYaz, resim = ad => resimHnd(ad, h1(ad));
+    h += `<div class="mac ml${grupGoster ? '' : ' ts'}">
+      <div class="rk" data-ad="${esc(a)}" style="justify-content:flex-end;text-align:right;color:var(--${ca === 'k' ? 'win' : ca === 'm' ? 'lose' : 'draw'})">${isim(a)}${resim(a)}</div>
       <div class="skor" style="padding:0 6px">${esc(sa)} - ${esc(sb)}</div>
-      <div class="rk" data-ad="${esc(b)}" style="color:var(--${cb === 'k' ? 'win' : cb === 'm' ? 'lose' : 'draw'})">${mini(b)}${isim(b)}</div>
+      <div class="rk" data-ad="${esc(b)}" style="color:var(--${cb === 'k' ? 'win' : cb === 'm' ? 'lose' : 'draw'})">${resim(b)}${isim(b)}</div>
       ${grupGoster ? `<div class="tr" style="grid-column:1 / span 3;text-align:center">${gno}. Grup</div>` : ''}</div>`;
   }
   return h;
@@ -558,9 +568,9 @@ function programCiz() {
     if (t !== son) { h += `<div class="tarih-baslik">${esc(gunBaslik(t))}</div>`; son = t; n = 0; }
     const m = programSkor(p);
     h += `<div class="pr"><div class="no">${++n}.</div><div class="sa">${esc(s || '—')}</div>
-      <div class="o1" data-ad="${esc(a)}">${esc(a)} <small>(${esc(ha)})</small>${mini(a)}</div>
+      <div class="o1" data-ad="${esc(a)}">${isimYaz(a)}${resimHnd(a, ha)}</div>
       <div class="vs${m ? ' skor' : ''}">${m ? `<b>${esc(m[0])} - ${esc(m[1])}</b>` : 'vs'}</div>
-      <div class="o2" data-ad="${esc(b)}">${mini(b)}${esc(b)} <small>(${esc(hb)})</small></div>
+      <div class="o2" data-ad="${esc(b)}">${resimHnd(b, hb)}${isimYaz(b)}</div>
       <div class="alt">${g}. Grup${masa ? ' · Masa ' + esc(masa) : ''}${m ? ' · Oynandı' : ''}${m ? '' : macZili(p)}</div></div>`;
   }
   $('programIcerik').innerHTML = h;
