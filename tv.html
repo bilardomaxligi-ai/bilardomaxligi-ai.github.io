@@ -127,13 +127,14 @@ td.ust7{color:var(--altin)}
 .pt tr.ayrac td{border-bottom:3px solid var(--altin)}
 .pt td.p{color:var(--altin);font-size:calc(var(--u)*3.2)}
 .pt td.hh,.pt td.ikincil{color:var(--soluk);font-weight:600}
-.sm{display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(16,minmax(0,1fr));column-gap:calc(var(--u)*2.4);height:100%}
+.sm{display:grid;grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(16,minmax(0,1fr));column-gap:calc(var(--u)*2.4);height:100%}
 .mc{display:grid;grid-template-columns:calc(var(--u)*5.4) calc(var(--u)*5.6) minmax(0,1fr) calc(var(--u)*3.4) calc(var(--u)*1.4) calc(var(--u)*3.4) minmax(0,1fr);align-items:center;font-size:calc(var(--u)*2.05);font-weight:700;border-bottom:1px solid #1b3350;min-height:0}
 .mc:nth-child(even){background:#0e2136}
 .mc .tr{color:var(--soluk);font-weight:600;font-size:calc(var(--u)*1.75);padding-left:calc(var(--u)*.5)}
 .mc .gr{color:var(--altin);font-size:calc(var(--u)*1.75);white-space:nowrap}
 .mc .o1,.mc .o2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc .o1{text-align:right;padding-right:calc(var(--u)*.6)} .mc .o2{padding-left:calc(var(--u)*.6)}
+.hp{color:var(--soluk);font-weight:400;font-size:.8em}
 .mc .sk{text-align:center;font-size:calc(var(--u)*2.3)} .mc .ay{text-align:center;color:var(--soluk)}
 /* Maç programı slaytı: 10 maça kadar tek sütun büyük, fazlası iki sütun */
 .pg{display:grid;grid-auto-flow:column;column-gap:calc(var(--u)*3);height:100%}
@@ -296,11 +297,11 @@ function puan4Ciz(V, sayfa) {
   const kutular = V.gruplar.slice(0, 15).slice(sayfa * PN, sayfa * PN + PN).map(g => {
     const n = g.oyuncular.length;
     const satir = g.puan.map((s, i) => {
-      return `<tr${i === ILK_KAC - 1 ? ' class="ayrac"' : ''}><td class="ek sira">${esc(s[0])}</td><td class="ad">${miniS(s[1])}${esc(s[1])}</td><td class="h">${esc(s[2])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="${av(s[10])}">${esc(s[10])}</td><td class="ek p">${esc(s[7])}</td></tr>`;
+      return `<tr${i === ILK_KAC - 1 ? ' class="ayrac"' : ''}><td class="ek sira">${esc(s[0])}</td><td class="ad">${miniS(s[1])}${esc(s[1])} <small class="hp">(${esc(s[2])})</small></td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="${av(s[10])}">${esc(s[10])}</td><td class="ek p">${esc(s[7])}</td></tr>`;
     }).join('');
-    return `<div class="kutu pd"><h2>${g.no}. Grup · Puan Durumu<span>${g.maclar.length} / ${n * (n - 1) / 2} maç</span></h2><table><tr><th style="width:9%">Sıra</th><th class="ad" style="width:36%">Oyuncu</th><th>H</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th style="width:9%">P</th></tr>${satir}</table></div>`;
+    return `<div class="kutu pd"><h2>${g.no}. Grup · Puan Durumu<span>${g.maclar.length} / ${n * (n - 1) / 2} maç</span></h2><table><tr><th style="width:9%">Sıra</th><th class="ad" style="width:45%">Oyuncu</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th style="width:9%">P</th></tr>${satir}</table></div>`;
   });
-  if (kutular.length < PN) kutular.push(`<div class="kutu bilgi"><img class="bm" src="logo.png" alt=""><div class="ad">25. Bilardomax Ligi</div><div class="sp">sponsored by <img src="marmatek.png" alt="Marmatek"></div><div class="gun">Son güncelleme: ${esc(tarihYaz(V.guncelleme))}</div><div class="acik">H: handikap · O: oynadığı maç · G: galibiyet · B: beraberlik · M: mağlubiyet<br>Av: averaj · P: puan · Kesik çizgi: ilk ${ILK_KAC}</div><div class="imza">Created by <b>Ali Kazırlar</b></div></div>`);
+  if (kutular.length < PN) kutular.push(`<div class="kutu bilgi"><img class="bm" src="logo.png" alt=""><div class="ad">25. Bilardomax Ligi</div><div class="sp">sponsored by <img src="marmatek.png" alt="Marmatek"></div><div class="gun">Son güncelleme: ${esc(tarihYaz(V.guncelleme))}</div><div class="acik">Parantez içi: handikap · O: oynadığı maç · G: galibiyet · B: beraberlik · M: mağlubiyet<br>Av: averaj · P: puan · Kesik çizgi: ilk ${ILK_KAC}</div><div class="imza">Created by <b>Ali Kazırlar</b></div></div>`);
   const iz = $('izgara'); iz.className = 'izgara buyuk b' + PN; iz.innerHTML = kutular.join('');
   satirYay(iz); [800, 2500].forEach(ms => setTimeout(() => satirYay(iz), ms));   // yazı tipi/yerleşim oturduktan sonra bir kez daha
 }
@@ -336,7 +337,7 @@ function satirYay(iz) {
 // Adres sonuna ?sabit eklenirse yalnızca 15 grubun toplu çapraz tablosu sabit gösterilir.
 const SURE = { matris: 15, puan: 15, son: 60, program: 15 };   // program: maç programı slaytı (bugün / yarın)   // matris: her çapraz tablo slaytı (4 grup) kaç saniye
 const SADECE_MATRIS = true;   // true: yalnızca çapraz tablo slaytları döner (puan durumu ve son maçlar kapalı)
-const SON_SAYFA = 48, SON_EN_FAZLA_SAYFA = 4;
+const SON_SAYFA = 32, SON_EN_FAZLA_SAYFA = 6;
 const P = new URLSearchParams(location.search);
 const SABIT = P.has('sabit'), HIZ = Math.max(1, +P.get('hiz') || 1);
 const GRUP = SABIT ? 15 : ([2, 4, 6, 15].includes(+P.get('grup')) ? +P.get('grup') : 2);
@@ -389,17 +390,18 @@ function puanCiz(no) {
   $('baslik').textContent = `${g.no}. Grup · Puan Durumu`;
   $('ek').textContent = `${g.maclar.length} / ${n * (n - 1) / 2} maç oynandı`;
   const av = v => v > 0 ? 'k' : v < 0 ? 'm' : '';
-  $('icerik').innerHTML = `<table class="pt"><thead><tr><th style="width:6%">Sıra</th><th class="ad" style="width:30%">Oyuncu</th><th>Hnd</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Puan</th><th>Attığı</th><th>Yediği</th><th>Averaj</th></tr></thead><tbody>${
-    g.puan.map((s, i) => `<tr class="${i < ILK_KAC ? 'ust' : ''} ${i === ILK_KAC - 1 ? 'ayrac' : ''}"><td class="sira">${esc(s[0])}</td><td class="ad">${miniS(s[1])}${esc(s[1])}</td><td class="hh">${esc(s[2])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="p">${esc(s[7])}</td><td class="ikincil">${esc(s[8])}</td><td class="ikincil">${esc(s[9])}</td><td class="${av(s[10])}">${esc(s[10])}</td></tr>`).join('')
+  $('icerik').innerHTML = `<table class="pt"><thead><tr><th style="width:6%">Sıra</th><th class="ad" style="width:37%">Oyuncu</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Puan</th><th>Attığı</th><th>Yediği</th><th>Averaj</th></tr></thead><tbody>${
+    g.puan.map((s, i) => `<tr class="${i < ILK_KAC ? 'ust' : ''} ${i === ILK_KAC - 1 ? 'ayrac' : ''}"><td class="sira">${esc(s[0])}</td><td class="ad">${miniS(s[1])}${esc(s[1])} <small class="hp">(${esc(s[2])})</small></td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="p">${esc(s[7])}</td><td class="ikincil">${esc(s[8])}</td><td class="ikincil">${esc(s[9])}</td><td class="${av(s[10])}">${esc(s[10])}</td></tr>`).join('')
   }</tbody></table>`;
 }
+const hp = (no, ad) => { const g = V.gruplar.find(x => x.no === no), o = g && g.oyuncular.find(x => x[0] === ad); return o && o[1] ? ` <small class="hp">(${esc(o[1])})</small>` : ''; };   // ismin yanında handikap
 function sonCiz(sayfa, top) {
   const ms = sonMaclar(), parca = ms.slice(sayfa * SON_SAYFA, (sayfa + 1) * SON_SAYFA);
   $('baslik').textContent = 'Son Maçlar · Son 7 gün';
   $('ek').textContent = top > 1 ? `Sayfa ${sayfa + 1} / ${top}` : `${ms.length} maç`;
   const tr = t => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(t || ''); return m ? `${m[2]}.${m[1]}` : ''; };
   $('icerik').innerHTML = parca.length ? `<div class="sm">${parca.map(kazSol).map(([t, a, sa, b, sb, gno]) =>
-    `<div class="mc"><span class="tr">${tr(t)}</span><span class="gr">${gno}. Gr</span><span class="o1">${esc(a)}${mini(a)}</span><span class="sk ${sinif(sa, sb)}">${esc(sa)}</span><span class="ay">–</span><span class="sk ${sinif(sb, sa)}">${esc(sb)}</span><span class="o2">${mini(b)}${esc(b)}</span></div>`).join('')}</div>`
+    `<div class="mc"><span class="tr">${tr(t)}</span><span class="gr">${gno}. Gr</span><span class="o1">${esc(a)}${hp(gno, a)}${mini(a)}</span><span class="sk ${sinif(sa, sb)}">${esc(sa)}</span><span class="ay">–</span><span class="sk ${sinif(sb, sa)}">${esc(sb)}</span><span class="o2">${mini(b)}${esc(b)}${hp(gno, b)}</span></div>`).join('')}</div>`
     : '<div class="bosmesaj">Son 7 günde oynanan maç yok</div>';
 }
 // ---- Maç programı: V.program = [[t, saat, grup, a, hndA, b, hndB, masa], ...] ----
