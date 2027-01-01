@@ -277,6 +277,12 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 @media (orientation:landscape) and (max-height:500px){.iz-p{max-width:calc((100vh - 66px)*16/9)}}
 .iz-bt{position:absolute;right:8px;top:8px;z-index:4;width:40px;height:40px;padding:9px;border:0;border-radius:50%;background:rgba(5,12,24,.72);color:#fff;cursor:pointer} .iz-bt svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .iz-sr{display:none}
+/* sayı tekrarı: gerçek görüntünün üstünde topun çizgisi, girişte ve çıkışta logolu perde */
+.gt{position:absolute;inset:0;z-index:2;overflow:hidden;background:#000;visibility:hidden;cursor:pointer} .gt.ac{visibility:visible} .gt-i{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--olc,.3))} .gt-i iframe{pointer-events:none} .gt-i canvas{position:absolute;left:0;top:0;width:1280px;height:720px}
+.gt-i b{position:absolute;right:58px;top:12px;width:84px;font-size:62px;line-height:84px;text-align:center;background:#0d3f9e;color:#ffd21f;border-radius:13px;box-shadow:0 3px 12px rgba(0,0,0,.6);animation:gtN 1.2s ease-in-out infinite} .iz-v:not(.byk) .gt-i b{right:auto;left:40px} @keyframes gtN{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.72);opacity:.45}}
+.gec{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;visibility:hidden} .gec div{position:absolute;left:-20%;top:0;width:140%;height:100%;background:linear-gradient(100deg,#0d3f9e 0,#0a2f78 50%,#0d3f9e 100%);border:solid #ffd21f;border-width:0 6px;box-sizing:border-box;transform:translateX(-130%) skewX(-14deg)} .gec img{position:absolute;left:50%;top:50%;width:46%;max-width:calc(var(--olc,.3)*590px);transform:translate(-50%,-50%);opacity:0}
+.gec.ac{visibility:visible} .gec.ac div{animation:gecP 1.1s linear both} .gec.ac img{animation:gecL 1.1s linear both} @keyframes gecP{0%{transform:translateX(-130%) skewX(-14deg);animation-timing-function:ease-out}34%,64%{transform:translateX(0) skewX(-14deg);animation-timing-function:ease-in}100%{transform:translateX(130%) skewX(-14deg)}} @keyframes gecL{0%,18%{opacity:0;transform:translate(-50%,-50%) scale(.8)}36%,62%{opacity:1;transform:translate(-50%,-50%) scale(1)}76%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.06)}}
+.iz-m{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 12px 0;color:var(--muted);font-size:13px} .iz-m[hidden]{display:none} .iz-m button{flex:0 1 150px;padding:10px 6px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:#fff;font:inherit;font-weight:700;cursor:pointer} .iz-m button.on{background:#ffd21f;color:#111;border-color:#ffd21f}
 .iz-v.byk{position:fixed;z-index:60;aspect-ratio:auto;left:50%;top:50%;width:100vw;height:100vh;height:100dvh;transform:translate(-50%,-50%)}
 .byk .iz-bt{right:max(8px,env(safe-area-inset-right))}
 .byk{--gen:100vh;--gen:100dvh} .byk .iz-sr{display:grid;grid-template-columns:auto auto auto auto;gap:0;position:absolute;z-index:3;top:4px;left:max(0px,calc(50% - var(--gen)*8/9));padding:0;color:#fff;font-size:12px;font-weight:700;line-height:1;white-space:nowrap;pointer-events:none;transform-origin:0 0}
@@ -376,8 +382,9 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 </main>
 <div class="iz" id="iz" hidden><div class="iz-p" role="dialog" aria-label="Canlı izle">
   <div class="iz-u"><span class="cn-r"><i></i>CANLI</span><span id="izMasa"></span><button type="button" id="izX" aria-label="Kapat">×</button></div>
-  <div class="iz-v" id="izV"><div id="izVideo"></div><div class="iz-sr" id="izSerit"></div><button type="button" class="iz-bt" id="izBuyut" aria-label="Büyüt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><a class="iz-k" id="izKapak" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg></i><span>YouTube'da izle</span></a><div class="tk" id="tk" hidden><div class="tk-u"><span id="tkY">↺ SAYI TEKRARI</span><button type="button" id="tkX" aria-label="Tekrarı kapat">×</button></div><div class="tk-g"><div id="tkV"></div></div></div></div>
+  <div class="iz-v" id="izV"><div id="izVideo"></div><div class="gt" id="gt"><div class="gt-i"><div id="gtV"></div><canvas id="gtC" width="1280" height="720"></canvas><b>R</b></div></div><div class="gec" id="gec"><div></div><img src="logo-saydam.png" alt=""></div><div class="iz-sr" id="izSerit"></div><button type="button" class="iz-bt" id="izBuyut" aria-label="Büyüt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><a class="iz-k" id="izKapak" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg></i><span>YouTube'da izle</span></a><div class="tk" id="tk" hidden><div class="tk-u"><span id="tkY">↺ SAYI TEKRARI</span><button type="button" id="tkX" aria-label="Tekrarı kapat">×</button></div><div class="tk-g"><div id="tkV"></div></div></div></div>
   <div class="iz-s" id="izSkor"></div>
+  <div class="iz-m" id="izMod" hidden><span>Sayı tekrarı</span><button type="button" data-m="1">Gerçek görüntü</button><button type="button" data-m="2">Düz pencere</button></div>
   <button type="button" class="iz-d" id="izDene">Deneme: sayının masa çizimini göster</button><p class="iz-n">Görüntü skordan birkaç saniye geriden gelir.</p>
   <a class="iz-y" id="izYt" target="_blank" rel="noopener">YouTube'da aç</a>
 </div></div>
@@ -637,6 +644,8 @@ if (window.ResizeObserver) new ResizeObserver(izOlc).observe($('izV')); addEvent
 let izGec = [], izGiris = null;
 function izKaydet() { const j = JSON.stringify(MASALAR), s = izGec[izGec.length - 1]; if (s && s.j === j) return; izGec.push({ t: Date.now() / 1000, j, m: MASALAR }); if (izGec.length > 60) izGec.shift(); }
 function izZaman() { const n = Date.now() / 1000; let z = 0; try { z = izOyn.getMediaReferenceTime(); } catch (e) {} return z > 1e9 && z < n + 5 && n - z < 50000 ? z : n - 22; }
+// bir oynatıcının gösterdiği anın gerçek saati; vermiyorsa ana görüntüyle aradaki farktan bulunur
+function oynSaat(o) { let z = 0; try { z = o.getMediaReferenceTime(); } catch (e) {} if (z > 1e9) return z; try { return o.getCurrentTime() + izZaman() - izOyn.getCurrentTime(); } catch (e) { return 0; } }
 function izSec() { const z = izZaman(); let s = izGec[0] || null; for (const x of izGec) if (x.t <= z) s = x; return s; }
 function izMaclar() { const s = izSec(), x = MASALAR; if (!s) return canliMaclar(); MASALAR = s.m; try { return canliMaclar(); } finally { MASALAR = x; } }
 // Simülasyon verisi sayının tam anını bilir: o sayıyı taşıyan tabela hâli, sayıdan 1,5 sn sonrasına çekilir
@@ -709,6 +718,47 @@ function cizBasla(d) {
 const ORNEK = { top: 0, ad: 'Ali Kazırlar', hiz: 20, y: [[696,1754,696,1754,696,1754,696,1754,696,1754,696,1754,696,1754,696,1754,696,1754,696,1754,692,1756,584,1838,547,1867,467,1953,442,1985,419,1989,411,1990,381,1928,350,1869,315,1815,303,1798,265,1749,226,1701,189,1655,176,1639,151,1608,151,1608,62,1498,50,1482,25,1437,46,1395,72,1354,79,1340,101,1299,122,1258,144,1217,151,1203,173,1161,194,1119,217,1079,224,1065,246,1026,253,1012,267,985,267,985,307,911,339,851,360,811,368,798,389,758,410,719,432,679,440,666,459,626,481,588,501,550,508,537,530,498,551,458,564,433,578,408,591,384,618,335,632,307,632,307,646,282,673,232,700,183,700,183,726,136,752,87,759,75,766,63,792,16,823,37,838,55,838,55,877,91,901,112,917,125,917,125,926,130,936,134,941,138,946,143,951,146,958,147,963,153,965,153,971,161,979,159,983,163,982,165,979,172,976,176,973,182,972,184,969,190,966,195,963,201,962,202,960,205,958,209,954,215,953,215,951,221,947,226,947,226,947,226,944,232,941,239,937,242,937,242,934,248,931,253,930,255,928,259,927,260,923,265,923,265,923,265,920,270,918,272,916,275,914,278,911,279,911,279,906,288,906,288,905,290,904,291,902,292,900,293,899,296,896,298,895,302,895,302,893,303,892,304,891,305,890,306,889,308,889,311,887,312,887,312,885,315,884,315,884,315,884,315,882,317,882,316,882,317,882,316,882,317,880,318,880,318,880,318,880,318,879,322,879,322,879,322,879,322,879,322,878,321,876,320,876,320,876,320,876,320,876,320,876,320,876,320,876,320,876,320,876,320,876,320], [420,1936,420,1936,420,1936,420,1937,420,1937,420,1937,420,1937,420,1937,420,1937,420,1937,420,1937,420,1937,420,1937,395,1936,312,1930,231,1923,204,1921,130,1914,61,1906,31,1900,44,1900,95,1900,139,1900,181,1900,194,1900,218,1900,218,1900,306,1898,318,1898,356,1898,393,1896,430,1896,442,1895,479,1894,516,1893,552,1892,565,1892,601,1889,637,1889,673,1887,686,1887,721,1885,733,1884,757,1883,757,1883,822,1879,875,1875,909,1874,920,1873,955,1870,978,1869,952,1870,944,1870,923,1871,903,1872,885,1872,879,1872,860,1873,842,1874,830,1874,818,1874,805,1874,780,1874,768,1874,768,1874,757,1875,733,1876,709,1876,709,1876,685,1876,661,1877,655,1877,649,1877,626,1878,604,1876,592,1876,592,1876,563,1877,547,1877,535,1877,535,1877,518,1878,491,1877,480,1878,469,1878,453,1878,436,1877,421,1878,416,1878,399,1878,384,1878,369,1878,364,1877,349,1877,333,1878,318,1877,312,1877,298,1877,283,1877,268,1877,263,1876,249,1876,234,1875,221,1875,217,1875,202,1874,188,1873,179,1873,179,1873,165,1872,143,1871,129,1870,125,1869,112,1869,99,1868,86,1868,83,1868,69,1867,56,1866,48,1865,48,1865,32,1864,17,1863,22,1863,27,1862,34,1862,41,1863,48,1862,50,1862,56,1862,67,1862,70,1862,72,1861,79,1861,85,1861,90,1860,93,1859,98,1860,104,1858,110,1858,112,1858,117,1858,122,1858,130,1858,130,1858,137,1858,140,1857,148,1857,148,1857,153,1856,161,1855,162,1855,164,1855,170,1855,172,1855,177,1855,178,1855,183,1854,187,1854,191,1854,193,1854,196,1853,200,1853,202,1853,203,1853,208,1852,213,1852,216,1851,217,1850,219,1851,223,1851,225,1851,225,1851,230,1851,233,1852], [946,185,946,185,946,185,946,184,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,183,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,185,946,184,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,182,945,184,945,184,945,184,945,184,945,184,945,184,945,184,945,184,946,185,946,185,946,185,946,185,960,201,979,220,973,227,967,234,959,241,953,243,945,262,943,266,935,276,927,283,921,294,918,300,912,304,904,313,898,322,895,327,887,336,881,346,873,350,871,353,863,360,859,371,851,377,849,376,841,383,838,399,835,405,835,405,827,406,814,418,808,426,804,429,800,435,795,441,790,450,788,454,783,455,775,460,772,466,772,466,765,474,758,481,753,490,749,498,747,498,739,505,734,515,731,517,726,525,717,530,716,531,714,531,708,543,706,548,700,554,698,555,695,560,689,565,685,571,683,576,680,578,674,579,671,585,671,585,664,594,660,598,656,607,656,607,652,610,647,613,646,616,644,619,640,629,635,629,632,634,631,635,627,636,624,641,621,644,620,645,617,650,615,654,614,654,614,653,609,658,605,663,602,664,601,664,600,669,596,672,594,675,594,675,591,678,588,683]] };   // 30 Aralık maçı, 2. sayı
 // ---- CANLI SAYI SİMÜLASYONU ---- bağlantıda sim2=kanal.şifre varsa Masa 2'nin sayıları çizim olarak kendiliğinden gelir (veri şifrelidir)
 const SIMK = {}; for (const x of location.hash.matchAll(/[#&]sim(\d+)=(\w+)\.([0-9a-f]{32})/g)) SIMK[+x[1]] = [x[2], x[3]];
+// Tekrarın iki hâli: 1 gerçek görüntü, 2 düz pencere. Seçim bu telefonda saklanır
+let MOD = 1; try { MOD = localStorage.getItem('bm_tekrar') === '2' ? 2 : 1; } catch (e) {}
+function modSec(m) { MOD = m; try { localStorage.setItem('bm_tekrar', m); } catch (e) {} for (const b of $('izMod').querySelectorAll('button')) b.classList.toggle('on', +b.dataset.m === m); }
+// ---- GERÇEK GÖRÜNTÜLÜ TEKRAR ---- aynı yayın ikinci kez, vuruşun biraz öncesinden oynar; üstüne vuran topun çizgisi gelir
+const GR = (() => {
+  const RENK = ['#ffffff', '#ffd21f', '#e12b2b']; let o = null, e = null, d = null, bit = null, H = null, acik = false, kapaniyor = false, ist = 0, t0 = 0, sar = 0, oyna = 0, son = -1, sonAt = 0, gs = 0, gb = 0;
+  // masa düzleminden (0-1 en, 0-2 boy) görüntüye dönüşüm
+  function hom(K) { const A = [], n = 8; [[0, 0], [1, 0], [1, 2], [0, 2]].forEach(([x, y], i) => { const u = K[i * 2], v = K[i * 2 + 1]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u], [0, 0, 0, x, y, 1, -v * x, -v * y, v]); }); for (let i = 0; i < n; i++) { let p = i; for (let r = i; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r; [A[i], A[p]] = [A[p], A[i]]; for (let r = 0; r < n; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let c = i; c <= n; c++) A[r][c] -= f * A[i][c]; } } return A.map((r, i) => r[n] / r[i]); }
+  const pr = (x, y) => { const w = H[6] * x + H[7] * y + 1; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
+  const yer = (k, f) => { const D = d.D[k], i = Math.max(0, Math.min(d.N - 1, Math.floor(f))), j = Math.min(d.N - 1, i + 1), a = Math.max(0, Math.min(1, f - i)); return pr(D[i][0] + (D[j][0] - D[i][0]) * a, D[i][1] + (D[j][1] - D[i][1]) * a); };
+  // tekrar görüntüsünün gerçek saati; oynatıcı saati seyrek yenilendiği için arası tamamlanır
+  function zaman() { let v = oynSaat(o), n = performance.now(), c = 0; try { c = o.getPlayerState(); } catch (x) {} if (v !== son) { son = v; sonAt = n; } return son + (c === 1 ? Math.min(.5, (n - sonAt) / 1000) : 0); }
+  function gecis(is) { const g = $('gec'); clearTimeout(gs); clearTimeout(gb); g.classList.remove('ac'); void g.offsetWidth; g.classList.add('ac'); gs = setTimeout(is, 520); gb = setTimeout(() => g.classList.remove('ac'), 1150); }
+  function kapa() { cancelAnimationFrame(ist); clearTimeout(gs); clearTimeout(gb); $('gec').classList.remove('ac'); $('gt').classList.remove('ac'); try { o && o.destroy(); } catch (x) {} o = e = d = bit = null; acik = kapaniyor = false; $('gtV').innerHTML = ''; }
+  function birak(olmadi) { const b = bit; kapa(); if (b) b(olmadi); }
+  function cik() { if (!acik || kapaniyor) return; kapaniyor = true; gecis(() => { $('gt').classList.remove('ac'); setTimeout(() => birak(false), 640); }); }
+  function oynat(e0, d0, b) {
+    kapa(); e = e0; d = d0; bit = b; H = hom(e.k); t0 = Date.now(); sar = oyna = 0; son = -1; $('gtC').getContext('2d').clearRect(0, 0, 1280, 720); $('gtV').innerHTML = '<div id="gtYer"></div>';
+    o = new YT.Player('gtYer', { videoId: YAYIN.v, width: '1280', height: '720', playerVars: { autoplay: 1, mute: 1, playsinline: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, origin: location.origin }, events: { onReady: q => { q.target.mute(); q.target.playVideo(); }, onError: () => birak(true) } });
+    ist = requestAnimationFrame(kare);
+  }
+  function kare() {
+    ist = requestAnimationFrame(kare); if (!o || !o.getPlayerState || kapaniyor) return; const A = e.z - .8, c = o.getPlayerState(), ana = izZaman(), n = Date.now(), t = zaman(), bas = A - 5.8;
+    if (!acik) {
+      if (n - t0 > 60000 || !e.elle && ana > e.s + 32) return birak(true);
+      if (c === 1 && (t < bas - 4 || t > A - .6) && n - sar > 2500) { sar = n; o.seekTo(o.getCurrentTime() + bas - t, true); return; }   // geri sarma ancak video başlayınca işler
+      const yerinde = t >= bas - 4 && t <= A - .6; if (yerinde && c === 1 && t > bas + .2 && ana < e.s - 3.5) { o.pauseVideo(); return; }   // hazır, sırasını bekler
+      if (c !== 1 && c !== 3 && (!yerinde || ana >= e.s - 2.9) && n - oyna > 700) { oyna = n; o.playVideo(); }
+      if (c === 1 && t >= A - 1.1 && t <= A - .6 && ana >= e.s + 1.8) { acik = true; gecis(() => $('gt').classList.add('ac')); }
+      return;
+    }
+    const g = $('gtC').getContext('2d'), f = Math.min(d.N - 1, (t - A) * 60); g.clearRect(0, 0, 1280, 720);
+    if (f >= 1) {
+      const V = d.v.top; g.save();
+      for (const k of [0, 1, 2]) { const p = yer(k, 0), s = yer(k, f); if (Math.hypot(s[0] - p[0], s[1] - p[1]) < 14) continue; g.globalAlpha = .38; g.fillStyle = RENK[k]; g.beginPath(); g.arc(p[0], p[1], 8 + p[1] * .0085, 0, 7); g.fill(); }
+      g.globalAlpha = .88; g.strokeStyle = RENK[V]; g.lineWidth = 6.5; g.lineJoin = g.lineCap = 'round'; g.shadowColor = 'rgba(0,40,90,.45)'; g.shadowBlur = 3; g.beginPath(); d.yol.forEach((p, i) => { if (p[0] <= f) g[i ? 'lineTo' : 'moveTo'](...pr(p[1], p[2])); }); g.lineTo(...yer(V, f)); g.stroke(); g.restore();
+    }
+    if (t >= A + d.N / 60 || t < A - 8 || n - t0 > 90000) cik();
+  }
+  return { oynat, kapa, cik, acik: () => acik };
+})();
 const SM = (() => {
   const M = 46, U = 1000, E = 500, RENK = ['#ffffff', '#ffd21f', '#e12b2b'], GOLGE = ['#c3ccd6', '#c99400', '#8f1010'], AD = ['Beyaz', 'Sarı', 'Kırmızı'], boy = { w: U + 2 * M, h: 0 };
   let r, ALT, UST, B, SY = '';   // B: küçük pencerede top, çizgi ve numaralar daha iri
@@ -718,10 +768,10 @@ const SM = (() => {
     const nk = (k, f) => { const i = Math.floor(f), j = Math.min(N - 1, i + 1), a = f - i, p = D[k][i], q = D[k][j]; return [M + (p[1] + (q[1] - p[1]) * a) * 500, UST + M + E - (p[0] + (q[0] - p[0]) * a) * 500]; };
     const nokta = (x, y, q, renk) => { g.fillStyle = renk; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); };
     g.fillStyle = '#07111d'; g.fillRect(0, 0, boy.w, boy.h); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#e0b04a'; g.font = '800 34px system-ui'; if (UST) g.fillText(baslik, 24, UST / 2);
-    g.fillStyle = '#80592f'; g.fillRect(0, UST, boy.w, E + 2 * M); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, UST + M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, UST + M, U, E); logoCiz(g, M + U / 2, UST + M + E / 2);
+    g.fillStyle = '#80592f'; g.fillRect(0, UST, boy.w, E + 2 * M); g.fillStyle = '#0f6fc0'; g.fillRect(M - 18, UST + M - 18, U + 36, E + 36); g.fillStyle = '#1c8fdf'; g.fillRect(M, UST + M, U, E);
     for (let i = 0; i <= 8; i++) for (const y of [14, E + 2 * M - 14]) nokta(M + U * i / 8, UST + y, 4, '#f4ead8'); for (let i = 0; i <= 4; i++) for (const x of [14, boy.w - 14]) nokta(x, UST + M + E * i / 4, 4, '#f4ead8');
     g.lineJoin = g.lineCap = 'round'; const sira = [0, 1, 2].filter(k => k !== V).concat(V);
-    for (const k of [V]) { g.strokeStyle = RENK[k]; g.globalAlpha = .95; g.lineWidth = 3 * B; g.beginPath(); g.moveTo(...nk(k, 0)); for (let i = 1; i <= f; i++) g.lineTo(...nk(k, i)); g.lineTo(...nk(k, f)); g.stroke(); g.globalAlpha = 1; }
+    for (const k of [V]) { g.strokeStyle = RENK[k]; g.globalAlpha = .95; g.lineWidth = 3 * B; g.beginPath(); d.yol.forEach((p, i) => { if (p[0] <= f) g[i ? 'lineTo' : 'moveTo'](M + p[2] * 500, UST + M + E - p[1] * 500); }); g.lineTo(...nk(k, f)); g.stroke(); g.globalAlpha = 1; }
     let no = 0; const son = Math.max(...d.ol.filter(o => o.tur === 'top').map(o => o.i), -1), l = [];
     for (const o of d.ol) { if (o.tur === 'bant') { if (son >= 0 && o.i > son + 2) continue; no++; } if (o.i > f) continue; l.push({ ...o, no }); }
     for (const k of sira) { const [x, y] = nk(k, f); nokta(x + 3, y + 4, r, '#0005'); const q = g.createRadialGradient(x - 4, y - 4, 1, x, y, r); q.addColorStop(0, '#fff'); q.addColorStop(.35, RENK[k]); q.addColorStop(1, GOLGE[k]); nokta(x, y, r, q); }
@@ -736,27 +786,29 @@ const SM = (() => {
     const z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: t.slice(0, 12) }, an, t.slice(12));
     return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
   }
-  const ac = e => ({ N: e.N, v: { top: e.top, bant: e.bant, sayi: true }, D: e.y.map(y => { const D = []; for (let j = 0; j < y.length - 1; j++) { const [i, x, z] = y[j], [i2, x2, z2] = y[j + 1]; for (let q = i; q < i2; q++) { const f = (q - i) / (i2 - i); D.push([(x + (x2 - x) * f) / 1000, (z + (z2 - z) * f) / 1000]); } } const s = y[y.length - 1]; D.push([s[1] / 1000, s[2] / 1000]); return D; }), ol: e.ol.map(([i, a]) => typeof a === 'string' ? { tur: 'bant', ad: a, i } : { tur: 'top', k: a, i }) });
+  const ac = e => ({ N: e.N, yol: e.y[e.top].concat(e.c || []).sort((a, b) => a[0] - b[0]).map(p => [p[0], p[1] / 1000, p[2] / 1000]), v: { top: e.top, bant: e.bant, sayi: true }, D: e.y.map(y => { const D = []; for (let j = 0; j < y.length - 1; j++) { const [i, x, z] = y[j], [i2, x2, z2] = y[j + 1]; for (let q = i; q < i2; q++) { const f = (q - i) / (i2 - i); D.push([(x + (x2 - x) * f) / 1000, (z + (z2 - z) * f) / 1000]); } } const s = y[y.length - 1]; D.push([s[1] / 1000, s[2] / 1000]); return D; }), ol: e.ol.map(([i, a]) => typeof a === 'string' ? { tur: 'bant', ad: a, i } : { tur: 'top', k: a, i }) });
   function sira() {
-    if (oynuyor || !kuyruk.length || $('iz').hidden) return; const e = kuyruk.shift(), m = MASALAR.find(x => +x[0] === YAYIN.masa), d = ac(e), c = document.createElement('canvas'); tkKapa(); oynuyor = true;
+    if (oynuyor || !kuyruk.length || $('iz').hidden) return; const e = kuyruk.shift();
+    if (MOD === 1 && e.k && !e.duz) { tkKapa(); oynuyor = true; GR.oynat(e, ac(e), olmadi => { oynuyor = false; if (olmadi) { e.duz = 1; kuyruk.unshift(e); } sira(); }); return; }
+    const m = MASALAR.find(x => +x[0] === YAYIN.masa), d = ac(e), c = document.createElement('canvas'); tkKapa(); oynuyor = true;
     $('tk').hidden = false; $('tk').classList.add('hazir', 'cz', 'sim'); $('tkY').textContent = '● SAYI SİMÜLASYONU'; $('tkV').replaceChildren(c);
     const g = c.getContext('2d'), t0 = performance.now(), ad = m ? m[e.top ? 3 : 1] : AD[e.top] + ' top'; let ist = 0;
     const k = z => { const f = Math.max(0, z - t0) / 1000 * 60 * HIZ, byk = false; boyut(c, byk); ciz(g, d, f, ad); const yz = byk ? '● SAYI SİMÜLASYONU' : SY || ad; if ($('tkY').textContent !== yz) $('tkY').textContent = yz; if (f > d.N + 60 * HIZ * 2) { tkKapa(); sira(); } else ist = requestAnimationFrame(k); }; ist = requestAnimationFrame(k);
     czDur = () => { cancelAnimationFrame(ist); oynuyor = false; $('tk').classList.remove('sim'); };
   }
   function baslat(masa) {
-    kapa(); const K = SIMK[masa]; $('izDene').textContent = K ? 'Son sayının simülasyonunu göster' : 'Deneme: sayının masa çizimini göster'; if (!K) return;
+    kapa(); const K = SIMK[masa]; $('izMod').hidden = !K; modSec(MOD); $('izDene').textContent = K ? 'Son sayının tekrarını göster' : 'Deneme: sayının masa çizimini göster'; if (!K) return;
     es = new EventSource('https://ntfy.sh/' + K[0] + '/sse?since=20m');
     es.onmessage = async q => { try {
       const w = JSON.parse(q.data); if (w.event !== 'message' || gorulen.has(w.id)) return; gorulen.add(w.id); const e = await coz(w.message, K[1]);
-      if (!sonuc || e.s > sonuc.s) { sonuc = e; $('izDene').textContent = 'Son sayının simülasyonunu göster'; } if ($('iz').hidden || Date.now() / 1000 - e.s > 75) return;
-      sonGelen = Date.now(); clearTimeout(bekle); izSayiAni(e, masa); const bak = () => { if ($('iz').hidden || !SIMK[YAYIN.masa] || YAYIN.masa !== masa) return; if (izZaman() < e.s + 2) { setTimeout(bak, 300); return; } kuyruk.push(e); sira(); }; bak();
+      if (!sonuc || e.s > sonuc.s) { sonuc = e; $('izDene').textContent = 'Son sayının tekrarını göster'; } if ($('iz').hidden || Date.now() / 1000 - e.s > 75) return;
+      sonGelen = Date.now(); clearTimeout(bekle); izSayiAni(e, masa); const bak = () => { if ($('iz').hidden || !SIMK[YAYIN.masa] || YAYIN.masa !== masa) return; if (izZaman() < e.s + (MOD === 1 && e.k ? -12 : 2)) { setTimeout(bak, 300); return; } kuyruk.push(e); sira(); }; bak();
     } catch (x) { console.log('simülasyon', x); } };
   }
-  function kapa() { if (es) es.close(); es = null; kuyruk = []; clearTimeout(bekle); sonuc = null; gorulen.clear(); }
+  function kapa() { if (es) es.close(); es = null; kuyruk = []; GR.kapa(); oynuyor = false; clearTimeout(bekle); sonuc = null; gorulen.clear(); }
   // tabelada sayı arttı: çizim gelmezse gerçek görüntü tekrarı açılır
   function sayi() { if (!SIMK[YAYIN.masa]) return false; if (Date.now() - sonGelen < 30000) return true; const an = izOyn && izOyn.getCurrentTime ? izOyn.getCurrentTime() : 0; clearTimeout(bekle); bekle = setTimeout(() => { if (Date.now() - sonGelen > 41000) tkBasla(an); }, 11000); return true; }
-  function son() { if (!SIMK[YAYIN.masa]) return false; if (sonuc) { kuyruk.push(sonuc); sira(); } else $('izDene').textContent = 'Henüz sayı gelmedi, ilk sayıda açılacak'; return true; }
+  function son() { if (!SIMK[YAYIN.masa]) return false; if (sonuc) { if (!kuyruk.includes(sonuc)) { delete sonuc.duz; sonuc.elle = 1; kuyruk.push(sonuc); } sira(); } else $('izDene').textContent = 'Henüz sayı gelmedi, ilk sayıda açılacak'; return true; }
   return { baslat, kapa, sayi, son };
 })();
 function tkKapa() { if (czDur) { czDur(); czDur = null; } $('tk').classList.remove('cz'); $('tkY').textContent = '↺ SAYI TEKRARI'; clearInterval(tkZaman); tkSira = false; try { tkOyn && tkOyn.destroy(); } catch (e) {} tkOyn = null; $('tkV').innerHTML = ''; $('tk').hidden = true; }
@@ -804,7 +856,7 @@ async function sayfaYeni() {
 sayfaYeni(); setInterval(sayfaYeni, 120000); document.addEventListener('visibilitychange', sayfaYeni);
 function izSil() { try { izOyn && izOyn.destroy(); } catch (e) {} izOyn = null; $('izVideo').innerHTML = ''; }
 function izKapa() { if ($('iz').hidden) return; $('iz').hidden = true; izBuyut(false); document.body.style.overflow = ''; clearTimeout(izBekle); SM.kapa(); tkKapa(); izSil(); }
-document.addEventListener('click', e => { if (e.target.closest('#tkX, .tk.cz')) tkKapa(); else if (e.target.closest('#izBuyut')) izBuyut(!$('izV').classList.contains('byk')); else if (e.target.closest('#izDene')) { if ($('izSkor').textContent.includes('ÖRNEK')) { izEk++; izOnce = null; canliDegisti(); } if (!SM.son()) cizBasla(ORNEK); } else if (e.target.closest('[data-izle]')) { e.stopPropagation(); izAc(+e.target.closest('[data-izle]').dataset.izle); } else if (e.target.closest('#izX')) history.back(); }, true);
+document.addEventListener('click', e => { if (e.target.closest('#tkX, .tk.cz')) tkKapa(); else if (e.target.closest('#gt')) GR.cik(); else if (e.target.closest('#izMod button')) modSec(+e.target.dataset.m); else if (e.target.closest('#izBuyut')) izBuyut(!$('izV').classList.contains('byk')); else if (e.target.closest('#izDene')) { if ($('izSkor').textContent.includes('ÖRNEK')) { izEk++; izOnce = null; canliDegisti(); } if (!SM.son()) cizBasla(ORNEK); } else if (e.target.closest('[data-izle]')) { e.stopPropagation(); izAc(+e.target.closest('[data-izle]').dataset.izle); } else if (e.target.closest('#izX')) history.back(); }, true);
 window.addEventListener('popstate', izKapa);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('iz').hidden) history.back(); });
 
