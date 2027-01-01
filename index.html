@@ -83,6 +83,8 @@ main{max-width:1100px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-
 .mac .rk{font-weight:600}
 .mac .rk[data-ad]{cursor:pointer;text-decoration:underline dotted rgba(147,168,191,.6);text-underline-offset:3px}
 .mac .rk small{color:var(--muted);font-weight:400}
+.mac.ml{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)} .ml .rk{display:flex;align-items:center;line-height:1.25} .ml .mini{flex:none;margin:0 0 0 7px} .ml .mini:first-child{margin:0 7px 0 0} .ml .rk span{min-width:0} .ml .rk small{display:inline-block;white-space:nowrap}
+@media (max-width:600px){.mac.ml{gap:2px 4px} .ml .rk{font-size:14.5px} .ml .rk small{font-size:12px} .ml .skor{padding:0 2px!important;font-size:17px} .ml .mini{margin-left:5px} .ml .mini:first-child{margin-right:5px}} @media (max-width:385px){.ml .rk{font-size:13px} .ml .rk small{font-size:11px} .ml .skor{font-size:15px}} @media (max-width:350px){.ml .rk{font-size:11px;letter-spacing:-.2px} .ml .mini{width:20px;height:20px} .puan .pad{font-size:12.5px} .puan .mh{font-size:10.5px}}
 .mac .tr{font-size:12px;color:var(--muted)}
 .mac .sk{grid-row:1 / span 2;grid-column:2;text-align:right}
 .sonuc{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;margin-top:2px}
@@ -135,7 +137,7 @@ td.p{font-weight:700;color:var(--gold)}
 .matris tbody tr td.ad{background:#284a72}
 .matris tbody tr:nth-child(even) td.ad{background:#2d5280}
 .matris .mno{display:inline-block;min-width:22px;margin-right:6px;text-align:right;color:var(--gold);font-weight:700}
-.matris .mh{color:var(--muted);font-weight:400;white-space:nowrap}
+.matris .mh,.puan .mh{color:var(--muted);font-weight:400;white-space:nowrap}
 .bos{color:var(--muted);text-align:center;padding:24px 8px}
 .hata{background:#3a1a1a;border:1px solid #6b2a2a;color:#ffd0cc;border-radius:10px;padding:12px;margin-bottom:12px}
 .tarih-baslik{font-size:13px;color:var(--gold);font-weight:700;margin:12px 0 2px}
@@ -501,8 +503,8 @@ function grupCiz() {
   document.querySelectorAll('#grupSekme button').forEach(b => b.classList.toggle('on', b.dataset.g === durum.grupSekme));
   const el = $('grupIcerik');
   if (durum.grupSekme === 'puan') {
-    el.innerHTML = `<div class="kaydir"><table class="puan"><thead><tr><th>#</th><th class="ad">Oyuncu</th><th>Hnd</th><th>O</th><th>G</th><th>B</th><th>M</th><th>P</th><th class="gizle-k">Att.</th><th class="gizle-k">Yed.</th><th>Av.</th></tr></thead><tbody>${
-      g.puan.map((s, i) => `<tr class="${i < ILK_KAC ? 'ust7' : ''} ${i === ILK_KAC - 1 ? 'ayrac' : ''}"><td>${esc(s[0])}</td><td class="ad" data-ad="${esc(s[1])}">${miniS(s[1])}<span class="pad">${esc(s[1])}</span></td><td>${esc(s[2])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="p">${esc(s[7])}</td><td class="gizle-k">${esc(s[8])}</td><td class="gizle-k">${esc(s[9])}</td><td>${esc(s[10])}</td></tr>`).join('')
+    el.innerHTML = `<div class="kaydir"><table class="puan"><thead><tr><th>#</th><th class="ad">Oyuncu</th><th>O</th><th>G</th><th>B</th><th>M</th><th>P</th><th class="gizle-k">Att.</th><th class="gizle-k">Yed.</th><th>Av.</th></tr></thead><tbody>${
+      g.puan.map((s, i) => `<tr class="${i < ILK_KAC ? 'ust7' : ''} ${i === ILK_KAC - 1 ? 'ayrac' : ''}"><td>${esc(s[0])}</td><td class="ad" data-ad="${esc(s[1])}">${miniS(s[1])}<span class="pad"><span>${esc(s[1])} <small class="mh">(${esc(s[2])})</small></span></span></td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td class="p">${esc(s[7])}</td><td class="gizle-k">${esc(s[8])}</td><td class="gizle-k">${esc(s[9])}</td><td>${esc(s[10])}</td></tr>`).join('')
     }</tbody></table></div><div class="ipucu">Galibiyet 2 puan · Beraberlik 1 · Mağlubiyet 0. Kesikli çizginin üstündeki ilk ${ILK_KAC} oyuncu üst tura çıkar. İsme dokunun, o oyuncunun maçları açılır.</div>`;
   } else if (durum.grupSekme === 'matris') {
     const ol = g.oyuncular;
@@ -513,7 +515,7 @@ function grupCiz() {
     }</tbody></table></div><div class="ipucu">Satırdaki oyuncunun skoru solda. Galibin sayısı yeşil, mağlubun kırmızı, beraberlik mavi.</div>`;
   } else {
     const ms = sonGirilen(g.maclar.map((m, i) => ({ m, z: girisNo(g, i) })));
-    el.innerHTML = ms.length ? macListesi(ms) : '<div class="bos">Bu grupta henüz maç oynanmadı.</div>';
+    el.innerHTML = ms.length ? macListesi(ms, false, g) : '<div class="bos">Bu grupta henüz maç oynanmadı.</div>';
   }
 }
 // Listelerde kazanan hep solda; gelecek maçlarda handikapı yüksek oyuncu solda (eşitse yer değişmez)
@@ -522,16 +524,17 @@ const hndSol = p => +p[6] > +p[4] ? [p[0], p[1], p[2], p[5], p[6], p[3], p[4], .
 // Biten maçlar: en yeni gün üstte, aynı günde skoru en son girilen üstte
 const girisNo = (g, i) => g.sira ? g.sira[i] : -1;
 const sonGirilen = l => l.sort((x, y) => (y.m[0] || '').localeCompare(x.m[0] || '') || y.z - x.z).map(x => x.m);
-function macListesi(ms, grupGoster) {
+function macListesi(ms, grupGoster, grup) {
   let son = null, h = '';
   for (const m of ms) {
     const [t, a, sa, b, sb, gno] = kazSol(m);
     if (t !== son) { h += `<div class="tarih-baslik">${t ? tarihYaz(t) : 'Tarihsiz'}</div>`; son = t; }
-    const ca = sonucSinif(sa, sb), cb = sonucSinif(sb, sa);
-    h += `<div class="mac" style="grid-template-columns:1fr auto 1fr">
-      <div class="rk" data-ad="${esc(a)}" style="text-align:right;color:var(--${ca === 'k' ? 'win' : ca === 'm' ? 'lose' : 'draw'})">${esc(a)}${mini(a)}</div>
+    const ca = sonucSinif(sa, sb), cb = sonucSinif(sb, sa), g = grup || V.gruplar.find(x => x.no === gno);
+    const isim = ad => { const o = g && g.oyuncular.find(x => x[0] === ad); return `<span>${esc(ad)}${o && o[1] ? ` <small>(${esc(o[1])})</small>` : ''}</span>`; };
+    h += `<div class="mac ml">
+      <div class="rk" data-ad="${esc(a)}" style="justify-content:flex-end;text-align:right;color:var(--${ca === 'k' ? 'win' : ca === 'm' ? 'lose' : 'draw'})">${isim(a)}${mini(a)}</div>
       <div class="skor" style="padding:0 6px">${esc(sa)} - ${esc(sb)}</div>
-      <div class="rk" data-ad="${esc(b)}" style="color:var(--${cb === 'k' ? 'win' : cb === 'm' ? 'lose' : 'draw'})">${mini(b)}${esc(b)}</div>
+      <div class="rk" data-ad="${esc(b)}" style="color:var(--${cb === 'k' ? 'win' : cb === 'm' ? 'lose' : 'draw'})">${mini(b)}${isim(b)}</div>
       ${grupGoster ? `<div class="tr" style="grid-column:1 / span 3;text-align:center">${gno}. Grup</div>` : ''}</div>`;
   }
   return h;
