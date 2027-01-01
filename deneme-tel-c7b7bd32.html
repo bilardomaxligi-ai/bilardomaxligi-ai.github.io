@@ -321,7 +321,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
 @media (max-width:389px){.ct-g{grid-template-columns:44px minmax(0,1fr) 40px 46px} .ct-a{gap:6px;padding:3px 4px 3px 7px;font-size:14.5px} .ct-a .avatar,.siki .ct-a .avatar{width:30px;height:30px} .ct-p{font-size:22px} .ct-k{gap:3px;font-size:18px} .ct-s{padding:0 7px;font-size:11px}}
 @media (max-width:359px){.ct-g{grid-template-columns:40px minmax(0,1fr) 34px 42px} .ct-a{font-size:13px} .ct-a .avatar,.siki .ct-a .avatar{width:26px;height:26px} .ct-a u{font-size:11px} .ct-i{font-size:11px} .ct-i b{font-size:21px} .ct-p{font-size:20px} .ct-k{font-size:16px} .ct .tp{width:13px;height:13px} .ct-s{padding:0 5px;gap:4px;font-size:10px} .ct-s i{width:4px}}
 @media (max-width:340px){.puan td.ad .pad{font-size:12px} .puan td.ad .mh{font-size:10px} .puan td.ad .mini{width:22px;height:22px;flex:none;margin-right:4px}}
-.imza .kz,.a-imza .kz{width:118px;height:auto;vertical-align:-10px;margin-left:5px} .imza{opacity:1}
+.imza .kz,.a-imza .kz{display:block;width:172px;height:auto;margin:0 auto} .imza{opacity:1}
 .imza,.acilis .a-imza{color:#f0b84e}
 </style>
 </head>
@@ -371,7 +371,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
   <section id="s-program" hidden><div class="kart"><h2>Gelecek Maçlar</h2><div id="programIcerik"></div></div></section>
   <section id="s-son" hidden><div class="kart"><h2>Son 7 günün maçları</h2><div id="sonIcerik"></div></div></section>
   <div class="sp-kart"><div>Ana sponsor</div><img src="marmatek.png" alt="Marmatek"><div class="ikinci"><div>Sponsor</div><img class="onem" src="sponsor-kisa.png" alt="Önem Gümrük Müşavirliği"></div></div>
-  <div class="imza">Created by <img class="kz" src="ali-imza-tv.png" alt="Ali Kazırlar"></div>
+  <div class="imza"><img class="kz" src="ali-imza-mobil.png" alt="Created by Ali Kazırlar"></div>
 </main>
 <div class="bld" id="bld" hidden><div class="bld-p" role="dialog" aria-label="Canlı maç bildirimi">
   <h2>🔔 Canlı maç bildirimi<button type="button" id="bldX" aria-label="Kapat">×</button></h2>
@@ -395,7 +395,7 @@ nav #navCanli.var::before{content:"";display:inline-block;width:8px;height:8px;b
   <button type="button" class="bld-kapa" id="bldKapa">Bildirimleri kapat</button>
 </div></div>
 <div class="bld-soyle" id="bldSoyle" role="status"></div>
-<div class="acilis" id="acilis"><img class="a-bm" src="logo.png" alt="Bilardomax"><div class="a-ad">25. Bilardomax Ligi</div><div class="a-sp">Ana sponsor</div><img class="a-mt" src="marmatek.png" alt="Marmatek"><div class="a-sp a-sp2">Sponsor</div><img class="a-on" src="sponsor-kisa.png" alt="Önem Gümrük Müşavirliği"><div class="a-yuk"><i></i><i></i><i></i></div><div class="a-yz">Sonuçlar yükleniyor</div><div class="a-imza">Created by <img class="kz" src="ali-imza-tv.png" alt="Ali Kazırlar"></div></div>
+<div class="acilis" id="acilis"><img class="a-bm" src="logo.png" alt="Bilardomax"><div class="a-ad">25. Bilardomax Ligi</div><div class="a-sp">Ana sponsor</div><img class="a-mt" src="marmatek.png" alt="Marmatek"><div class="a-sp a-sp2">Sponsor</div><img class="a-on" src="sponsor-kisa.png" alt="Önem Gümrük Müşavirliği"><div class="a-yuk"><i></i><i></i><i></i></div><div class="a-yz">Sonuçlar yükleniyor</div><div class="a-imza"><img class="kz" src="ali-imza-mobil.png" alt="Created by Ali Kazırlar"></div></div>
 <script>
 // Veri adresi: Apps Script yayın adresi. Boşsa yanındaki veri.json okunur (önizleme).
 const VERI_ADRESI = location.hostname === 'localhost' ? '' : 'https://script.google.com/macros/s/AKfycbyQDjzNxQFmFrvgv81QPkcPoCan45LJureCexi0zVxUYZ52hntVW78ffgYPjLr4CgY9Pw/exec';
