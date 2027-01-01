@@ -221,6 +221,7 @@ td.ust7{color:var(--altin)}
 .kz{display:block;height:auto} .imz .kz{width:calc(var(--u)*19);margin:calc(var(--u)*-.2) 0 calc(var(--u)*-.9) auto} .bilgi .kz{width:calc(var(--u)*25)} .ara .kz{width:calc(var(--u)*32)}
 .imz,.bilgi .imza,.ara .imza{color:#f0b84e!important}
 .bilgi{position:relative} .bilgi .imza{position:absolute;right:calc(var(--u)*1.6);bottom:calc(var(--u)*1.6);margin:0} .ara .imza{left:auto;right:calc(var(--u)*2.5)}
+.buyuk th.gb .lgk{position:absolute;left:calc(var(--u)*.4);right:calc(var(--u)*.6);top:calc(var(--u)*var(--carp)*3.7);bottom:calc(var(--u)*.3 + var(--u)*var(--carp)*1.35);background:url(logo-saydam.png) 50% 50%/contain no-repeat}
 </style>
 </head>
 <body>
@@ -257,7 +258,7 @@ function buyukKutu(g) {
   const oynandi = g.maclar.length > 0;   // hiç maç yokken madalya rengi gösterme
   // Grup adı ayrı satır yerine başlığın sol üstündeki boş köşede: matrise daha çok yer kalır
   const sut = `<colgroup><col style="width:calc(var(--u)*2.6)"><col style="width:18.5%"><col style="width:calc(var(--u)*2.8)">${ol.map(() => '<col>').join('')}<col style="width:calc(var(--u)*3.4)"><col style="width:calc(var(--u)*3.2)"></colgroup>`;
-  const basl = `<tr><th class="gb" colspan="3"><b>${g.no}. Grup</b><small>${g.maclar.length} / ${n * (n - 1) / 2} maç</small><span class="et"><i>#</i><i>Oyuncu</i><i>H</i></span></th>${ol.map(([b]) => `<th class="dik"><span>${esc(b)}</span></th>`).join('')}<th class="ilk dik sp"><span>Sıra</span></th><th class="dik sp"><span>Puan</span></th></tr>`;
+  const basl = `<tr><th class="gb" colspan="3"><b>${g.no}. Grup</b><small>${g.maclar.length} / ${n * (n - 1) / 2} maç</small><span class="lgk"></span><span class="et"><i>#</i><i>Oyuncu</i><i>H</i></span></th>${ol.map(([b]) => `<th class="dik"><span>${esc(b)}</span></th>`).join('')}<th class="ilk dik sp"><span>Sıra</span></th><th class="dik sp"><span>Puan</span></th></tr>`;
   const satir = ol.map(([a, h], i) => {
     const s = puan[a] || [];
     const hucre = ol.map(([b]) => { if (a === b) return '<td class="x"></td>'; const m = mac[a + '|' + b]; return m ? `<td class="sk2"><span class="${sinif(m[0], m[1])}">${esc(m[0])}</span>-<span class="${sinif(m[1], m[0])}">${esc(m[1])}</span></td>` : '<td></td>'; }).join('');
