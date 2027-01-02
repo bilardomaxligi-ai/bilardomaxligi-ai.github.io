@@ -882,6 +882,9 @@ function izAc(masa) {
   $('izKapak').style.backgroundImage = `url(https://i.ytimg.com/vi/${YAYIN.v}/hqdefault_live.jpg?${Math.floor(Date.now() / 60000)})`;
   izDurum(); SM.baslat(masa); $('izYt').href = $('izKapak').href = 'https://www.youtube.com/watch?v=' + YAYIN.v; izSkor();
   history.pushState({ iz: 1 }, '');
+  izKur();
+}
+function izKur() {
   // Uygulamanın içinde oynatmayı dene; YouTube izin vermezse kapak resmi kalır, dokununca YouTube açılır
   izApi = izApi || new Promise((ok, no) => { window.onYouTubeIframeAPIReady = ok; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = no; document.head.append(s); });
   izApi.then(() => {
@@ -891,6 +894,20 @@ function izAc(masa) {
       events: { onReady: () => { const o = izOyn; setTimeout(() => { if (!olmadi && izOyn && izOyn === o) { clearTimeout(izBekle); izCanliya(o, () => { $('izKapak').hidden = true; setTimeout(GR.hazirla, 3000); }); } }, 1500); }, onError: e => { olmadi = true; izDurum(e.data); izSil(); } } });
   }).catch(() => { izApi = null; izDurum('ağ'); });
 }
+// Yayın kesilip gelince (bilgisayar kapanıp açılır, masa değişir, telefon uygulamadan döner) oynatıcı son karede kalır: fark edilir, kendiliğinden yeniden açılır
+const izNobet = { yer: -1, iyi: 0, kur: 0, oynuyordu: false, gizli: 0 };
+setInterval(() => {
+  const n = Date.now(), w = izNobet; if ($('iz').hidden || document.hidden || !izOyn || !izOyn.getPlayerState) { w.iyi = n; return; }
+  let c = -1, y = 0; try { c = izOyn.getPlayerState(); y = izOyn.getCurrentTime(); } catch (e) {}
+  if (c === 2 || c === 1 && y !== w.yer) { w.iyi = n; w.yer = y; w.oynuyordu = c === 1; return; }   // kullanıcının durdurduğuna dokunulmaz
+  if (n - w.iyi < (c === 0 ? 2500 : 12000) || n - w.kur < 12000) return;
+  w.kur = w.iyi = n; w.yer = -1; izDurum(); izSil(); if (!GR.acik()) GR.kapa(); izKur();
+}, 1000);
+document.addEventListener('visibilitychange', () => {
+  const w = izNobet; if (document.hidden) { w.gizli = w.oynuyordu ? Date.now() : 0; return; }
+  w.iyi = Date.now(); if (!w.gizli || $('iz').hidden) return; w.gizli = 0;
+  for (const s of [300, 1500, 3500]) setTimeout(() => { try { if (!document.hidden && izOyn && izOyn.getPlayerState() === 2) { izOyn.playVideo(); if (s === 300) izCanliya(izOyn); } } catch (e) {} }, s);
+});
 // YouTube uzun yayını bazen canlıdan değil geri sarılabilen kısmın başından açar: açılışta geride kaldıysa canlıya atlanır. Canlıda süre, konumdan yaklaşık 1 saat ileridir.
 function izCanliya(o, bitti) {
   const z = Date.now(); let atla = 0, iyi = 0, gk = 0;
