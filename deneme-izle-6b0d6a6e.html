@@ -786,7 +786,8 @@ const GR = (() => {
     ist = requestAnimationFrame(kare);
   }
   function kare() {
-    ist = requestAnimationFrame(kare); if (!o || !o.getPlayerState || kapaniyor) return; const A = e.z - .8, c = o.getPlayerState(), ana = izZaman(), n = Date.now(), t = zaman(), bas = A - (e.elle || ana > e.s - 3 ? 2.8 : 5.8);   // geç kalındıysa kısa hazırlık
+    ist = requestAnimationFrame(kare); if (kapaniyor) return; if (!o || !o.getPlayerState) { const s = Date.now(); if (s - t0 > 60000 || !e.elle && izZaman() > e.s + 14) return birak(true); if (s - Math.max(t0, canli) > 9000 && yeni < 2) { yeni++; canli = s; try { o && o.destroy(); } catch (x) {} yukle(); } return; }   // hiç açılmayan oynatıcı sonraki tekrarları da kilitlemesin
+    const A = e.z - .8, c = o.getPlayerState(), ana = izZaman(), n = Date.now(), t = zaman(), bas = A - (e.elle || ana > e.s - 3 ? 2.8 : 5.8);   // geç kalındıysa kısa hazırlık
     if (!acik) {
       if (n - t0 > 60000 || !e.elle && ana > e.s + 14) return birak(true);
       if (c === 1 || c === 2) canli = n; if (n - Math.max(t0, canli) > 7000 && yeni < 2) { yeni++; canli = n; sar = oyna = 0; son = -1; try { o.destroy(); } catch (x) {} yukle(); return; }   // oynatıcı takıldıysa baştan kurulur
