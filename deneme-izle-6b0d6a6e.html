@@ -845,21 +845,29 @@ const SM = (() => {
     czDur = () => { cancelAnimationFrame(ist); oynuyor = false; $('tk').classList.remove('sim'); };
   }
   function baslat(masa) {
-    kapa(); const K = SIMK[masa]; esMasa = masa; $('izMod').hidden = !K; modSec(MOD); $('izDene').textContent = K ? 'Son sayının tekrarını göster' : 'Deneme: sayının masa çizimini göster'; if (!K) return;
+    kapa(); const K = SIMK[masa]; esMasa = masa; tz = 0; $('izMod').hidden = !K; modSec(MOD); $('izDene').textContent = K ? 'Son sayının tekrarını göster' : 'Deneme: sayının masa çizimini göster'; if (!K) return;
     bagla(masa, K);
   }
   // sayı haberlerini dinler. Telefon başka uygulamaya geçince bağlantı sessizce ölebilir: dönüşte ya da 75 sn ses gelmezse yeniden kurulur
   let esMasa = 0, esSes = 0;
   function bagla(masa, K) {
     if (es) es.close(); if (es2) es2.close(); esSes = Date.now(); const ses = () => { esSes = Date.now(); };
-    es2 = new EventSource('https://ntfy.sh/' + K[0] + 's/sse?since=5m'); es2.onmessage = async q => { try { const w = JSON.parse(q.data); if (w.event !== 'message' || SIRAH.some(h => h.id === w.id)) return; const h = await coz(w.message, K[1]); if (h.sira && YAYIN.masa === masa) SIRAH.push({ id: w.id, masa, z: h.z, b: h.b, top: h.top }); } catch (x) {} };
+    es2 = new EventSource('https://ntfy.sh/' + K[0] + 's/sse?since=5m'); es2.onmessage = async q => { try { const w = JSON.parse(q.data); if (w.event === 'message') await siraGeldi(w.message, masa, K); } catch (x) {} };
     es = new EventSource('https://ntfy.sh/' + K[0] + '/sse?since=20m'); es.onopen = ses; es.addEventListener('keepalive', ses);
     es.onmessage = async q => { ses(); try {
-      const w = JSON.parse(q.data); if (w.event !== 'message' || gorulen.has(w.id)) return; gorulen.add(w.id); const e = await coz(w.message, K[1]);
+      const w = JSON.parse(q.data); if (w.event === 'message') await sayiGeldi(w.message, masa, K); } catch (x) { console.log('simülasyon', x); } };
+  }
+  // haber iki yoldan gelebilir (kendi sunucumuz ya da yedek): aynı vuruş bir kez işlenir
+  async function siraGeldi(m, masa, K) { const h = await coz(m, K[1]); if (h.sira && YAYIN.masa === masa && !SIRAH.some(o => o.z === h.z)) SIRAH.push({ masa, z: h.z, b: h.b, top: h.top }); }
+  let tz = 0;
+  const ek = () => $('iz').hidden || !SIMK[YAYIN.masa] || esMasa !== YAYIN.masa ? '' : '&tk=' + YAYIN.masa + '&tz=' + tz;
+  async function al(l) { const masa = YAYIN.masa, K = SIMK[masa]; if (!Array.isArray(l) || !K || $('iz').hidden || esMasa !== masa) return; for (const x of l) { if (x.z <= tz) continue; try { await (x.s ? siraGeldi : sayiGeldi)(x.v, masa, K); } catch (e) {} tz = Math.max(tz, x.z); } }
+  async function sayiGeldi(m9, masa, K) { {
+      const e = await coz(m9, K[1]); if (YAYIN.masa !== masa || gorulen.has(e.z)) return; gorulen.add(e.z);
       if (!sonuc || e.s > sonuc.s) { sonuc = e; $('izDene').textContent = 'Son sayının tekrarını göster'; } if ($('iz').hidden || Date.now() / 1000 - e.s > 75) return;
       sonGelen = Date.now(); clearTimeout(bekle); izSayiAni(e, masa); const b0 = Date.now(), bak = () => { if ($('iz').hidden || !SIMK[YAYIN.masa] || YAYIN.masa !== masa) return; let m = 0; try { m = izOyn.getMediaReferenceTime(); } catch (x) {} if ((m < 1e9 || !$('izKapak').hidden) && Date.now() - b0 < 20000) { setTimeout(bak, 300); return; } if (izZaman() > e.s + 10) { if (izZaman() < e.s + 40) kod('G' + Math.round(izZaman() - e.s) + '-' + Math.round(Date.now() / 1000 - izZaman())); return; }   // sonraki atışın üstüne binmesin
         if (izZaman() < e.s + (MOD === 1 && e.k ? -20 : 2)) { setTimeout(bak, 300); return; } kuyruk.push(e); sira(); }; bak();
-    } catch (x) { console.log('simülasyon', x); } };
+    }
   }
   function kapa() { if (es) es.close(); es = null; if (es2) es2.close(); es2 = null; SIRAH = []; kuyruk = []; GR.kapa(); oynuyor = false; clearTimeout(bekle); sonuc = null; gorulen.clear(); }
   // tabelada sayı arttı: çizim gelmezse gerçek görüntü tekrarı açılır
@@ -868,7 +876,7 @@ const SM = (() => {
   function yenile() { if ($('iz').hidden || !SIMK[YAYIN.masa] || esMasa !== YAYIN.masa) return; bagla(esMasa, SIMK[esMasa]); }
   setInterval(() => { if (es && !document.hidden && Date.now() - esSes > 75000) yenile(); }, 10000);
   let gizli = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { gizli = Date.now(); return; } if (gizli && Date.now() - gizli > 2000) { yenile(); if (!oynuyor && !$('iz').hidden) { GR.kapa(); GR.hazirla(); } } gizli = 0; });
-  return { baslat, kapa, sayi, son, yenile };
+  return { baslat, kapa, sayi, son, yenile, ek, al };
 })();
 function tkKapa() { if (czDur) { czDur(); czDur = null; } $('tk').classList.remove('cz'); $('tkY').textContent = '↺ SAYI TEKRARI'; clearInterval(tkZaman); tkSira = false; try { tkOyn && tkOyn.destroy(); } catch (e) {} tkOyn = null; $('tkV').innerHTML = ''; $('tk').hidden = true; }
 setInterval(() => { if (!$('iz').hidden && document.visibilityState === 'visible') canliYukle(); }, 6000);   // video açıkken skor daha sık alınır
@@ -1008,8 +1016,8 @@ async function canliYukle() {
   if (!V || !Object.keys(KIMLIK).length && !(V.program || []).some(p => p[0] === gunEk(0))) { MASALAR = []; canliDegisti(); return; }
   if (Date.now() < canliBekle) return;
   try {
-    const r = await fetch(CANLI_ADRESI + (CANLI_ADRESI.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
-    const v = await r.json();
+    const r = await fetch(CANLI_ADRESI + (CANLI_ADRESI.includes('?') ? '&' : '?') + 't=' + Date.now() + SM.ek(), { cache: 'no-store' });
+    const v = await r.json(); SM.al(v.tekrar);
     if (!Array.isArray(v.masalar)) canliBekle = Date.now() + 300000;   // tabela bağlantısı yoksa 5 dk sonra yeniden dene
     if (!Array.isArray(v.masalar) || v.hata) throw new Error('tabela yok');
     MASALAR = v.masalar; canliSon = Date.now(); yayinDagit(v);
