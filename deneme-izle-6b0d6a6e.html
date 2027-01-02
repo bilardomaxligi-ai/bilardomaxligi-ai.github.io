@@ -770,7 +770,8 @@ const GR = (() => {
   // sayfa açılınca tekrar oynatıcısı önceden yüklenip bekletilir
   function hazirla() { if (!o && !$('iz').hidden && SIMK[YAYIN.masa] && MOD === 1) yukle(); }
   function oynat(e0, d0, b) {
-    kapa(); e = e0; d = d0; bit = b; H = hom(e.k); t0 = Date.now(); sar = oyna = 0; son = -1; $('gtC').getContext('2d').clearRect(0, 0, 1280, 720); if (o) { o.playVideo(); ist = requestAnimationFrame(kare); return; } yukle();
+    kapa(); e = e0; d = d0; bit = b; H = hom(kesOran() > 1 && e.k[0] < 440 ? e.k.map((x, i) => i % 2 ? x : 160 + .75 * x) : e.k);   // dar gelen video: köşelerin eni ekrandaki yerine çevrilir
+    t0 = Date.now(); sar = oyna = 0; son = -1; $('gtC').getContext('2d').clearRect(0, 0, 1280, 720); if (o) { o.playVideo(); ist = requestAnimationFrame(kare); return; } yukle();
     ist = requestAnimationFrame(kare);
   }
   function kare() {
