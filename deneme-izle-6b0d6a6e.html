@@ -763,15 +763,18 @@ const GR = (() => {
   function kapa(sil) { cancelAnimationFrame(ist); clearTimeout(gs); clearTimeout(gb); $('gec').classList.remove('ac'); $('gt').classList.remove('ac'); if (sil || !o || !o.getPlayerState || oV !== YAYIN.v) { try { o && o.destroy(); } catch (x) {} o = null; $('gtV').innerHTML = ''; } else try { o.pauseVideo(); } catch (x) {} e = d = bit = null; acik = kapaniyor = false; }
   function birak(olmadi) { const b = bit; kapa(); if (b) b(olmadi); }
   function cik() { if (!acik || kapaniyor) return; kapaniyor = true; gecis(() => { $('gt').classList.remove('ac'); setTimeout(() => birak(false), 640); }); }
+  function yukle() { oV = YAYIN.v; $('gtV').innerHTML = '<div id="gtYer"></div>';
+    o = new YT.Player('gtYer', { videoId: YAYIN.v, width: '1280', height: '720', playerVars: { autoplay: 1, mute: 1, playsinline: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, origin: location.origin }, events: { onReady: q => { q.target.mute(); q.target.playVideo(); }, onStateChange: q => { if (q.data === 1 && !e) q.target.pauseVideo(); }, onError: () => { oV = ''; birak(true); } } }); }
+  // sayfa açılınca tekrar oynatıcısı önceden yüklenip bekletilir
+  function hazirla() { if (!o && !$('iz').hidden && SIMK[YAYIN.masa] && MOD === 1) yukle(); }
   function oynat(e0, d0, b) {
-    kapa(); e = e0; d = d0; bit = b; H = hom(e.k); t0 = Date.now(); sar = oyna = 0; son = -1; $('gtC').getContext('2d').clearRect(0, 0, 1280, 720); if (o) { o.playVideo(); ist = requestAnimationFrame(kare); return; } oV = YAYIN.v; $('gtV').innerHTML = '<div id="gtYer"></div>';
-    o = new YT.Player('gtYer', { videoId: YAYIN.v, width: '1280', height: '720', playerVars: { autoplay: 1, mute: 1, playsinline: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, origin: location.origin }, events: { onReady: q => { q.target.mute(); q.target.playVideo(); }, onError: () => { oV = ''; birak(true); } } });
+    kapa(); e = e0; d = d0; bit = b; H = hom(e.k); t0 = Date.now(); sar = oyna = 0; son = -1; $('gtC').getContext('2d').clearRect(0, 0, 1280, 720); if (o) { o.playVideo(); ist = requestAnimationFrame(kare); return; } yukle();
     ist = requestAnimationFrame(kare);
   }
   function kare() {
     ist = requestAnimationFrame(kare); if (!o || !o.getPlayerState || kapaniyor) return; const A = e.z - .8, c = o.getPlayerState(), ana = izZaman(), n = Date.now(), t = zaman(), bas = A - (e.elle || ana > e.s - 3 ? 2.8 : 5.8);   // geç kalındıysa kısa hazırlık
     if (!acik) {
-      if (n - t0 > 60000 || !e.elle && ana > e.s + 60) return birak(true);
+      if (n - t0 > 60000 || !e.elle && ana > e.s + 14) return birak(true);
       if (c === 1 && (t < bas - 4 || t > A - .6) && n - sar > 2500) { sar = n; o.seekTo(o.getCurrentTime() + bas - t, true); return; }   // geri sarma ancak video başlayınca işler
       const yerinde = t >= bas - 4 && t <= A - .6; if (yerinde && c === 1 && t > bas + .2 && ana < e.s - 3.5) { o.pauseVideo(); return; }   // hazır, sırasını bekler
       if (c !== 1 && c !== 3 && (!yerinde || ana >= e.s - 2.9) && n - oyna > 700) { oyna = n; o.playVideo(); }
@@ -786,7 +789,7 @@ const GR = (() => {
     }
     if (t >= A + d.N / 60 || t < A - 8 || n - t0 > 90000) cik();
   }
-  return { oynat, kapa: () => kapa(true), cik, acik: () => acik };
+  return { oynat, hazirla, kapa: () => kapa(true), cik, acik: () => acik };
 })();
 const SM = (() => {
   const M = 46, U = 1000, E = 500, RENK = ['#ffffff', '#ffd21f', '#e12b2b'], GOLGE = ['#c3ccd6', '#c99400', '#8f1010'], AD = ['Beyaz', 'Sarı', 'Kırmızı'], boy = { w: U + 2 * M, h: 0 };
@@ -831,7 +834,8 @@ const SM = (() => {
     es.onmessage = async q => { try {
       const w = JSON.parse(q.data); if (w.event !== 'message' || gorulen.has(w.id)) return; gorulen.add(w.id); const e = await coz(w.message, K[1]);
       if (!sonuc || e.s > sonuc.s) { sonuc = e; $('izDene').textContent = 'Son sayının tekrarını göster'; } if ($('iz').hidden || Date.now() / 1000 - e.s > 75) return;
-      sonGelen = Date.now(); clearTimeout(bekle); izSayiAni(e, masa); const bak = () => { if ($('iz').hidden || !SIMK[YAYIN.masa] || YAYIN.masa !== masa) return; if (izZaman() < e.s + (MOD === 1 && e.k ? -12 : 2)) { setTimeout(bak, 300); return; } kuyruk.push(e); sira(); }; bak();
+      sonGelen = Date.now(); clearTimeout(bekle); izSayiAni(e, masa); const b0 = Date.now(), bak = () => { if ($('iz').hidden || !SIMK[YAYIN.masa] || YAYIN.masa !== masa) return; let m = 0; try { m = izOyn.getMediaReferenceTime(); } catch (x) {} if ((m < 1e9 || !$('izKapak').hidden) && Date.now() - b0 < 20000) { setTimeout(bak, 300); return; } if (izZaman() > e.s + 10) return;   // sonraki atışın üstüne binmesin
+        if (izZaman() < e.s + (MOD === 1 && e.k ? -20 : 2)) { setTimeout(bak, 300); return; } kuyruk.push(e); sira(); }; bak();
     } catch (x) { console.log('simülasyon', x); } };
   }
   function kapa() { if (es) es.close(); es = null; kuyruk = []; GR.kapa(); oynuyor = false; clearTimeout(bekle); sonuc = null; gorulen.clear(); }
@@ -858,7 +862,7 @@ function izAc(masa) {
     if ($('iz').hidden || izOyn) return;
     let olmadi = false; $('izVideo').innerHTML = '<div id="izYer"></div>';
     izOyn = new YT.Player('izYer', { videoId: YAYIN.v, width: '100%', height: '100%', playerVars: { autoplay: 1, mute: 1, playsinline: 1, fs: 0, rel: 0, origin: location.origin },
-      events: { onReady: () => { const o = izOyn; setTimeout(() => { if (!olmadi && izOyn && izOyn === o) { clearTimeout(izBekle); izCanliya(o, () => { $('izKapak').hidden = true; }); } }, 1500); }, onError: e => { olmadi = true; izDurum(e.data); izSil(); } } });
+      events: { onReady: () => { const o = izOyn; setTimeout(() => { if (!olmadi && izOyn && izOyn === o) { clearTimeout(izBekle); izCanliya(o, () => { $('izKapak').hidden = true; setTimeout(GR.hazirla, 3000); }); } }, 1500); }, onError: e => { olmadi = true; izDurum(e.data); izSil(); } } });
   }).catch(() => { izApi = null; izDurum('ağ'); });
 }
 // YouTube uzun yayını bazen canlıdan değil geri sarılabilen kısmın başından açar: açılışta geride kaldıysa canlıya atlanır. Canlıda süre, konumdan yaklaşık 1 saat ileridir.
@@ -868,7 +872,7 @@ function izCanliya(o, bitti) {
     if (izOyn !== o) return clearInterval(t);
     let geri = false, oynuyor = false; try { oynuyor = o.getPlayerState() === 1; geri = o.getDuration() - o.getCurrentTime() > 5400; } catch (e) {}
     if (geri && Date.now() - atla > 4000) { atla = Date.now(); iyi = 0; o.seekTo(o.getDuration(), true); }
-    if (!geri && oynuyor) { iyi++; if (!gk) { gk = 1; let m = 0; try { m = o.getMediaReferenceTime(); } catch (e) {} const g = Date.now() / 1000 - m; if (SIMK[YAYIN.masa] && m > 1e9 && g > 0 && g < 33) { iyi = 0; o.seekTo(o.getCurrentTime() - (34 - g), true); } } }
+    if (!geri && oynuyor) { iyi++; if (!gk) { gk = 1; let m = 0; try { m = o.getMediaReferenceTime(); } catch (e) {} const g = Date.now() / 1000 - m; if (SIMK[YAYIN.masa] && m > 1e9 && g > 0 && g < 45) { iyi = 0; o.seekTo(o.getCurrentTime() - (46 - g), true); } } }
     if (bitti && (iyi >= 2 || Date.now() - z > 9000)) { bitti(); bitti = null; }
     if (iyi >= 12 || Date.now() - z > 30000) { clearInterval(t); if (bitti) bitti(); }
   }, 400);
