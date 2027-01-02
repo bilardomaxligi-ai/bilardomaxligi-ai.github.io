@@ -843,7 +843,7 @@ const SM = (() => {
   }
   function kapa() { if (es) es.close(); es = null; kuyruk = []; GR.kapa(); oynuyor = false; clearTimeout(bekle); sonuc = null; gorulen.clear(); }
   // tabelada sayı arttı: çizim gelmezse gerçek görüntü tekrarı açılır
-  function sayi() { if (!SIMK[YAYIN.masa]) return false; if (Date.now() - sonGelen < 30000) return true; const an = izOyn && izOyn.getCurrentTime ? izOyn.getCurrentTime() : 0; clearTimeout(bekle); bekle = setTimeout(() => { if (Date.now() - sonGelen > 41000) tkBasla(an); }, 11000); return true; }
+  function sayi() { if (!SIMK[YAYIN.masa]) return false; if (MOD === 1) return true;   /* gerçek görüntü seçiliyken küçük pencere hiç açılmaz */ if (Date.now() - sonGelen < 30000) return true; const an = izOyn && izOyn.getCurrentTime ? izOyn.getCurrentTime() : 0; clearTimeout(bekle); bekle = setTimeout(() => { if (Date.now() - sonGelen > 41000) tkBasla(an); }, 11000); return true; }
   function son() { if (!SIMK[YAYIN.masa]) return false; if (sonuc) { if (!kuyruk.includes(sonuc)) { delete sonuc.duz; sonuc.elle = 1; kuyruk.push(sonuc); } sira(); } else $('izDene').textContent = 'Henüz sayı gelmedi, ilk sayıda açılacak'; return true; }
   return { baslat, kapa, sayi, son };
 })();
