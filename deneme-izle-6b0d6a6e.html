@@ -674,14 +674,25 @@ function izZaman() { const n = Date.now() / 1000; let z = 0; try { z = izOyn.get
 // bir oynatıcının gösterdiği anın gerçek saati; vermiyorsa ana görüntüyle aradaki farktan bulunur
 function oynSaat(o) { let z = 0; try { z = o.getMediaReferenceTime(); } catch (e) {} if (z > 1e9) return z; try { return o.getCurrentTime() + izZaman() - izOyn.getCurrentTime(); } catch (e) { return 0; } }
 function izSec() { const z = izZaman(); let s = izGec[0] || null; for (const x of izGec) if (x.t <= z) s = x; return s; }
-function izMaclar() { const s = izSec(), x = MASALAR; if (!s) return canliMaclar(); MASALAR = s.m; try { return canliMaclar(); } finally { MASALAR = x; } }
+// Sıra topu: tabelada sıra geç değiştirilirse vurulan topa göre gösterilir (Dell görüntüden bulup haber verir).
+// Yalnız top yer değiştirir; biten oyuncunun o anki serisi skoruna katılır ki sayısı kaybolmasın. Tabela değişince yine tabela geçerlidir.
+let SIRAH = [];
+function izSira(m) {
+  const z = izZaman(), ix = m.findIndex(q => +q[0] === YAYIN.masa); if (ix < 0) return m;
+  const h = SIRAH.filter(h => h.masa === YAYIN.masa && h.b <= z).sort((a, b) => a.z - b.z).pop(); if (!h) return m;
+  const r = m[ix], k = h.top + 1; if (+r[12] === k || !(+r[12] === 1 || +r[12] === 2)) return m;
+  let t = 0; const j = JSON.stringify(r); for (let i = izGec.length - 1; i >= 0; i--) { const q = izGec[i].m.find(q => +q[0] === YAYIN.masa); if (izGec[i].t > z) continue; if (!q || JSON.stringify(q) !== j) break; t = izGec[i].t; }
+  if (t > h.z) return m;   // vuruştan sonra tabela değişti: doğrusu tabelada
+  const n = r.slice(), y = +r[12] === 1 ? 2 : 4; n[y] = (+r[y] || 0) + (+r[13] || 0); n[12] = k; n[13] = 0; const o = m.slice(); o[ix] = n; return o;
+}
+function izMaclar() { const s = izSec(), x = MASALAR; if (!s) return canliMaclar(); MASALAR = izSira(s.m); try { return canliMaclar(); } finally { MASALAR = x; } }
 // Simülasyon verisi sayının tam anını bilir: o sayıyı taşıyan tabela hâli, sayıdan 1,5 sn sonrasına çekilir
 function izSayiAni(e, masa) {
   const top = x => { const r = x.m.find(q => +q[0] === masa); return r ? [r[1] + '|' + r[3], (+r[2] || 0) + (+r[12] === 1 ? +r[13] || 0 : 0), (+r[4] || 0) + (+r[12] === 2 ? +r[13] || 0 : 0)] : null; };
   for (let i = 1; i < izGec.length; i++) { const x = izGec[i], a = top(izGec[i - 1]), b = top(x); if (!a || !b || a[0] !== b[0] || b[1 + e.top] - a[1 + e.top] !== 1 || x.t < e.s || x.t > e.s + 30) continue; x.t = Math.min(x.t, e.s + 1.5); break; }
 }
 function izGuncelle(zorla) {
-  if ($('iz').hidden) return; const s = izSec(); if (!zorla && s === izGiris) return; izGiris = s;
+  if ($('iz').hidden) return; const s = izSec(); const sk = SIRAH.filter(h => h.masa === YAYIN.masa && h.b <= izZaman()).length; if (!zorla && s === izGiris && sk === izGuncelle.sk) return; izGiris = s; izGuncelle.sk = sk;
   const l = izMaclar(); izSayi(l); izSerit(l); izSkor(l);
 }
 setInterval(izGuncelle, 400);
@@ -753,7 +764,7 @@ let MOD = 1; try { MOD = localStorage.getItem('bm_tekrar') === '2' ? 2 : 1; } ca
 function modSec(m) { MOD = m; try { localStorage.setItem('bm_tekrar', m); } catch (e) {} for (const b of $('izMod').querySelectorAll('button')) b.classList.toggle('on', +b.dataset.m === m); }
 // ---- GERÇEK GÖRÜNTÜLÜ TEKRAR ---- aynı yayın ikinci kez, vuruşun biraz öncesinden oynar; üstüne vuran topun çizgisi gelir
 const GR = (() => {
-  const RENK = ['#ffffff', '#ffd21f', '#e12b2b']; let o = null, e = null, d = null, bit = null, H = null, acik = false, kapaniyor = false, ist = 0, t0 = 0, sar = 0, oyna = 0, son = -1, sonAt = 0, gs = 0, gb = 0;
+  const RENK = ['#ffffff', '#ffd21f', '#e12b2b']; let o = null, e = null, d = null, bit = null, H = null, acik = false, kapaniyor = false, ist = 0, t0 = 0, sar = 0, oyna = 0, son = -1, sonAt = 0, gs = 0, gb = 0, canli = 0, yeni = 0;
   // masa düzleminden (0-1 en, 0-2 boy) görüntüye dönüşüm
   function hom(K) { const A = [], n = 8; [[0, 0], [1, 0], [1, 2], [0, 2]].forEach(([x, y], i) => { const u = K[i * 2], v = K[i * 2 + 1]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u], [0, 0, 0, x, y, 1, -v * x, -v * y, v]); }); for (let i = 0; i < n; i++) { let p = i; for (let r = i; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r; [A[i], A[p]] = [A[p], A[i]]; for (let r = 0; r < n; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let c = i; c <= n; c++) A[r][c] -= f * A[i][c]; } } return A.map((r, i) => r[n] / r[i]); }
   const pr = (x, y) => { const w = H[6] * x + H[7] * y + 1; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
@@ -771,13 +782,14 @@ const GR = (() => {
   function hazirla() { if (!o && !$('iz').hidden && SIMK[YAYIN.masa] && MOD === 1) yukle(); }
   function oynat(e0, d0, b) {
     kapa(); e = e0; d = d0; bit = b; H = hom(kesOran() > 1 && e.k[0] < 440 ? e.k.map((x, i) => i % 2 ? x : 160 + .75 * x) : e.k);   // dar gelen video: köşelerin eni ekrandaki yerine çevrilir
-    t0 = Date.now(); sar = oyna = 0; son = -1; $('gtC').getContext('2d').clearRect(0, 0, 1280, 720); if (o) { o.playVideo(); ist = requestAnimationFrame(kare); return; } yukle();
+    t0 = Date.now(); sar = oyna = canli = yeni = 0; son = -1; $('gtC').getContext('2d').clearRect(0, 0, 1280, 720); if (o) { o.playVideo(); ist = requestAnimationFrame(kare); return; } yukle();
     ist = requestAnimationFrame(kare);
   }
   function kare() {
     ist = requestAnimationFrame(kare); if (!o || !o.getPlayerState || kapaniyor) return; const A = e.z - .8, c = o.getPlayerState(), ana = izZaman(), n = Date.now(), t = zaman(), bas = A - (e.elle || ana > e.s - 3 ? 2.8 : 5.8);   // geç kalındıysa kısa hazırlık
     if (!acik) {
       if (n - t0 > 60000 || !e.elle && ana > e.s + 14) return birak(true);
+      if (c === 1 || c === 2) canli = n; if (n - Math.max(t0, canli) > 7000 && yeni < 2) { yeni++; canli = n; sar = oyna = 0; son = -1; try { o.destroy(); } catch (x) {} yukle(); return; }   // oynatıcı takıldıysa baştan kurulur
       if (c === 1 && (t < bas - 4 || t > A - .6) && n - sar > 2500) { sar = n; o.seekTo(o.getCurrentTime() + bas - t, true); return; }   // geri sarma ancak video başlayınca işler
       const yerinde = t >= bas - 4 && t <= A - .6; if (yerinde && c === 1 && t > bas + .2 && ana < e.s - 3.5) { o.pauseVideo(); return; }   // hazır, sırasını bekler
       if (c !== 1 && c !== 3 && (!yerinde || ana >= e.s - 2.9) && n - oyna > 700) { oyna = n; o.playVideo(); }
@@ -815,7 +827,7 @@ const SM = (() => {
   }
 
   const HIZ = 1.6;
-  let es = null, sonGelen = 0, sonuc = null, kuyruk = [], oynuyor = false, bekle = 0; const gorulen = new Set();
+  let es = null, es2 = null, sonGelen = 0, sonuc = null, kuyruk = [], oynuyor = false, bekle = 0; const gorulen = new Set();
   async function coz(m, sifre) {
     const t = Uint8Array.from(atob(m), c => c.charCodeAt(0)), an = await crypto.subtle.importKey('raw', Uint8Array.from(sifre.match(/../g), x => parseInt(x, 16)), 'AES-GCM', false, ['decrypt']);
     const z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: t.slice(0, 12) }, an, t.slice(12));
@@ -832,20 +844,30 @@ const SM = (() => {
     czDur = () => { cancelAnimationFrame(ist); oynuyor = false; $('tk').classList.remove('sim'); };
   }
   function baslat(masa) {
-    kapa(); const K = SIMK[masa]; $('izMod').hidden = !K; modSec(MOD); $('izDene').textContent = K ? 'Son sayının tekrarını göster' : 'Deneme: sayının masa çizimini göster'; if (!K) return;
-    es = new EventSource('https://ntfy.sh/' + K[0] + '/sse?since=20m');
-    es.onmessage = async q => { try {
+    kapa(); const K = SIMK[masa]; esMasa = masa; $('izMod').hidden = !K; modSec(MOD); $('izDene').textContent = K ? 'Son sayının tekrarını göster' : 'Deneme: sayının masa çizimini göster'; if (!K) return;
+    bagla(masa, K);
+  }
+  // sayı haberlerini dinler. Telefon başka uygulamaya geçince bağlantı sessizce ölebilir: dönüşte ya da 75 sn ses gelmezse yeniden kurulur
+  let esMasa = 0, esSes = 0;
+  function bagla(masa, K) {
+    if (es) es.close(); if (es2) es2.close(); esSes = Date.now(); const ses = () => { esSes = Date.now(); };
+    es2 = new EventSource('https://ntfy.sh/' + K[0] + 's/sse?since=5m'); es2.onmessage = async q => { try { const w = JSON.parse(q.data); if (w.event !== 'message' || SIRAH.some(h => h.id === w.id)) return; const h = await coz(w.message, K[1]); if (h.sira && YAYIN.masa === masa) SIRAH.push({ id: w.id, masa, z: h.z, b: h.b, top: h.top }); } catch (x) {} };
+    es = new EventSource('https://ntfy.sh/' + K[0] + '/sse?since=20m'); es.onopen = ses; es.addEventListener('keepalive', ses);
+    es.onmessage = async q => { ses(); try {
       const w = JSON.parse(q.data); if (w.event !== 'message' || gorulen.has(w.id)) return; gorulen.add(w.id); const e = await coz(w.message, K[1]);
       if (!sonuc || e.s > sonuc.s) { sonuc = e; $('izDene').textContent = 'Son sayının tekrarını göster'; } if ($('iz').hidden || Date.now() / 1000 - e.s > 75) return;
       sonGelen = Date.now(); clearTimeout(bekle); izSayiAni(e, masa); const b0 = Date.now(), bak = () => { if ($('iz').hidden || !SIMK[YAYIN.masa] || YAYIN.masa !== masa) return; let m = 0; try { m = izOyn.getMediaReferenceTime(); } catch (x) {} if ((m < 1e9 || !$('izKapak').hidden) && Date.now() - b0 < 20000) { setTimeout(bak, 300); return; } if (izZaman() > e.s + 10) return;   // sonraki atışın üstüne binmesin
         if (izZaman() < e.s + (MOD === 1 && e.k ? -20 : 2)) { setTimeout(bak, 300); return; } kuyruk.push(e); sira(); }; bak();
     } catch (x) { console.log('simülasyon', x); } };
   }
-  function kapa() { if (es) es.close(); es = null; kuyruk = []; GR.kapa(); oynuyor = false; clearTimeout(bekle); sonuc = null; gorulen.clear(); }
+  function kapa() { if (es) es.close(); es = null; if (es2) es2.close(); es2 = null; SIRAH = []; kuyruk = []; GR.kapa(); oynuyor = false; clearTimeout(bekle); sonuc = null; gorulen.clear(); }
   // tabelada sayı arttı: çizim gelmezse gerçek görüntü tekrarı açılır
   function sayi() { if (!SIMK[YAYIN.masa]) return false; if (MOD === 1) return true;   /* gerçek görüntü seçiliyken küçük pencere hiç açılmaz */ if (Date.now() - sonGelen < 30000) return true; const an = izOyn && izOyn.getCurrentTime ? izOyn.getCurrentTime() : 0; clearTimeout(bekle); bekle = setTimeout(() => { if (Date.now() - sonGelen > 41000) tkBasla(an); }, 11000); return true; }
   function son() { if (!SIMK[YAYIN.masa]) return false; if (sonuc) { if (!kuyruk.includes(sonuc)) { delete sonuc.duz; sonuc.elle = 1; kuyruk.push(sonuc); } sira(); } else $('izDene').textContent = 'Henüz sayı gelmedi, ilk sayıda açılacak'; return true; }
-  return { baslat, kapa, sayi, son };
+  function yenile() { if ($('iz').hidden || !SIMK[YAYIN.masa] || esMasa !== YAYIN.masa) return; bagla(esMasa, SIMK[esMasa]); }
+  setInterval(() => { if (es && !document.hidden && Date.now() - esSes > 75000) yenile(); }, 10000);
+  let gizli = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { gizli = Date.now(); return; } if (gizli && Date.now() - gizli > 2000) { yenile(); if (!oynuyor && !$('iz').hidden) { GR.kapa(); GR.hazirla(); } } gizli = 0; });
+  return { baslat, kapa, sayi, son, yenile };
 })();
 function tkKapa() { if (czDur) { czDur(); czDur = null; } $('tk').classList.remove('cz'); $('tkY').textContent = '↺ SAYI TEKRARI'; clearInterval(tkZaman); tkSira = false; try { tkOyn && tkOyn.destroy(); } catch (e) {} tkOyn = null; $('tkV').innerHTML = ''; $('tk').hidden = true; }
 setInterval(() => { if (!$('iz').hidden && document.visibilityState === 'visible') canliYukle(); }, 6000);   // video açıkken skor daha sık alınır
